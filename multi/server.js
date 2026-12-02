@@ -1,0 +1,328 @@
+'use strict';
+
+const http = require('http');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const { WebSocketServer } = require('ws');
+const QRCode = require('qrcode');
+
+const PORT = process.env.PORT || 8080;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const ROOM_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
+const HOST_KEY_RE = /^[A-Za-z0-9_-]{12,64}$/;
+const MAX_PAYLOAD_BYTES = 16 * 1024;
+const MAX_HISTORY_ITEMS = 200;
+const HEARTBEAT_MS = 30000;
+
+const homeHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'home.html'), 'utf8');
+const indexTemplate = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
+const senderHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'sender.html'), 'utf8');
+const sharedJs = fs.readFileSync(path.join(PUBLIC_DIR, 'shared.js'), 'utf8');
+const whisperWorkerJs = fs.readFileSync(path.join(PUBLIC_DIR, 'whisper-worker.js'), 'utf8');
+
+// roomId -> { hostKey, pin, locked, clients: Set<WebSocket>, history: Array<{ naam, tekst, time }> }
+const rooms = new Map();
+
+function generateRoomId() {
+  return crypto.randomBytes(8).toString('base64url');
+}
+
+function generateHostKey() {
+  return crypto.randomBytes(12).toString('base64url');
+}
+
+function generatePin() {
+  return String(crypto.randomInt(1000, 10000));
+}
+
+function getOrCreateRoom(roomId, hostKey) {
+  let room = rooms.get(roomId);
+  if (!room) {
+    room = {
+      hostKey: hostKey || generateHostKey(),
+      pin: generatePin(),
+      locked: false,
+      clients: new Set(),
+      history: [],
+    };
+    rooms.set(roomId, room);
+  }
+  return room;
+}
+
+function getRequestOrigin(req) {
+  const rawProto = req.headers['x-forwarded-proto'];
+  const protoCandidate = rawProto ? String(rawProto).split(',')[0].trim().toLowerCase() : 'http';
+  const proto = protoCandidate === 'https' ? 'https' : 'http';
+  const rawHost = req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`;
+  const host = String(rawHost).split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
+function parseRequestUrl(req) {
+  try {
+    return new URL(req.url, getRequestOrigin(req));
+  } catch (err) {
+    return null;
+  }
+}
+
+function leaveRoom(roomId, ws) {
+  const room = rooms.get(roomId);
+  if (!room) return;
+  room.clients.delete(ws);
+}
+
+function recordHistoryIfFinal(roomId, raw) {
+  const room = rooms.get(roomId);
+  if (!room) return null;
+  try {
+    const msg = JSON.parse(raw);
+    if (msg && msg.type === 'result' && msg.isFinal && typeof msg.tekst === 'string' && msg.tekst.trim()) {
+      const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      room.history.push({
+        naam: typeof msg.naam === 'string' ? msg.naam : 'Speaker',
+        tekst: msg.tekst,
+        time,
+      });
+      if (room.history.length > MAX_HISTORY_ITEMS) {
+        room.history.shift();
+      }
+    }
+    return msg;
+  } catch (err) {
+    return null;
+  }
+}
+
+function broadcast(roomId, senderWs, data) {
+  const room = rooms.get(roomId);
+  if (!room) return;
+  for (const client of room.clients) {
+    if (client !== senderWs && client.readyState === client.OPEN) {
+      client.send(data);
+    }
+  }
+}
+
+function broadcastHostState(room) {
+  const payload = JSON.stringify({ type: 'room_state', locked: room.locked });
+  for (const client of room.clients) {
+    if (client.role === 'host' && client.readyState === client.OPEN) {
+      client.send(payload);
+    }
+  }
+}
+
+const server = http.createServer(async (req, res) => {
+  if (req.method !== 'GET') {
+    res.writeHead(405, { 'Content-Type': 'text/plain' }).end('Method Not Allowed');
+    return;
+  }
+
+  const url = parseRequestUrl(req);
+  if (!url) {
+    res.writeHead(400, { 'Content-Type': 'text/plain' }).end('Bad Request');
+    return;
+  }
+
+  if (url.pathname === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(homeHtml);
+    return;
+  }
+
+  if (url.pathname === '/new') {
+    const roomId = generateRoomId();
+    const hostKey = generateHostKey();
+    getOrCreateRoom(roomId, hostKey);
+    res.writeHead(302, { Location: `/r/${roomId}?key=${hostKey}` }).end();
+    return;
+  }
+
+  if (url.pathname === '/shared.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(sharedJs);
+    return;
+  }
+
+  if (url.pathname === '/whisper-worker.js') {
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(whisperWorkerJs);
+    return;
+  }
+
+  const roomMatch = url.pathname.match(/^\/r\/([^/]+)$/);
+  if (roomMatch) {
+    const roomId = roomMatch[1];
+    const key = url.searchParams.get('key') || '';
+    if (!ROOM_ID_RE.test(roomId)) {
+      res.writeHead(400, { 'Content-Type': 'text/plain' }).end('Invalid room link.');
+      return;
+    }
+
+    const existing = rooms.get(roomId);
+    if (existing) {
+      if (key !== existing.hostKey) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Access denied. Open a new conversation from /.');
+        return;
+      }
+    } else {
+      if (!HOST_KEY_RE.test(key)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Access denied. Open a new conversation from /.');
+        return;
+      }
+      getOrCreateRoom(roomId, key);
+    }
+
+    const room = rooms.get(roomId);
+    const senderUrl = `${url.origin}/sender?room=${roomId}&pin=${room.pin}`;
+    let qrSvg = '';
+    try {
+      qrSvg = await QRCode.toString(senderUrl, {
+        type: 'svg',
+        margin: 1,
+        color: { dark: '#0f172a', light: '#ffffff' },
+      });
+    } catch (err) {
+      qrSvg = '';
+    }
+
+    const html = indexTemplate
+      .split('__ROOM_ID__').join(roomId)
+      .split('__HOST_KEY__').join(room.hostKey)
+      .split('__PIN__').join(room.pin)
+      .split('__QR_SVG__').join(qrSvg)
+      .split('__SENDER_URL__').join(senderUrl);
+
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+    return;
+  }
+
+  if (url.pathname === '/sender') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(senderHtml);
+    return;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+});
+
+const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
+
+server.on('upgrade', (req, socket, head) => {
+  const url = parseRequestUrl(req);
+  if (!url || url.pathname !== '/ws') {
+    socket.destroy();
+    return;
+  }
+
+  const roomId = url.searchParams.get('room');
+  if (!roomId || !ROOM_ID_RE.test(roomId)) {
+    socket.write('HTTP/1.1 400 Bad Request\r\n\r\n');
+    socket.destroy();
+    return;
+  }
+
+  const role = url.searchParams.get('role') === 'host' ? 'host' : 'sender';
+  const key = url.searchParams.get('key') || '';
+  const pin = url.searchParams.get('pin') || '';
+
+  wss.handleUpgrade(req, socket, head, (ws) => {
+    const room = rooms.get(roomId);
+    if (!room) {
+      ws.close(4004, 'ended');
+      return;
+    }
+
+    if (role === 'host') {
+      if (key !== room.hostKey) {
+        ws.close(4001, 'unauthorized');
+        return;
+      }
+    } else {
+      if (room.locked) {
+        ws.close(4003, 'locked');
+        return;
+      }
+      if (pin !== room.pin) {
+        ws.close(4001, 'invalid_pin');
+        return;
+      }
+    }
+
+    ws.roomId = roomId;
+    ws.role = role;
+    room.clients.add(ws);
+    wss.emit('connection', ws, req, room);
+  });
+});
+
+wss.on('connection', (ws, _req, room) => {
+  ws.isAlive = true;
+  ws.on('pong', () => {
+    ws.isAlive = true;
+  });
+
+  if (ws.role === 'host' && room) {
+    if (room.history.length > 0 && ws.readyState === ws.OPEN) {
+      ws.send(JSON.stringify({ type: 'history', items: room.history }));
+    }
+    if (ws.readyState === ws.OPEN) {
+      ws.send(JSON.stringify({ type: 'room_state', locked: room.locked }));
+    }
+  }
+
+  ws.on('message', (data) => {
+    const raw = data.toString();
+    const parsed = recordHistoryIfFinal(ws.roomId, raw);
+
+    if (ws.role === 'host' && parsed) {
+      if (parsed.type === 'set_lock') {
+        const room = rooms.get(ws.roomId);
+        if (room) {
+          room.locked = !!parsed.locked;
+          broadcastHostState(room);
+        }
+        return;
+      }
+      if (parsed.type === 'end_room') {
+        const room = rooms.get(ws.roomId);
+        if (room) {
+          for (const client of room.clients) {
+            if (client !== ws) {
+              client.close(4004, 'ended');
+            }
+          }
+          room.history = [];
+          rooms.delete(ws.roomId);
+        }
+        return;
+      }
+    }
+
+    if (parsed && parsed.type === 'result') {
+      broadcast(ws.roomId, ws, raw);
+    }
+  });
+
+  ws.on('close', () => {
+    leaveRoom(ws.roomId, ws);
+  });
+});
+
+const heartbeatInterval = setInterval(() => {
+  for (const ws of wss.clients) {
+    if (ws.isAlive === false) {
+      ws.terminate();
+      continue;
+    }
+    ws.isAlive = false;
+    ws.ping();
+  }
+}, HEARTBEAT_MS);
+
+wss.on('close', () => {
+  clearInterval(heartbeatInterval);
+});
+
+server.listen(PORT, () => {
+  console.log(`Hearable relay listening on port ${PORT}`);
+});

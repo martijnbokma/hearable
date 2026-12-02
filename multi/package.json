@@ -1,0 +1,13 @@
+{
+  "name": "hearable-multi",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Hearable Multi — live speech transcription relay for people who are hard of hearing.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

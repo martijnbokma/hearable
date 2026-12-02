@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hearable</title>
+<meta name="theme-color" content="#020617">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/shared.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+<header class="px-4 py-3 border-b border-slate-800 flex items-center gap-3">
+  <span class="w-3 h-3 rounded-full bg-sky-500 flex-shrink-0"></span>
+  <h1 class="text-lg font-semibold flex-1">Hearable</h1>
+  <button id="langToggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold active:scale-95 transition">NL</button>
+</header>
+
+<main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
+  <div class="w-full max-w-md space-y-6">
+    <div class="text-center space-y-2">
+      <h2 class="text-3xl sm:text-4xl font-bold tracking-tight" data-i18n="heroTitle">Live captions for your conversation</h2>
+      <p class="text-sm text-slate-400" data-i18n="heroSub">Private by default. Only people with your invite code can join.</p>
+    </div>
+
+    <a href="/new" class="block w-full bg-sky-600 hover:bg-sky-500 text-white text-center font-bold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition" data-i18n="startBtn">
+      Start new conversation
+    </a>
+
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <h3 class="font-semibold text-sm text-slate-200" data-i18n="joinTitle">Join as a speaker</h3>
+      <form id="joinForm" class="space-y-3">
+        <input id="roomInput" type="text" required
+          class="w-full bg-slate-800 rounded-xl px-4 py-3 text-sm placeholder-slate-500 outline-none"
+          data-i18n-placeholder="roomPlaceholder">
+        <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
+          class="w-full bg-slate-800 rounded-xl px-4 py-3 text-sm tracking-widest text-center placeholder-slate-500 outline-none"
+          data-i18n-placeholder="pinPlaceholder">
+        <p id="joinError" class="hidden text-rose-400 text-xs" data-i18n="joinError">Enter a valid room code and 4-digit PIN.</p>
+        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold py-3 rounded-xl active:scale-95 transition" data-i18n="joinBtn">
+          Join conversation
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  var I18N = {
+    en: {
+      heroTitle: "Live captions for your conversation",
+      heroSub: "Private by default. Only people with your invite code can join.",
+      startBtn: "Start new conversation",
+      joinTitle: "Join as a speaker",
+      roomPlaceholder: "Room code or invite link",
+      pinPlaceholder: "4-digit PIN",
+      joinError: "Enter a valid room code and 4-digit PIN.",
+      joinBtn: "Join conversation"
+    },
+    nl: {
+      heroTitle: "Live ondertiteling voor je gesprek",
+      heroSub: "Standaard privé. Alleen mensen met jouw uitnodigingscode kunnen meedoen.",
+      startBtn: "Nieuw gesprek starten",
+      joinTitle: "Deelnemen als spreker",
+      roomPlaceholder: "Kamercode of uitnodigingslink",
+      pinPlaceholder: "4-cijferige pincode",
+      joinError: "Vul een geldige kamercode en 4-cijferige pincode in.",
+      joinBtn: "Deelnemen"
+    }
+  };
+
+  var langToggle = document.getElementById("langToggle");
+  var lang = Hearable.detectLang();
+
+  function applyLang(newLang) {
+    lang = newLang;
+    var t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (t[key]) el.placeholder = t[key];
+    });
+    if (langToggle) langToggle.textContent = lang.toUpperCase();
+  }
+  applyLang(lang);
+
+  langToggle.addEventListener("click", function () {
+    var next = lang === "nl" ? "en" : "nl";
+    try { localStorage.setItem("hearable_lang", next); } catch (e) {}
+    applyLang(next);
+  });
+
+  var roomInput = document.getElementById("roomInput");
+  var pinInput = document.getElementById("pinInput");
+  var joinError = document.getElementById("joinError");
+
+  document.getElementById("joinForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var rawRoom = roomInput.value.trim();
+    var pin = pinInput.value.trim();
+    var roomId = rawRoom;
+    try {
+      if (rawRoom.indexOf("://") !== -1 || rawRoom.indexOf("room=") !== -1) {
+        var parsed = new URL(rawRoom, location.origin);
+        roomId = parsed.searchParams.get("room") || roomId;
+        if (!pin && parsed.searchParams.get("pin")) pin = parsed.searchParams.get("pin");
+      }
+    } catch (e) {}
+
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(roomId) || !/^\d{4}$/.test(pin)) {
+      joinError.classList.remove("hidden");
+      return;
+    }
+    joinError.classList.add("hidden");
+    location.href = "/sender?room=" + encodeURIComponent(roomId) + "&pin=" + encodeURIComponent(pin);
+  });
+})();
+</script>
+</body>
+</html>

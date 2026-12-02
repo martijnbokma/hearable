@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Hearable — Talk</title>
+<meta name="theme-color" content="#020617">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="/shared.js"></script>
+<style>
+  #transcript p.text { font-size: var(--size, 18px); line-height: 1.45; }
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+<p id="invalidMsg" class="hidden text-rose-400 text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
+
+<div id="app" class="flex-1 flex flex-col min-h-screen">
+  <nav class="px-4 py-2 border-b border-slate-800 flex items-center gap-3 text-xs text-slate-400">
+    <span class="text-slate-100 font-semibold" data-i18n="navTalk">Talk</span>
+    <span>·</span>
+    <a href="/" class="underline" data-i18n="navHome">Home</a>
+    <div class="ml-auto flex items-center gap-1.5">
+      <button id="aMinus" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-bold active:scale-95 transition">A−</button>
+      <button id="aPlus" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-bold active:scale-95 transition">A+</button>
+      <button id="langToggle" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-semibold active:scale-95 transition">NL</button>
+    </div>
+  </nav>
+
+  <main id="transcript" class="flex-1 px-4 py-4 space-y-3 overflow-y-auto"></main>
+  <p id="transcriptEmpty" class="flex-1 flex items-center justify-center text-center text-slate-500 px-6" data-i18n="transcriptEmpty">What's said will appear here.</p>
+
+  <footer class="sticky bottom-0 bg-slate-900 border-t border-slate-800 px-6 pt-5 pb-6 flex flex-col items-center gap-4">
+
+    <!-- Idle: name entry + big one-button mic. Shown before talking, and again after STOP. -->
+    <div id="idleControls" class="flex flex-col items-center gap-4 w-full max-w-sm text-center">
+      <p class="text-slate-300 text-sm" data-i18n="explain">Type your name, then tap the button and talk.</p>
+
+      <input id="nameInput" type="text" autocomplete="nickname" enterkeyhint="done"
+        class="w-full bg-slate-800 rounded-xl px-4 py-3 text-center text-lg placeholder-slate-500 outline-none"
+        data-i18n-placeholder="namePlaceholder">
+      <p id="nameError" class="hidden text-rose-400 text-sm" data-i18n="nameError">Please type your name first.</p>
+
+      <div id="pinBox" class="hidden w-full flex gap-2">
+        <input id="pinInput" type="text" inputmode="numeric" maxlength="4"
+          class="flex-1 bg-slate-800 rounded-xl px-4 py-2.5 text-center text-sm tracking-widest placeholder-slate-500 outline-none"
+          data-i18n-placeholder="pinPlaceholder">
+        <button id="pinBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold active:scale-95 transition" data-i18n="pinConnect">OK</button>
+      </div>
+
+      <div class="inline-flex rounded-xl bg-slate-800 p-1 text-xs font-semibold">
+        <button id="engineWebBtn" type="button" class="px-3 py-1.5 rounded-lg transition" data-i18n="engineWeb">Standard</button>
+        <button id="engineLocalBtn" type="button" class="px-3 py-1.5 rounded-lg transition" data-i18n="engineLocal">Local AI</button>
+      </div>
+
+      <button id="talkBtn" class="w-32 h-32 rounded-full bg-sky-600 shadow-[0_0_40px_-8px_rgba(2,132,199,0.7)] active:scale-95 transition flex flex-col items-center justify-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+          <line x1="8" y1="23" x2="16" y2="23"/>
+        </svg>
+        <span class="text-white font-bold text-sm" data-i18n="talk">TALK</span>
+      </button>
+
+      <p id="status" class="text-slate-400 text-sm min-h-[1.25rem]"></p>
+
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <span id="connDot" class="w-2 h-2 rounded-full bg-slate-600"></span>
+        <span id="connLabel" data-i18n="connStatus">Connected to the reading screen</span>
+      </div>
+    </div>
+
+    <!-- Listening: compact bar, so the transcript keeps the screen. -->
+    <div id="liveControls" class="hidden flex items-center gap-3 w-full max-w-sm">
+      <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse flex-shrink-0"></span>
+      <span class="flex-1 text-sm text-slate-300 text-left truncate" data-i18n="listening">Listening…</span>
+      <button id="stopBtn" class="bg-rose-600 rounded-xl px-5 py-2.5 font-bold active:scale-95 transition" data-i18n="stop">STOP</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var I18N = {
+    en: {
+      invalidLink: "This link isn't valid. Ask for a new one.",
+      explain: "Type your name, then tap the button and talk.",
+      namePlaceholder: "Your name",
+      nameError: "Please type your name first.",
+      talk: "TALK", stop: "STOP",
+      listening: "Listening…",
+      done: "Done! You can close this page.",
+      micError: "Allow the microphone and tap again.",
+      unsupportedBrowser: "This browser doesn't support speech recognition. Try Local AI or Chrome/Safari.",
+      networkError: "Speech service unreachable. Check your internet connection or try Local AI.",
+      engineWeb: "Standard",
+      engineLocal: "Local AI",
+      loadingModel: "Loading Local AI…",
+      modelError: "Could not load Local AI.",
+      connStatus: "Connected to the reading screen",
+      disconnStatus: "Reconnecting…",
+      transcriptEmpty: "What's said will appear here.",
+      navTalk: "Talk",
+      navHome: "Home",
+      pinPlaceholder: "4-digit PIN",
+      pinConnect: "OK",
+      invalidPin: "Invalid or missing PIN.",
+      roomLocked: "This conversation is locked.",
+      roomEnded: "This conversation has ended."
+    },
+    nl: {
+      invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
+      explain: "Typ je naam, tik dan op de knop en praat.",
+      namePlaceholder: "Je naam",
+      nameError: "Typ eerst je naam.",
+      talk: "PRATEN", stop: "STOP",
+      listening: "Aan het luisteren…",
+      done: "Klaar! Je kunt deze pagina sluiten.",
+      micError: "Sta de microfoon toe en tik opnieuw.",
+      unsupportedBrowser: "Deze browser ondersteunt geen spraakherkenning. Probeer Lokale AI of Chrome/Safari.",
+      networkError: "Spraakdienst niet bereikbaar. Controleer je internet of probeer Lokale AI.",
+      engineWeb: "Standaard",
+      engineLocal: "Lokale AI",
+      loadingModel: "Lokale AI laden…",
+      modelError: "Kon Lokale AI niet laden.",
+      connStatus: "Verbonden met het leesscherm",
+      disconnStatus: "Opnieuw verbinden…",
+      transcriptEmpty: "Wat gezegd wordt, verschijnt hier.",
+      navTalk: "Praten",
+      navHome: "Start",
+      pinPlaceholder: "4-cijferige pincode",
+      pinConnect: "OK",
+      invalidPin: "Ongeldige of ontbrekende pincode.",
+      roomLocked: "Dit gesprek is vergrendeld.",
+      roomEnded: "Dit gesprek is beëindigd."
+    }
+  };
+
+  var langToggle = document.getElementById("langToggle");
+  var lang = Hearable.detectLang();
+  var t = I18N[lang];
+
+  function applyLang(newLang) {
+    lang = newLang;
+    t = I18N[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n");
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (t[key]) el.placeholder = t[key];
+    });
+    if (langToggle) langToggle.textContent = lang.toUpperCase();
+  }
+  applyLang(lang);
+
+  var params = new URLSearchParams(location.search);
+  var ROOM_ID = params.get("room");
+  var roomPin = params.get("pin") || "";
+  if (!ROOM_ID) {
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("invalidMsg").classList.remove("hidden");
+    return;
+  }
+
+  var pinBox = document.getElementById("pinBox");
+  var pinInput = document.getElementById("pinInput");
+  var pinBtn = document.getElementById("pinBtn");
+  if (roomPin) pinInput.value = roomPin;
+  else pinBox.classList.remove("hidden");
+
+  var nameInput = document.getElementById("nameInput");
+  try {
+    var savedName = localStorage.getItem("hearable_name");
+    if (savedName) nameInput.value = savedName;
+  } catch (e) {}
+  nameInput.addEventListener("input", function () {
+    try { localStorage.setItem("hearable_name", nameInput.value.trim()); } catch (e) {}
+  });
+  var nameError = document.getElementById("nameError");
+  var talkBtn = document.getElementById("talkBtn");
+  var stopBtn = document.getElementById("stopBtn");
+  var idleControls = document.getElementById("idleControls");
+  var liveControls = document.getElementById("liveControls");
+  var statusEl = document.getElementById("status");
+  var connDot = document.getElementById("connDot");
+  var connLabel = document.getElementById("connLabel");
+
+  var transcript = Hearable.createTranscript(
+    document.getElementById("transcript"),
+    document.getElementById("transcriptEmpty"),
+    {
+      showTime: false,
+      wrapClass: "flex gap-2",
+      dotClass: "w-2.5 h-2.5 rounded-full mt-1.5 flex-shrink-0",
+      headClass: "text-xs font-bold",
+      textClass: "text",
+      defaultSpeaker: lang === "nl" ? "Spreker" : "Speaker"
+    }
+  );
+
+  var size = 18;
+  try {
+    var savedSize = parseInt(localStorage.getItem("hearable_sender_size"), 10);
+    if (savedSize >= 14 && savedSize <= 48) size = savedSize;
+  } catch (e) {}
+  function applySize() {
+    document.documentElement.style.setProperty("--size", size + "px");
+    try { localStorage.setItem("hearable_sender_size", String(size)); } catch (e) {}
+  }
+  applySize();
+  document.getElementById("aMinus").addEventListener("click", function () {
+    size = Math.max(14, size - 3);
+    applySize();
+  });
+  document.getElementById("aPlus").addEventListener("click", function () {
+    size = Math.min(48, size + 3);
+    applySize();
+  });
+
+  var roomConn = Hearable.connectRoom(ROOM_ID, {
+    onOpen: function () {
+      pinBox.classList.add("hidden");
+      connDot.classList.remove("bg-slate-600");
+      connDot.classList.add("bg-emerald-500");
+      connLabel.textContent = t.connStatus;
+    },
+    onClose: function (ev) {
+      connDot.classList.remove("bg-emerald-500");
+      connDot.classList.add("bg-slate-600");
+      var code = ev && ev.code;
+      if (code === 4001) {
+        pinBox.classList.remove("hidden");
+        connLabel.textContent = t.invalidPin;
+      } else if (code === 4003) {
+        connLabel.textContent = t.roomLocked;
+      } else if (code === 4004) {
+        connLabel.textContent = t.roomEnded;
+      } else {
+        connLabel.textContent = t.disconnStatus;
+      }
+    },
+    onResult: function (msg) {
+      var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
+      if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
+      else transcript.setInterim(name, msg.tekst);
+    }
+  }, { role: "sender", pin: roomPin });
+
+  pinBtn.addEventListener("click", function () {
+    roomPin = pinInput.value.trim();
+    roomConn.reconnectWith({ role: "sender", pin: roomPin });
+  });
+
+  function send(tekst, isFinal) {
+    roomConn.send({
+      type: "result",
+      naam: nameInput.value.trim() || (lang === "nl" ? "Spreker" : "Speaker"),
+      tekst: tekst,
+      isFinal: isFinal
+    });
+  }
+
+  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var engineWebBtn = document.getElementById("engineWebBtn");
+  var engineLocalBtn = document.getElementById("engineLocalBtn");
+  var engine = "web";
+  try {
+    var savedEngine = localStorage.getItem("hearable_engine");
+    if (savedEngine === "local" || savedEngine === "web") engine = savedEngine;
+  } catch (e) {}
+  if (!SpeechRecognition) engine = "local";
+
+  function applyEngineUi() {
+    var isLocal = engine === "local";
+    engineWebBtn.className = "px-3 py-1.5 rounded-lg transition " + (!isLocal ? "bg-sky-600 text-white" : "text-slate-400");
+    engineLocalBtn.className = "px-3 py-1.5 rounded-lg transition " + (isLocal ? "bg-sky-600 text-white" : "text-slate-400");
+    if (!SpeechRecognition && !isLocal) {
+      statusEl.textContent = t.unsupportedBrowser;
+    } else if (statusEl.textContent === t.unsupportedBrowser) {
+      statusEl.textContent = "";
+    }
+  }
+  applyEngineUi();
+
+  engineWebBtn.addEventListener("click", function () {
+    engine = "web";
+    try { localStorage.setItem("hearable_engine", engine); } catch (e) {}
+    applyEngineUi();
+    if (!SpeechRecognition) statusEl.textContent = t.unsupportedBrowser;
+  });
+  engineLocalBtn.addEventListener("click", function () {
+    engine = "local";
+    try { localStorage.setItem("hearable_engine", engine); } catch (e) {}
+    applyEngineUi();
+  });
+
+  var recognition = null;
+  var listening = false;
+  var shouldRestart = false;
+  var restartTimer = null;
+
+  // Local AI (Whisper Web Worker) state
+  var whisperWorker = null;
+  var whisperReady = false;
+  var whisperBusy = false;
+  var pendingChunk = null;
+  var mediaStream = null;
+  var audioCtx = null;
+  var scriptNode = null;
+  var sampleBuffer = [];
+  var sampleCount = 0;
+
+  function ensureWorker() {
+    if (whisperWorker) return whisperWorker;
+    whisperWorker = new Worker("/whisper-worker.js", { type: "module" });
+    whisperWorker.addEventListener("message", function (ev) {
+      var msg = ev.data;
+      if (!msg) return;
+      if (msg.type === "progress") {
+        if (!listening) {
+          statusEl.textContent = t.loadingModel + " " + msg.progress + "%";
+        }
+      } else if (msg.type === "ready") {
+        whisperReady = true;
+      } else if (msg.type === "result") {
+        whisperBusy = false;
+        if (msg.text) {
+          var myName = nameInput.value.trim() || (lang === "nl" ? "Spreker" : "Speaker");
+          send(msg.text, true);
+          transcript.appendFinal(myName, msg.text);
+        }
+        if (pendingChunk && listening) {
+          var next = pendingChunk;
+          pendingChunk = null;
+          sendAudioToWorker(next);
+        }
+      } else if (msg.type === "error") {
+        whisperBusy = false;
+        if (!whisperReady) {
+          setListening(false);
+          stopLocalAudio();
+          statusEl.textContent = t.modelError;
+        }
+      }
+    });
+    return whisperWorker;
+  }
+
+  function loadWhisperModel() {
+    var w = ensureWorker();
+    if (whisperReady) return Promise.resolve();
+    return new Promise(function (resolve, reject) {
+      function onMsg(ev) {
+        if (!ev.data) return;
+        if (ev.data.type === "ready") {
+          w.removeEventListener("message", onMsg);
+          resolve();
+        } else if (ev.data.type === "error") {
+          w.removeEventListener("message", onMsg);
+          reject(new Error(ev.data.message || "load failed"));
+        }
+      }
+      w.addEventListener("message", onMsg);
+      w.postMessage({ type: "load" });
+    });
+  }
+
+  function downsampleTo16k(input, inputRate) {
+    if (inputRate === 16000) return input;
+    var ratio = inputRate / 16000;
+    var outLength = Math.floor(input.length / ratio);
+    var result = new Float32Array(outLength);
+    for (var i = 0; i < outLength; i++) {
+      result[i] = input[Math.floor(i * ratio)];
+    }
+    return result;
+  }
+
+  function mergeAndCheckVoice(chunks, totalSamples) {
+    var merged = new Float32Array(totalSamples);
+    var offset = 0;
+    var sumSq = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      var c = chunks[i];
+      merged.set(c, offset);
+      offset += c.length;
+      for (var j = 0; j < c.length; j++) sumSq += c[j] * c[j];
+    }
+    var rms = Math.sqrt(sumSq / Math.max(totalSamples, 1));
+    return rms > 0.008 ? merged : null;
+  }
+
+  function sendAudioToWorker(pcm16k) {
+    if (!pcm16k || !whisperWorker) return;
+    if (whisperBusy) {
+      pendingChunk = pcm16k;
+      return;
+    }
+    whisperBusy = true;
+    whisperWorker.postMessage(
+      { type: "transcribe", audio: pcm16k, language: lang === "nl" ? "dutch" : "english" },
+      [pcm16k.buffer]
+    );
+  }
+
+  function flushSampleBuffer() {
+    if (sampleCount === 0) return;
+    var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount);
+    sampleBuffer = [];
+    sampleCount = 0;
+    if (pcm) sendAudioToWorker(pcm);
+  }
+
+  function startLocalAudio() {
+    var AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
+      setListening(false);
+      statusEl.textContent = t.micError;
+      return;
+    }
+    statusEl.textContent = t.loadingModel;
+    talkBtn.disabled = true;
+
+    Promise.all([
+      loadWhisperModel(),
+      navigator.mediaDevices.getUserMedia({ audio: true })
+    ]).then(function (results) {
+      talkBtn.disabled = false;
+      mediaStream = results[1];
+      try {
+        audioCtx = new AudioCtx({ sampleRate: 16000 });
+      } catch (e) {
+        audioCtx = new AudioCtx();
+      }
+      var source = audioCtx.createMediaStreamSource(mediaStream);
+      scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+      sampleBuffer = [];
+      sampleCount = 0;
+
+      var CHUNK_SAMPLES = 16000 * 3.5;
+      scriptNode.onaudioprocess = function (ev) {
+        if (!listening) return;
+        var raw = ev.inputBuffer.getChannelData(0);
+        var pcm16 = downsampleTo16k(new Float32Array(raw), audioCtx.sampleRate);
+        sampleBuffer.push(pcm16);
+        sampleCount += pcm16.length;
+        if (sampleCount >= CHUNK_SAMPLES) {
+          flushSampleBuffer();
+        }
+      };
+
+      source.connect(scriptNode);
+      scriptNode.connect(audioCtx.destination);
+      statusEl.textContent = "";
+      setListening(true);
+    }).catch(function (err) {
+      talkBtn.disabled = false;
+      setListening(false);
+      stopLocalAudio();
+      statusEl.textContent = (err && err.name === "NotAllowedError") ? t.micError : t.modelError;
+    });
+  }
+
+  function stopLocalAudio() {
+    flushSampleBuffer();
+    if (scriptNode) {
+      try { scriptNode.disconnect(); } catch (e) {}
+      scriptNode = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (e) {}
+      audioCtx = null;
+    }
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
+      mediaStream = null;
+    }
+  }
+
+  function setListening(on) {
+    listening = on;
+    idleControls.classList.toggle("hidden", on);
+    liveControls.classList.toggle("hidden", !on);
+    nameInput.disabled = on;
+  }
+
+  function startRecognition() {
+    if (restartTimer) {
+      clearTimeout(restartTimer);
+      restartTimer = null;
+    }
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = Hearable.speechLocaleFor(lang);
+
+    recognition.onresult = function (event) {
+      var myName = nameInput.value.trim() || (lang === "nl" ? "Spreker" : "Speaker");
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var result = event.results[i];
+        var rawText = result[0].transcript;
+        if (result.isFinal) {
+          var formatted = Hearable.formatSentence(rawText);
+          if (formatted) {
+            send(formatted, true);
+            transcript.appendFinal(myName, formatted);
+          }
+        } else {
+          send(rawText, false);
+          transcript.setInterim(myName, rawText);
+        }
+      }
+    };
+    recognition.onerror = function (event) {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
+        shouldRestart = false;
+        setListening(false);
+        statusEl.textContent = t.micError;
+      } else if (event.error === "network") {
+        shouldRestart = false;
+        setListening(false);
+        statusEl.textContent = t.networkError;
+      }
+    };
+    recognition.onend = function () {
+      if (!shouldRestart) return;
+      restartTimer = setTimeout(function () {
+        if (!shouldRestart) return;
+        try {
+          recognition.start();
+        } catch (e) {}
+      }, 150);
+    };
+    shouldRestart = true;
+    try {
+      recognition.start();
+    } catch (e) {
+      shouldRestart = false;
+      setListening(false);
+      statusEl.textContent = t.micError;
+    }
+  }
+
+  function stopRecognition() {
+    shouldRestart = false;
+    if (restartTimer) {
+      clearTimeout(restartTimer);
+      restartTimer = null;
+    }
+    if (recognition) {
+      try { recognition.stop(); } catch (e) {}
+    }
+    statusEl.textContent = t.done;
+  }
+
+  talkBtn.addEventListener("click", function () {
+    if (!nameInput.value.trim()) {
+      nameError.classList.remove("hidden");
+      return;
+    }
+    nameError.classList.add("hidden");
+    statusEl.textContent = "";
+    if (engine === "local") {
+      startLocalAudio();
+      return;
+    }
+    if (!SpeechRecognition) {
+      statusEl.textContent = t.unsupportedBrowser;
+      return;
+    }
+    setListening(true);
+    startRecognition();
+  });
+
+  stopBtn.addEventListener("click", function () {
+    setListening(false);
+    if (engine === "local") {
+      stopLocalAudio();
+      statusEl.textContent = t.done;
+    } else {
+      stopRecognition();
+    }
+  });
+
+  if (langToggle) {
+    langToggle.addEventListener("click", function () {
+      var next = lang === "nl" ? "en" : "nl";
+      try { localStorage.setItem("hearable_lang", next); } catch (e) {}
+      applyLang(next);
+      connLabel.textContent = roomConn.isOpen() ? t.connStatus : t.disconnStatus;
+      if (engine === "web" && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser;
+      if (listening && engine === "web" && recognition) {
+        shouldRestart = false;
+        try { recognition.stop(); } catch (e) {}
+        startRecognition();
+      }
+    });
+  }
+  Hearable.keepScreenAwake();
+})();
+</script>
+</body>
+</html>
