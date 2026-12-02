@@ -8,7 +8,7 @@ const { WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 
 const PORT = process.env.PORT || 8080;
-const PUBLIC_DIR = path.join(__dirname, 'public');
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const ROOM_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const HOST_KEY_RE = /^[A-Za-z0-9_-]{12,64}$/;
 const MAX_PAYLOAD_BYTES = 16 * 1024;
