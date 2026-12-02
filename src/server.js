@@ -19,6 +19,7 @@ const homeHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'home.html'), 'utf8');
 const indexTemplate = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
 const senderHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'sender.html'), 'utf8');
 const sharedJs = fs.readFileSync(path.join(PUBLIC_DIR, 'shared.js'), 'utf8');
+const stylesCss = fs.readFileSync(path.join(PUBLIC_DIR, 'styles.css'), 'utf8');
 const whisperWorkerJs = fs.readFileSync(path.join(PUBLIC_DIR, 'whisper-worker.js'), 'utf8');
 
 // roomId -> { hostKey, pin, locked, clients: Set<WebSocket>, history: Array<{ naam, tekst, time }> }
@@ -142,6 +143,14 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/shared.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(sharedJs);
+    return;
+  }
+
+  if (url.pathname === '/styles.css') {
+    res.writeHead(200, {
+      'Content-Type': 'text/css; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    }).end(stylesCss);
     return;
   }
 

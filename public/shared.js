@@ -63,8 +63,15 @@
       if (options.onTurnsChange) options.onTurnsChange(turns);
     }
 
+    var scrollPending = false;
     function scrollDown() {
-      containerEl.scrollTop = containerEl.scrollHeight;
+      var nearBottom = containerEl.scrollHeight - containerEl.scrollTop - containerEl.clientHeight < 120;
+      if (!nearBottom || scrollPending) return;
+      scrollPending = true;
+      requestAnimationFrame(function () {
+        scrollPending = false;
+        containerEl.scrollTop = containerEl.scrollHeight;
+      });
     }
 
     function renderNewTurn(name, timeOverride) {
@@ -110,7 +117,7 @@
       var turn = currentTurn(name);
       turn.textEl.innerHTML = (turn.text ? escapeHtml(turn.text) + ' ' : '') +
         '<span class="italic text-slate-400">' + escapeHtml(text) + '</span>';
-      turn.dotEl.classList.add('animate-pulse');
+      turn.dotEl.classList.add('animate-pulse', 'motion-reduce:animate-none');
       scrollDown();
     }
 
@@ -248,8 +255,50 @@
     acquire();
   }
 
+  function initI18n(I18N, toggleEl, onChange) {
+    var lang = detectLang();
+    var t = I18N[lang];
+
+    function applyLang(newLang) {
+      lang = newLang;
+      t = I18N[lang];
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-placeholder');
+        if (t[key]) el.placeholder = t[key];
+      });
+      document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n-aria');
+        if (t[key]) el.setAttribute('aria-label', t[key]);
+      });
+      if (toggleEl) toggleEl.textContent = lang.toUpperCase();
+      if (onChange) onChange(lang, t);
+    }
+
+    applyLang(lang);
+
+    if (toggleEl) {
+      toggleEl.addEventListener('click', function () {
+        var next = lang === 'nl' ? 'en' : 'nl';
+        try { localStorage.setItem('hearable_lang', next); } catch (e) {}
+        applyLang(next);
+      });
+    }
+
+    return {
+      getLang: function () { return lang; },
+      getDict: function () { return t; },
+      apply: applyLang
+    };
+  }
+
   global.Hearable = {
     detectLang: detectLang,
+    initI18n: initI18n,
     speechLocaleFor: speechLocaleFor,
     formatSentence: formatSentence,
     createTranscript: createTranscript,

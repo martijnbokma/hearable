@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hearable</title>
 <meta name="theme-color" content="#020617">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/styles.css">
 <script src="/shared.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
@@ -14,7 +14,7 @@
 <header class="px-4 py-3 border-b border-slate-800 flex items-center gap-3">
   <span class="w-3 h-3 rounded-full bg-sky-500 flex-shrink-0"></span>
   <h1 class="text-lg font-semibold flex-1">Hearable</h1>
-  <button id="langToggle" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold active:scale-95 transition">NL</button>
+  <button id="langToggle" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
 </header>
 
 <main class="flex-1 flex flex-col items-center justify-center px-4 py-8">
@@ -24,21 +24,27 @@
       <p class="text-sm text-slate-400" data-i18n="heroSub">Private by default. Only people with your invite code can join.</p>
     </div>
 
-    <a href="/new" class="block w-full bg-sky-600 hover:bg-sky-500 text-white text-center font-bold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition" data-i18n="startBtn">
+    <a href="/new" class="block w-full bg-sky-600 hover:bg-sky-500 text-white text-center font-bold py-4 px-6 rounded-2xl shadow-lg active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="startBtn">
       Start new conversation
     </a>
 
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
       <h3 class="font-semibold text-sm text-slate-200" data-i18n="joinTitle">Join as a speaker</h3>
       <form id="joinForm" class="space-y-3">
-        <input id="roomInput" type="text" required
-          class="w-full bg-slate-800 rounded-xl px-4 py-3 text-sm placeholder-slate-500 outline-none"
-          data-i18n-placeholder="roomPlaceholder">
-        <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
-          class="w-full bg-slate-800 rounded-xl px-4 py-3 text-sm tracking-widest text-center placeholder-slate-500 outline-none"
-          data-i18n-placeholder="pinPlaceholder">
-        <p id="joinError" class="hidden text-rose-400 text-xs" data-i18n="joinError">Enter a valid room code and 4-digit PIN.</p>
-        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold py-3 rounded-xl active:scale-95 transition" data-i18n="joinBtn">
+        <div>
+          <label for="roomInput" class="sr-only" data-i18n="roomPlaceholder">Room code or invite link</label>
+          <input id="roomInput" type="text" required
+            class="w-full bg-slate-800 rounded-xl px-4 py-3 text-base placeholder-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            data-i18n-placeholder="roomPlaceholder">
+        </div>
+        <div>
+          <label for="pinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>
+          <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
+            class="w-full bg-slate-800 rounded-xl px-4 py-3 text-base tracking-widest text-center placeholder-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+            data-i18n-placeholder="pinPlaceholder">
+        </div>
+        <p id="joinError" role="alert" aria-live="polite" class="hidden text-rose-400 text-xs" data-i18n="joinError">Enter a valid room code and 4-digit PIN.</p>
+        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold py-3 rounded-xl active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="joinBtn">
           Join conversation
         </button>
       </form>
@@ -71,30 +77,7 @@
     }
   };
 
-  var langToggle = document.getElementById("langToggle");
-  var lang = Hearable.detectLang();
-
-  function applyLang(newLang) {
-    lang = newLang;
-    var t = I18N[lang];
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n");
-      if (t[key]) el.textContent = t[key];
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n-placeholder");
-      if (t[key]) el.placeholder = t[key];
-    });
-    if (langToggle) langToggle.textContent = lang.toUpperCase();
-  }
-  applyLang(lang);
-
-  langToggle.addEventListener("click", function () {
-    var next = lang === "nl" ? "en" : "nl";
-    try { localStorage.setItem("hearable_lang", next); } catch (e) {}
-    applyLang(next);
-  });
+  Hearable.initI18n(I18N, document.getElementById("langToggle"));
 
   var roomInput = document.getElementById("roomInput");
   var pinInput = document.getElementById("pinInput");
