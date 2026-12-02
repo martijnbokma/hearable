@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hearable | Deelnemen</title>
   <meta name="theme-color" content="#070b14">
   <link rel="icon"
@@ -27,58 +27,59 @@
   </style>
 </head>
 
-<body class="th-bg th-text min-h-screen flex flex-col">
+<body class="th-bg th-text min-h-dvh flex flex-col">
 
-  <header class="sticky top-0 z-30 th-header backdrop-blur border-b th-border">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+  <header class="sticky top-0 z-30 ios-bar safe-top border-b th-border">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center gap-3">
       <a href="/"
         class="flex items-center gap-2.5 flex-1 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded-lg">
         <span class="w-2.5 h-2.5 rounded-full bg-sky-500 flex-shrink-0" aria-hidden="true"></span>
         <span class="text-lg font-semibold tracking-tight">Hearable</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <a href="/"
-          class="text-sm th-text-secondary hover:text-sky-400 transition-colors duration-150 px-2 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
-          data-i18n="navBack">Terug</a>
+          class="min-h-[40px] inline-flex items-center gap-0.5 text-sm font-medium th-accent-text hover:opacity-80 transition-opacity px-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span data-i18n="navBack">Terug</span>
+        </a>
         <button id="themeToggle" type="button"
-          class="cursor-pointer w-11 h-11 rounded-xl th-btn-secondary flex items-center justify-center active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 rounded-full th-elevated border th-border flex items-center justify-center active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Wissel licht of donker thema" data-i18n-aria="toggleTheme"></button>
         <button id="langToggle" type="button"
-          class="cursor-pointer h-11 min-w-11 px-3 rounded-xl th-btn-secondary text-xs font-medium active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+          class="cursor-pointer h-10 min-w-10 px-2.5 rounded-full th-elevated border th-border text-xs font-semibold active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-4 py-12">
+  <main class="flex-1 flex items-center justify-center px-4 py-6 sm:py-12 safe-bottom">
     <div class="w-full max-w-md space-y-6">
       <div class="space-y-2 text-center">
-        <p class="text-xs font-medium th-accent-text" data-i18n="joinKicker">Sprekermodus</p>
         <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="joinTitle">Deelnemen als spreker</h1>
         <p class="text-sm th-text-secondary leading-relaxed" data-i18n="joinHint">Vul de kamercode en 4-cijferige
           pincode van het leesscherm in</p>
       </div>
 
-      <div class="th-surface border th-border rounded-2xl p-6 space-y-4">
+      <div class="th-surface border th-border rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
         <form id="joinForm" class="space-y-4">
           <div class="space-y-1.5">
             <label for="roomInput" class="block text-xs font-medium th-text-secondary" data-i18n="roomLabel">Kamercode
               of uitnodigingslink</label>
             <input id="roomInput" type="text" required autofocus
-              class="w-full th-input rounded-xl px-4 py-3 text-base outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              class="w-full th-input rounded-[12px] px-4 py-3 text-base outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
               data-i18n-placeholder="roomPlaceholder">
           </div>
           <div class="space-y-1.5">
             <label for="pinInput" class="block text-xs font-medium th-text-secondary" data-i18n="pinLabel">4-cijferige
               pincode</label>
             <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
-              class="w-full th-input rounded-xl px-4 py-3 text-base font-mono tabular-nums tracking-[0.35em] text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              class="w-full th-input rounded-[12px] px-4 py-3 text-base font-mono tabular-nums tracking-[0.35em] text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
               data-i18n-placeholder="pinPlaceholder">
           </div>
           <p id="joinError" role="alert" aria-live="polite" class="hidden text-rose-400 text-xs font-medium"
             data-i18n="joinError">Vul een geldige kamercode en 4-cijferige pincode in</p>
           <button type="submit"
-            class="cursor-pointer w-full h-12 bg-sky-700 hover:bg-sky-600 text-white font-medium rounded-xl active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+            class="cursor-pointer w-full h-12 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-[14px] active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
             data-i18n="joinBtn">
             Deelnemen
           </button>

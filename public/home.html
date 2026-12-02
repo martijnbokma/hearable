@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hearable</title>
   <meta name="theme-color" content="#070b14">
   <link rel="icon"
@@ -34,8 +34,8 @@
     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-xl focus:bg-sky-700 focus:text-white focus:font-medium"
     data-i18n="skipLink">Ga naar hoofdinhoud</a>
 
-  <header class="sticky top-0 z-30 th-header backdrop-blur border-b th-border">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+  <header class="sticky top-0 z-30 ios-bar safe-top border-b th-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center gap-3">
       <a href="#top"
         class="flex items-center gap-2.5 flex-1 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded-lg">
         <span class="w-2.5 h-2.5 rounded-full bg-sky-500 flex-shrink-0" aria-hidden="true"></span>
@@ -57,31 +57,59 @@
           data-i18n="navJoin">Deelnemen</a>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
         <a href="/new"
-          class="hidden sm:inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white text-sm font-medium h-10 px-4 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          class="hidden sm:inline-flex items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white text-sm font-medium h-11 px-4 rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
           data-i18n="navStart">Nieuw gesprek</a>
         <button id="themeToggle" type="button"
-          class="cursor-pointer w-11 h-11 rounded-xl th-btn-secondary flex items-center justify-center active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 rounded-full th-elevated border th-border flex items-center justify-center active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Wissel licht of donker thema" data-i18n-aria="toggleTheme"></button>
         <button id="langToggle" type="button"
-          class="cursor-pointer h-11 min-w-11 px-3 rounded-xl th-btn-secondary text-xs font-medium active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+          class="cursor-pointer h-10 min-w-10 px-2.5 rounded-full th-elevated border th-border text-xs font-semibold active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+        <button id="mobileMenuBtn" type="button" aria-expanded="false" aria-controls="mobileNav"
+          class="md:hidden cursor-pointer w-10 h-10 rounded-full th-elevated border th-border flex items-center justify-center active:scale-[0.96] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          aria-label="Menu openen" data-i18n-aria="menuToggle">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+            stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
       </div>
     </div>
+    <nav id="mobileNav" aria-label="Mobile"
+      class="hidden md:hidden border-t th-border th-surface px-4 py-3 space-y-1 text-sm">
+      <a href="#hoe-het-werkt"
+        class="min-h-[44px] flex items-center px-3 rounded-xl th-text-secondary hover:th-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navHow">Hoe het werkt</a>
+      <a href="#onderscheidend"
+        class="min-h-[44px] flex items-center px-3 rounded-xl th-text-secondary hover:th-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navUnique">Waarom Hearable</a>
+      <a href="#situaties"
+        class="min-h-[44px] flex items-center px-3 rounded-xl th-text-secondary hover:th-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navSituations">Situaties</a>
+      <a href="/join"
+        class="min-h-[44px] flex items-center px-3 rounded-xl th-text-secondary hover:th-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navJoin">Deelnemen</a>
+      <a href="/new"
+        class="sm:hidden min-h-[44px] flex items-center justify-center mt-2 px-4 rounded-xl bg-sky-700 hover:bg-sky-600 text-white font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navStart">Nieuw gesprek</a>
+    </nav>
   </header>
 
   <main id="main-content" class="flex-1">
     <!-- Hero section -->
-    <section id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        <div class="lg:col-span-7 space-y-6">
+    <section id="top" class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-12 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-7 space-y-5 sm:space-y-6">
           <p
             class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg th-surface border th-border text-xs font-medium th-text-secondary">
             <span class="w-2 h-2 rounded-full bg-emerald-500 flex-shrink-0" aria-hidden="true"></span>
             <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
           </p>
 
-          <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]" data-i18n="heroTitle">
+          <h1 class="text-3xl sm:text-5xl font-semibold tracking-tight leading-[1.1] sm:leading-[1.08]" data-i18n="heroTitle">
             Live ondertiteling voor elk gesprek aan tafel
           </h1>
 
@@ -154,13 +182,13 @@
                 <span class="text-xs font-mono tabular-nums th-text-muted truncate" data-i18n="previewPin">PIN
                   4829</span>
               </div>
-              <div class="flex items-center gap-1" role="group" aria-label="Voorbeeld tekstgrootte"
+              <div class="flex items-center gap-1.5" role="group" aria-label="Voorbeeld tekstgrootte"
                 data-i18n-aria="previewFontGroup">
                 <button id="previewFontDown" type="button"
-                  class="cursor-pointer h-9 min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
+                  class="cursor-pointer h-11 min-w-11 px-2.5 rounded-xl th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
                   aria-label="Tekstgrootte kleiner" data-i18n-aria="fontSmaller">A-</button>
                 <button id="previewFontUp" type="button"
-                  class="cursor-pointer h-9 min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
+                  class="cursor-pointer h-11 min-w-11 px-2.5 rounded-xl th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
                   aria-label="Tekstgrootte groter" data-i18n-aria="fontLarger">A+</button>
               </div>
             </div>
@@ -204,7 +232,7 @@
             </div>
 
             <div
-              class="px-4 py-3 border-t th-border th-elevated flex items-center justify-between text-xs th-text-muted">
+              class="px-4 py-3 border-t th-border th-elevated flex flex-wrap items-center justify-between gap-2 text-xs th-text-muted">
               <span class="tabular-nums" data-i18n="previewFooterLeft">3 sprekers verbonden</span>
               <span data-i18n="previewFooterRight">Lokaal opgeslagen</span>
             </div>
@@ -214,7 +242,7 @@
     </section>
 
     <!-- How it works -->
-    <section id="hoe-het-werkt" class="border-t th-border th-surface py-16 sm:py-20">
+    <section id="hoe-het-werkt" class="border-t th-border th-surface py-12 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
         <div class="max-w-2xl space-y-2">
           <p class="text-xs font-medium th-accent-text" data-i18n="howKicker">Zo werkt het</p>
@@ -310,7 +338,7 @@
     </section>
 
     <!-- What sets Hearable apart -->
-    <section id="onderscheidend" class="border-t th-border py-16 sm:py-20">
+    <section id="onderscheidend" class="border-t th-border py-12 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
         <div class="max-w-2xl space-y-2">
           <p class="text-xs font-medium th-accent-text" data-i18n="diffKicker">Wat Hearable onderscheidt</p>
@@ -404,14 +432,14 @@
           </article>
         </div>
 
-        <!-- Compact comparison table -->
+        <!-- Compact comparison table (cards on mobile, table on md+) -->
         <div class="th-surface border th-border rounded-2xl overflow-hidden">
-          <div class="px-6 py-4 border-b th-border">
+          <div class="px-5 sm:px-6 py-4 border-b th-border">
             <h3 class="text-base font-medium" data-i18n="compTitle">Het verschil in een oogopslag</h3>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead>
+          <div>
+            <table class="block md:table w-full text-left text-sm">
+              <thead class="hidden md:table-header-group">
                 <tr class="border-b th-border th-elevated">
                   <th scope="col" class="px-6 py-3 font-medium th-text-secondary" data-i18n="compColFeature">Eigenschap
                   </th>
@@ -420,33 +448,53 @@
                     live-transcriptie</th>
                 </tr>
               </thead>
-              <tbody class="divide-y th-border">
-                <tr class="hover:bg-[var(--surface-elevated)] transition-colors duration-150">
-                  <th scope="row" class="px-6 py-3.5 font-normal th-text" data-i18n="compRow1Label">Sprekers scheiden op
+              <tbody class="block md:table-row-group divide-y th-border">
+                <tr class="block md:table-row p-4 md:p-0 space-y-2 md:space-y-0 hover:bg-[var(--surface-elevated)] transition-colors duration-150">
+                  <th scope="row" class="block md:table-cell md:px-6 md:py-3.5 font-medium md:font-normal th-text" data-i18n="compRow1Label">Sprekers scheiden op
                     naam</th>
-                  <td class="px-6 py-3.5 th-positive font-medium" data-i18n="compRow1Yes">Ja, per eigen telefoon</td>
-                  <td class="px-6 py-3.5 th-text-muted" data-i18n="compRow1No">Nee, alles in een tekstblok</td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-positive font-medium">
+                    <span class="block text-xs font-medium th-accent-text mb-0.5 md:hidden">Hearable</span>
+                    <span data-i18n="compRow1Yes">Ja, per eigen telefoon</span>
+                  </td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-text-muted">
+                    <span class="block text-xs font-medium th-text-muted mb-0.5 md:hidden" data-i18n="compColOther">Standaard live-transcriptie</span>
+                    <span data-i18n="compRow1No">Nee, alles in een tekstblok</span>
+                  </td>
                 </tr>
-                <tr class="hover:bg-[var(--surface-elevated)] transition-colors duration-150">
-                  <th scope="row" class="px-6 py-3.5 font-normal th-text" data-i18n="compRow2Label">App of account nodig
+                <tr class="block md:table-row p-4 md:p-0 space-y-2 md:space-y-0 hover:bg-[var(--surface-elevated)] transition-colors duration-150">
+                  <th scope="row" class="block md:table-cell md:px-6 md:py-3.5 font-medium md:font-normal th-text" data-i18n="compRow2Label">App of account nodig
                   </th>
-                  <td class="px-6 py-3.5 th-positive font-medium" data-i18n="compRow2Yes">Nee, werkt via QR in de
-                    browser</td>
-                  <td class="px-6 py-3.5 th-text-muted" data-i18n="compRow2No">Vaak app-installatie vereist</td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-positive font-medium">
+                    <span class="block text-xs font-medium th-accent-text mb-0.5 md:hidden">Hearable</span>
+                    <span data-i18n="compRow2Yes">Nee, werkt via QR in de browser</span>
+                  </td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-text-muted">
+                    <span class="block text-xs font-medium th-text-muted mb-0.5 md:hidden" data-i18n="compColOther">Standaard live-transcriptie</span>
+                    <span data-i18n="compRow2No">Vaak app-installatie vereist</span>
+                  </td>
                 </tr>
-                <tr class="hover:bg-[var(--surface-elevated)] transition-colors duration-150">
-                  <th scope="row" class="px-6 py-3.5 font-normal th-text" data-i18n="compRow3Label">Keuze voor lokale AI
+                <tr class="block md:table-row p-4 md:p-0 space-y-2 md:space-y-0 hover:bg-[var(--surface-elevated)] transition-colors duration-150">
+                  <th scope="row" class="block md:table-cell md:px-6 md:py-3.5 font-medium md:font-normal th-text" data-i18n="compRow3Label">Keuze voor lokale AI
                     in browser</th>
-                  <td class="px-6 py-3.5 th-positive font-medium" data-i18n="compRow3Yes">Ja, audio blijft op het
-                    apparaat</td>
-                  <td class="px-6 py-3.5 th-text-muted" data-i18n="compRow3No">Meestal alleen via cloudservers</td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-positive font-medium">
+                    <span class="block text-xs font-medium th-accent-text mb-0.5 md:hidden">Hearable</span>
+                    <span data-i18n="compRow3Yes">Ja, audio blijft op het apparaat</span>
+                  </td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-text-muted">
+                    <span class="block text-xs font-medium th-text-muted mb-0.5 md:hidden" data-i18n="compColOther">Standaard live-transcriptie</span>
+                    <span data-i18n="compRow3No">Meestal alleen via cloudservers</span>
+                  </td>
                 </tr>
-                <tr class="hover:bg-[var(--surface-elevated)] transition-colors duration-150">
-                  <th scope="row" class="px-6 py-3.5 font-normal th-text" data-i18n="compRow4Label">Toegangscontrole
+                <tr class="block md:table-row p-4 md:p-0 space-y-2 md:space-y-0 hover:bg-[var(--surface-elevated)] transition-colors duration-150">
+                  <th scope="row" class="block md:table-cell md:px-6 md:py-3.5 font-medium md:font-normal th-text" data-i18n="compRow4Label">Toegangscontrole
                   </th>
-                  <td class="px-6 py-3.5 th-positive font-medium" data-i18n="compRow4Yes">4-cijferige pincode en
-                    kamerslot</td>
-                  <td class="px-6 py-3.5 th-text-muted" data-i18n="compRow4No">Niet bedoeld voor meerdere toestellen
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-positive font-medium">
+                    <span class="block text-xs font-medium th-accent-text mb-0.5 md:hidden">Hearable</span>
+                    <span data-i18n="compRow4Yes">4-cijferige pincode en kamerslot</span>
+                  </td>
+                  <td class="block md:table-cell md:px-6 md:py-3.5 th-text-muted">
+                    <span class="block text-xs font-medium th-text-muted mb-0.5 md:hidden" data-i18n="compColOther">Standaard live-transcriptie</span>
+                    <span data-i18n="compRow4No">Niet bedoeld voor meerdere toestellen</span>
                   </td>
                 </tr>
               </tbody>
@@ -457,7 +505,7 @@
     </section>
 
     <!-- Target audience and real-world situations -->
-    <section id="situaties" class="border-t th-border th-surface py-16 sm:py-20">
+    <section id="situaties" class="border-t th-border th-surface py-12 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-5 space-y-5">
@@ -572,15 +620,15 @@
     </section>
   </main>
 
-  <footer class="border-t th-border py-6 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs th-text-muted">
+  <footer class="border-t th-border py-6 px-4 sm:px-6 safe-bottom">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs th-text-muted text-center sm:text-left">
       <p data-i18n="footerNote">Hearable, geen audio-opslag op servers, standaard privé met code en pincode</p>
-      <div class="flex items-center gap-4">
-        <a href="#hoe-het-werkt" class="hover:text-sky-400 transition-colors duration-150" data-i18n="navHow">Hoe het
+      <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+        <a href="#hoe-het-werkt" class="min-h-[44px] inline-flex items-center px-1 hover:text-sky-400 transition-colors duration-150" data-i18n="navHow">Hoe het
           werkt</a>
-        <a href="#onderscheidend" class="hover:text-sky-400 transition-colors duration-150" data-i18n="navUnique">Waarom
+        <a href="#onderscheidend" class="min-h-[44px] inline-flex items-center px-1 hover:text-sky-400 transition-colors duration-150" data-i18n="navUnique">Waarom
           Hearable</a>
-        <a href="#situaties" class="hover:text-sky-400 transition-colors duration-150"
+        <a href="#situaties" class="min-h-[44px] inline-flex items-center px-1 hover:text-sky-400 transition-colors duration-150"
           data-i18n="navSituations">Situaties</a>
       </div>
     </div>
@@ -597,6 +645,7 @@
           navJoin: "Join",
           navStart: "New conversation",
           toggleTheme: "Switch light or dark theme",
+          menuToggle: "Toggle navigation menu",
           heroBadge: "No app install · Private PIN room",
           heroTitle: "Live captions for every table conversation",
           heroSub: "Hearable turns spoken words from one or more people at the table into a large, readable transcript on your screen. Each speaker gets their own name and color, so you always know who said what.",
@@ -682,6 +731,7 @@
           navJoin: "Deelnemen",
           navStart: "Nieuw gesprek",
           toggleTheme: "Wissel licht of donker thema",
+          menuToggle: "Navigatiemenu openen of sluiten",
           heroBadge: "Geen app nodig · Privékamer met pincode",
           heroTitle: "Live ondertiteling voor elk gesprek aan tafel",
           heroSub: "Hearable zet gesproken woorden van een of meer tafelgenoten direct om in een groot, leesbaar transcript op jouw scherm. Iedere spreker krijgt een eigen naam en kleur, zodat je zonder inspanning volgt wie wat zegt.",
@@ -763,6 +813,28 @@
 
       Hearable.initTheme(document.getElementById("themeToggle"));
       Hearable.initI18n(I18N, document.getElementById("langToggle"));
+
+      var mobileMenuBtn = document.getElementById("mobileMenuBtn");
+      var mobileNav = document.getElementById("mobileNav");
+      function setMobileNavOpen(open) {
+        if (!mobileMenuBtn || !mobileNav) return;
+        mobileNav.classList.toggle("hidden", !open);
+        mobileMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (mobileMenuBtn && mobileNav) {
+        mobileMenuBtn.addEventListener("click", function () {
+          setMobileNavOpen(mobileNav.classList.contains("hidden"));
+        });
+        mobileNav.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () { setMobileNavOpen(false); });
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape" && !mobileNav.classList.contains("hidden")) {
+            setMobileNavOpen(false);
+            mobileMenuBtn.focus();
+          }
+        });
+      }
 
       // Interactive preview text size control (mirrors the reading screen A- / A+ feature)
       var previewSizes = ["text-sm", "text-base", "text-lg", "text-xl"];

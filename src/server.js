@@ -317,6 +317,13 @@ wss.on('connection', (/** @type {RoomSocket} */ ws, _req, room) => {
     const raw = data.toString();
     const parsed = recordHistoryIfFinal(ws.roomId, raw);
 
+    if (parsed && parsed.type === 'ping') {
+      if (ws.readyState === ws.OPEN) {
+        ws.send('{"type":"pong"}');
+      }
+      return;
+    }
+
     if (ws.role === 'host' && parsed) {
       if (parsed.type === 'set_lock') {
         const room = rooms.get(ws.roomId);

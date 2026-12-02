@@ -107,6 +107,8 @@
     var speakerOrder = [];
     var turns = [];
     var jumpBtnEl = options.jumpBtnEl || null;
+    var autoScroll = true;
+    var programmaticScroll = false;
 
     function colorFor(name) {
       if (!(name in speakerColors)) {
@@ -127,21 +129,41 @@
 
     function updateJumpBtn() {
       if (!jumpBtnEl) return;
-      var show = turns.length > 0 && !isNearBottom();
+      var show = turns.length > 0 && !autoScroll;
       jumpBtnEl.classList.toggle('hidden', !show);
     }
 
-    containerEl.addEventListener('scroll', updateJumpBtn, { passive: true });
+    function scrollToBottom() {
+      programmaticScroll = true;
+      containerEl.scrollTop = containerEl.scrollHeight;
+      updateJumpBtn();
+      requestAnimationFrame(function () {
+        programmaticScroll = false;
+      });
+    }
+
+    containerEl.addEventListener('scroll', function () {
+      if (programmaticScroll) return;
+      autoScroll = isNearBottom();
+      updateJumpBtn();
+    }, { passive: true });
+
     if (jumpBtnEl) {
       jumpBtnEl.addEventListener('click', function () {
-        containerEl.scrollTop = containerEl.scrollHeight;
-        updateJumpBtn();
+        autoScroll = true;
+        scrollToBottom();
       });
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(function () {
+        if (autoScroll) scrollToBottom();
+      }).observe(containerEl);
     }
 
     var scrollPending = false;
     function scrollDown() {
-      if (!isNearBottom()) {
+      if (!autoScroll) {
         updateJumpBtn();
         return;
       }
@@ -149,16 +171,18 @@
       scrollPending = true;
       requestAnimationFrame(function () {
         scrollPending = false;
-        containerEl.scrollTop = containerEl.scrollHeight;
-        updateJumpBtn();
+        if (!autoScroll) {
+          updateJumpBtn();
+          return;
+        }
+        scrollToBottom();
       });
     }
 
     function renderNewTurn(name, timeOverride) {
       var color = colorFor(name);
       var wrap = document.createElement('div');
-      wrap.className = options.wrapClass || 'flex gap-3 pl-3 border-l-2';
-      wrap.style.borderLeftColor = color;
+      wrap.className = options.wrapClass || 'flex gap-3';
 
       var body = document.createElement('div');
       body.className = 'min-w-0 flex-1';
@@ -252,7 +276,9 @@
 
     function clear() {
       turns = [];
+      autoScroll = true;
       containerEl.innerHTML = '';
+      updateJumpBtn();
       notifyChange();
     }
 
@@ -276,7 +302,35 @@
     var params = queryParams || {};
     var ws = null;
     var retryTimer = null;
+    var pongTimer = null;
+    var heartbeatTimer = null;
+    var lastActivityAt = Date.now();
     var manualClose = false;
+    var fatalClose = false;
+
+    function clearPongTimer() {
+      if (pongTimer) {
+        clearTimeout(pongTimer);
+        pongTimer = null;
+      }
+    }
+
+    function probeConnection(timeoutMs) {
+      if (!ws || ws.readyState !== WebSocket.OPEN || pongTimer) return;
+      try {
+        ws.send('{"type":"ping"}');
+      } catch (e) {
+        try { ws.close(); } catch (err) {}
+        return;
+      }
+      var targetWs = ws;
+      pongTimer = setTimeout(function () {
+        pongTimer = null;
+        if (ws === targetWs && targetWs.readyState === WebSocket.OPEN) {
+          try { targetWs.close(); } catch (e) {}
+        }
+      }, timeoutMs);
+    }
 
     function buildUrl() {
       var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -292,20 +346,30 @@
         clearTimeout(retryTimer);
         retryTimer = null;
       }
+      clearPongTimer();
       manualClose = false;
+      fatalClose = false;
       ws = new WebSocket(buildUrl());
       ws.onopen = function () {
+        lastActivityAt = Date.now();
         if (handlers.onOpen) handlers.onOpen();
       };
       ws.onclose = function (ev) {
+        clearPongTimer();
         if (handlers.onClose) handlers.onClose(ev);
         if (manualClose) return;
-        if (ev && (ev.code === 4001 || ev.code === 4003 || ev.code === 4004)) return;
+        if (ev && (ev.code === 4001 || ev.code === 4003 || ev.code === 4004)) {
+          fatalClose = true;
+          return;
+        }
         retryTimer = setTimeout(connect, 2000);
       };
       ws.onmessage = function (ev) {
+        lastActivityAt = Date.now();
+        clearPongTimer();
         try {
           var msg = JSON.parse(ev.data);
+          if (msg.type === 'pong') return;
           if (msg.type === 'history' && handlers.onHistory) {
             handlers.onHistory(msg.items);
           } else if (msg.type === 'room_state' && handlers.onRoomState) {
@@ -316,6 +380,27 @@
         } catch (e) {}
       };
     }
+
+    heartbeatTimer = setInterval(function () {
+      if (document.visibilityState !== 'visible' || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (Date.now() - lastActivityAt > 20000) {
+        probeConnection(5000);
+      }
+    }, 15000);
+
+    function ensureAlive() {
+      if (manualClose || fatalClose) return;
+      if (!ws || ws.readyState === WebSocket.CLOSED || ws.readyState === WebSocket.CLOSING) {
+        connect();
+      } else if (ws.readyState === WebSocket.OPEN) {
+        probeConnection(4000);
+      }
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') ensureAlive();
+    });
+    global.addEventListener('online', ensureAlive);
 
     connect();
 
@@ -407,40 +492,40 @@
     var requireName = !!options.requireName;
 
     containerEl.innerHTML =
-      '<div data-dock="idle" class="flex flex-col items-center gap-3.5 w-full max-w-md mx-auto text-center">' +
-        '<div class="flex flex-wrap items-center justify-center gap-2.5 w-full">' +
-          '<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full th-elevated border th-border text-xs font-medium th-text-secondary">' +
+      '<div data-dock="idle" class="flex flex-col items-center gap-2.5 sm:gap-3 w-full max-w-md mx-auto text-center">' +
+        '<div class="flex flex-wrap items-center justify-center gap-2 w-full">' +
+          '<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full th-elevated border th-border text-xs font-medium th-text-secondary">' +
             '<span data-dock="connDot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>' +
             '<span data-dock="connLabel" data-i18n="connStatus">Connected</span>' +
           '</div>' +
-          '<div class="inline-flex rounded-full th-elevated border th-border p-1 text-xs font-semibold">' +
-            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineWeb">Standard</button>' +
-            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineLocal">Local AI</button>' +
+          '<div class="inline-flex rounded-[11px] th-elevated border th-border p-0.5 text-xs font-semibold">' +
+            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="min-h-[38px] sm:min-h-[32px] px-3.5 py-1 rounded-[9px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineWeb">Standard</button>' +
+            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="min-h-[38px] sm:min-h-[32px] px-3.5 py-1 rounded-[9px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineLocal">Local AI</button>' +
           '</div>' +
         '</div>' +
-        '<p data-dock="engineHint" class="hidden text-xs th-text-muted -mt-1.5" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
+        '<p data-dock="engineHint" class="hidden text-xs th-text-muted -mt-1" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
         '<div class="w-full max-w-xs space-y-2">' +
           '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
           '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
-            ' class="w-full th-input rounded-xl px-4 py-2.5 text-center text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
+            ' class="w-full min-h-[44px] th-input rounded-[12px] px-4 py-2.5 text-center text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
             ' data-i18n-placeholder="namePlaceholder">' +
           '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden text-rose-400 text-xs font-medium" data-i18n="nameError">Please type your name first.</p>' +
           '<div data-dock="pinBox" class="hidden w-full flex gap-2">' +
             '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
             '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
-              ' class="flex-1 th-input rounded-xl px-4 py-2.5 text-center text-base font-mono tracking-[0.35em] outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
+              ' class="flex-1 min-h-[44px] th-input rounded-[12px] px-4 py-2.5 text-center text-base font-mono tabular-nums tracking-[0.35em] outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
               ' data-i18n-placeholder="pinPlaceholder">' +
-            '<button data-dock="pinBtn" type="button" class="min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+            '<button data-dock="pinBtn" type="button" class="min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-[12px] bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
           '</div>' +
         '</div>' +
-        '<button data-dock="talkBtn" type="button" class="w-28 h-28 rounded-full bg-sky-600 hover:bg-sky-500 border border-sky-400/30 disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1.5">' +
-          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 flex-shrink-0" aria-hidden="true">' +
+        '<button data-dock="talkBtn" type="button" class="w-[74px] h-[74px] sm:w-20 sm:h-20 rounded-full bg-sky-600 hover:bg-sky-500 shadow-lg shadow-sky-950/30 ring-4 ring-sky-500/15 disabled:opacity-50 active:scale-[0.96] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-[22px] h-[22px] flex-shrink-0" aria-hidden="true">' +
             '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>' +
             '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
             '<line x1="12" y1="19" x2="12" y2="23"/>' +
             '<line x1="8" y1="23" x2="16" y2="23"/>' +
           '</svg>' +
-          '<span class="text-white font-semibold text-xs leading-none" data-i18n="talk">Talk</span>' +
+          '<span class="text-white font-semibold text-[11px] leading-none tracking-tight" data-i18n="talk">Talk</span>' +
         '</button>' +
         '<p data-dock="status" role="status" aria-live="polite" class="th-text-muted text-xs min-h-4"></p>' +
       '</div>' +
@@ -450,7 +535,7 @@
         '</span>' +
         '<span class="flex-1 text-sm font-medium th-text-secondary text-left truncate" data-i18n="listening">Listening…</span>' +
         '<span data-dock="timer" class="text-xs font-mono tabular-nums th-text-muted">00:00</span>' +
-        '<button data-dock="stopBtn" type="button" class="h-11 bg-rose-600 hover:bg-rose-500 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
+        '<button data-dock="stopBtn" type="button" class="h-11 min-w-[88px] bg-rose-600 hover:bg-rose-500 text-white rounded-full px-5 font-semibold active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
       '</div>';
 
     function q(name) {
@@ -500,8 +585,8 @@
     function applyEngineUi() {
       var t = getDict();
       var isLocal = engine === 'local';
-      engineWebBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (!isLocal ? 'bg-sky-600 text-white' : 'th-text-muted');
-      engineLocalBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (isLocal ? 'bg-sky-600 text-white' : 'th-text-muted');
+      engineWebBtn.className = 'min-h-[38px] sm:min-h-[32px] px-3.5 py-1 rounded-[9px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (!isLocal ? 'ios-seg-thumb' : 'th-text-muted');
+      engineLocalBtn.className = 'min-h-[38px] sm:min-h-[32px] px-3.5 py-1 rounded-[9px] transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (isLocal ? 'ios-seg-thumb' : 'th-text-muted');
       engineWebBtn.setAttribute('aria-pressed', isLocal ? 'false' : 'true');
       engineLocalBtn.setAttribute('aria-pressed', isLocal ? 'true' : 'false');
       engineHint.classList.toggle('hidden', !isLocal);
@@ -528,6 +613,7 @@
     var listening = false;
     var shouldRestart = false;
     var restartTimer = null;
+    var restartAttempts = 0;
     var timerInterval = null;
     var seconds = 0;
 
@@ -609,6 +695,12 @@
             statusEl.textContent = t.modelError || '';
           }
         }
+      });
+      whisperWorker.addEventListener('error', function () {
+        whisperBusy = false;
+        setListening(false);
+        stopLocalAudio();
+        statusEl.textContent = getDict().modelError || '';
       });
       return whisperWorker;
     }
@@ -794,7 +886,11 @@
       recognition.interimResults = true;
       recognition.lang = speechLocaleFor(getLang());
 
+      recognition.onstart = function () {
+        restartAttempts = 0;
+      };
       recognition.onresult = function (event) {
+        restartAttempts = 0;
         var name = speakerName();
         for (var i = event.resultIndex; i < event.results.length; i++) {
           var result = event.results[i];
@@ -827,7 +923,20 @@
         if (!shouldRestart) return;
         restartTimer = setTimeout(function () {
           if (!shouldRestart) return;
-          try { recognition.start(); } catch (e) {}
+          try {
+            recognition.start();
+          } catch (e) {
+            restartAttempts += 1;
+            if (restartAttempts <= 3) {
+              restartTimer = setTimeout(function () {
+                if (shouldRestart) startRecognition();
+              }, 300);
+            } else {
+              shouldRestart = false;
+              setListening(false);
+              statusEl.textContent = getDict().micError || '';
+            }
+          }
         }, 150);
       };
       shouldRestart = true;
@@ -933,13 +1042,15 @@
         clearTimeout(timer);
         timer = null;
       }
-      if (options.getIdleText) btnEl.textContent = options.getIdleText();
+      if (options.onStateChange) options.onStateChange(false);
+      else if (options.getIdleText) btnEl.textContent = options.getIdleText();
     }
 
     btnEl.addEventListener('click', function () {
       if (!armed) {
         armed = true;
-        if (options.getConfirmText) btnEl.textContent = options.getConfirmText();
+        if (options.onStateChange) options.onStateChange(true);
+        else if (options.getConfirmText) btnEl.textContent = options.getConfirmText();
         timer = setTimeout(reset, timeoutMs);
         return;
       }
