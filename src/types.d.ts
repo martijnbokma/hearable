@@ -7,6 +7,9 @@ declare module 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' {
 }
 
 interface Window {
+  SpeechRecognition?: any;
+  webkitSpeechRecognition?: any;
+  webkitAudioContext?: typeof AudioContext;
   Hearable: {
     detectLang: () => 'nl' | 'en';
     initI18n: (
@@ -21,7 +24,17 @@ interface Window {
     speechLocaleFor: (l: string) => string;
     formatSentence: (text: string) => string;
     createTranscript: (containerEl: HTMLElement, emptyEl?: HTMLElement | null, options?: Record<string, unknown>) => unknown;
-    connectRoom: (options: Record<string, unknown>) => unknown;
+    createTalkDock: (containerEl: HTMLElement, options?: Record<string, unknown>) => {
+      onConnOpen: () => void;
+      onConnClose: (ev?: CloseEvent) => void;
+      onLangChange: () => void;
+    };
+    connectRoom: (roomId: string, handlers?: Record<string, unknown>, queryParams?: Record<string, string>) => unknown;
     keepScreenAwake: () => void;
+    initTheme: (toggleEl?: HTMLElement | null) => {
+      getTheme: () => string;
+      apply: (theme: string) => void;
+    };
+    formatDuration: (seconds: number) => string;
   };
 }

@@ -1,2 +1,133 @@
 @import "tailwindcss";
 @source "../public";
+
+:root {
+  --bg: #070b14;
+  --surface: #0f172a;
+  --surface-elevated: #172033;
+  --surface-hover: #1e293b;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #0284c7;
+  --accent-hover: #0ea5e9;
+  --accent-text: #38bdf8;
+  --accent-soft: rgba(2, 132, 199, 0.16);
+  --positive: #34d399;
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.14);
+  --danger-text: #fda4af;
+  --success: #10b981;
+  --warning-bg: #92400e;
+  --warning-text: #fef3c7;
+  --header-bg: rgba(7, 11, 20, 0.88);
+  --sp-0: #38bdf8;
+  --sp-1: #a78bfa;
+  --sp-2: #fbbf24;
+  --sp-3: #34d399;
+  --sp-4: #f472b6;
+  --sp-5: #fb923c;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-elevated: #f1f5f9;
+  --surface-hover: #e2e8f0;
+  --border: #cbd5e1;
+  --border-strong: #94a3b8;
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent: #0369a1;
+  --accent-hover: #0284c7;
+  --accent-text: #0369a1;
+  --accent-soft: rgba(3, 105, 161, 0.12);
+  --positive: #047857;
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.1);
+  --danger-text: #9f1239;
+  --success: #059669;
+  --warning-bg: #fef3c7;
+  --warning-text: #78350f;
+  --header-bg: rgba(248, 250, 252, 0.9);
+  --sp-0: #0369a1;
+  --sp-1: #6d28d9;
+  --sp-2: #b45309;
+  --sp-3: #047857;
+  --sp-4: #be185d;
+  --sp-5: #c2410c;
+  color-scheme: light;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.th-bg { background-color: var(--bg); }
+.th-surface { background-color: var(--surface); }
+.th-elevated { background-color: var(--surface-elevated); }
+.th-header { background-color: var(--header-bg); }
+.th-border { border-color: var(--border); }
+.th-border-strong { border-color: var(--border-strong); }
+.th-text { color: var(--text); }
+.th-text-secondary { color: var(--text-secondary); }
+.th-text-muted { color: var(--text-muted); }
+.th-accent-text { color: var(--accent-text); }
+.th-positive { color: var(--positive); }
+
+.th-btn-secondary {
+  background-color: var(--surface-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.th-btn-secondary:hover {
+  background-color: var(--surface-hover);
+}
+
+.th-btn-danger {
+  background-color: var(--danger-soft);
+  color: var(--danger-text);
+  border: 1px solid transparent;
+}
+
+.th-input {
+  background-color: var(--surface-elevated);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.th-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Tactile equalizer bars for active listening state */
+@keyframes hearable-eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  display: inline-block;
+  width: 3px;
+  height: 14px;
+  border-radius: 9999px;
+  background-color: currentColor;
+  transform-origin: center;
+  animation: hearable-eq 0.9s ease-in-out infinite;
+}
+.eq-bar:nth-child(2) { animation-delay: 0.18s; }
+.eq-bar:nth-child(3) { animation-delay: 0.36s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar {
+    animation: none;
+    transform: scaleY(0.75);
+  }
+}
