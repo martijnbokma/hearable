@@ -1,107 +1,169 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hearable — Live Transcript</title>
-<meta name="theme-color" content="#020617">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
-<link rel="stylesheet" href="/styles.css">
-<script src="/shared.js"></script>
-<style>
-  html, body { background: #020617; }
-  #transcript .turn p.text { font-size: var(--size, 30px); line-height: 1.45; }
-  .qr-wrap svg { width: 100%; height: 100%; display: block; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearable | Live Transcript</title>
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
+  <link rel="stylesheet" href="/styles.css?v=2">
+  <script src="/shared.js"></script>
+  <style>
+    #transcript .turn p.text {
+      font-size: var(--size, 30px);
+      line-height: 1.45;
+    }
+
+    .qr-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
 
-<header class="sticky top-0 z-10 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center gap-3">
-  <span id="dot" class="w-3 h-3 rounded-full bg-slate-600 flex-shrink-0"></span>
-  <h1 class="text-lg font-semibold flex-1" data-i18n="title">Live Transcript</h1>
-  <button id="aMinus" type="button" class="w-11 h-11 rounded-xl bg-slate-800 active:scale-95 transition text-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
-  <button id="aPlus" type="button" class="w-11 h-11 rounded-xl bg-slate-800 active:scale-95 transition text-xl font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
-  <button id="meetingsBtn" type="button" class="w-11 h-11 rounded-xl bg-slate-800 active:scale-95 transition flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Saved meetings" data-i18n-aria="savedMeetings">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
-      <rect x="3" y="4" width="18" height="4" rx="1"/>
-      <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/>
-      <line x1="10" y1="12" x2="14" y2="12"/>
-    </svg>
-  </button>
-</header>
+<body class="th-bg th-text min-h-screen flex flex-col">
 
-<nav class="px-4 py-2 border-b border-slate-800 flex flex-wrap items-center gap-2 text-xs text-slate-400">
-  <span class="text-slate-100 font-semibold" data-i18n="navReading">Reading screen</span>
-  <span>·</span>
-  <a href="__SENDER_URL__" target="_blank" rel="noopener" class="underline" data-i18n="navTalk">Talk</a>
-  <span>·</span>
-  <a href="/new" class="underline" data-i18n="navNew">New conversation</a>
-  <div class="ml-auto flex flex-wrap items-center gap-2">
-    <button id="inviteBtn" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="invite">Invite</button>
-    <button id="lockBtn" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="lock">Lock</button>
-    <button id="endBtn" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-rose-950/70 text-rose-300 font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="end">End</button>
-    <button id="langToggle" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+<p id="invalidMsg" class="hidden text-rose-400 text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
+
+<div id="app" class="flex-1 flex flex-col min-h-screen">
+  <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2">
+    <span id="dot" class="w-3 h-3 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
+    <h1 class="text-base sm:text-lg font-semibold tracking-tight flex-1 truncate" data-i18n="title">Live Transcript</h1>
+    <div class="flex items-center gap-1.5">
+      <button id="aMinus" type="button"
+        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
+      <span id="sizeBadge"
+        class="hidden sm:inline-block text-xs font-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
+        aria-hidden="true">30px</span>
+      <button id="aPlus" type="button"
+        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
+      <button id="meetingsBtn" type="button"
+        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Saved meetings" data-i18n-aria="savedMeetings">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="4" rx="1" />
+          <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
+          <line x1="10" y1="12" x2="14" y2="12" />
+        </svg>
+      </button>
+      <button id="themeToggle" type="button"
+        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
+      <button id="langToggle" type="button"
+        class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl th-btn-secondary text-xs font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+    </div>
+  </header>
+
+<nav class="px-4 py-2 border-b th-border th-surface flex flex-wrap items-center gap-2 text-xs th-text-muted">
+  <a href="/" class="underline hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded" data-i18n="navHome">Home</a>
+  <span aria-hidden="true">·</span>
+  <a href="/new" class="underline hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded" data-i18n="navNew">New conversation</a>
+  <div id="hostNavActions" class="ml-auto flex flex-wrap items-center gap-2">
+    <button id="inviteBtn" type="button" aria-expanded="false" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-secondary font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="invite">Invite</button>
+    <button id="lockBtn" type="button" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-secondary font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="lock">Lock</button>
+    <button id="endBtn" type="button" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-danger font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="end">End</button>
   </div>
 </nav>
 
-<section id="inviteSection" class="hidden px-4 py-4 border-b border-slate-800">
-  <div class="bg-white rounded-2xl p-3 inline-flex items-center gap-4 max-w-full">
-    <div class="qr-wrap w-24 h-24 flex-shrink-0">__QR_SVG__</div>
-    <div class="text-slate-900 text-sm min-w-0 space-y-1">
-      <p class="font-semibold" data-i18n="scanHint">Scan to join as a speaker</p>
-      <p class="text-xs text-slate-600"><span data-i18n="codeLabel">Code</span>: <span class="font-mono font-bold">__ROOM_ID__</span> · <span data-i18n="pinLabel">PIN</span>: <span class="font-mono font-bold">__PIN__</span></p>
-      <a href="__SENDER_URL__" target="_blank" rel="noopener" class="break-all text-sky-700 underline block">__SENDER_URL__</a>
+  <section id="inviteSection" class="hidden px-4 py-4 border-b th-border th-surface">
+    <div
+      class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+      <div class="bg-white rounded-xl p-2 w-24 h-24 flex-shrink-0 shadow-sm">
+        <div class="qr-wrap w-full h-full">__QR_SVG__</div>
+      </div>
+      <div class="text-sm min-w-0 flex-1 space-y-2">
+        <p class="font-semibold text-base" data-i18n="scanHint">Scan to join as a speaker</p>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg th-surface border th-border font-mono">
+            <span class="th-text-muted" data-i18n="codeLabel">Code</span>: <strong class="th-text">__ROOM_ID__</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg th-surface border th-border font-mono">
+            <span class="th-text-muted" data-i18n="pinLabel">PIN</span>: <strong class="th-text">__PIN__</strong>
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <a href="__SENDER_URL__" target="_blank" rel="noopener"
+            class="text-xs break-all text-sky-500 underline">__SENDER_URL__</a>
+          <button id="copyInviteBtn" type="button"
+            class="min-h-[36px] px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+            data-i18n="copyLink">Copy link</button>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<main id="transcript" role="log" aria-live="polite" aria-relevant="additions text" class="flex-1 px-4 py-4 space-y-4 overflow-y-auto"></main>
+  <div class="relative flex-1 flex flex-col min-h-0">
+    <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text"
+      class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 space-y-5 overflow-y-auto"></main>
 
-<p id="empty" class="flex-1 flex flex-col items-center justify-center text-center text-slate-400 px-6 gap-2">
-  <span data-i18n="emptyTitle">Nothing here yet…</span>
-  <span data-i18n="emptyHint">Let everyone open the link on their phone and tap the big button.</span>
-</p>
+    <p id="empty"
+      class="flex-1 flex flex-col items-center justify-center text-center th-text-muted px-6 py-10 gap-2.5 max-w-md mx-auto">
+      <span
+        class="w-12 h-12 rounded-xl th-elevated th-text-muted border th-border flex items-center justify-center mb-1"
+        aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      </span>
+      <span class="text-base font-medium th-text" data-i18n="emptyTitle">Nothing here yet…</span>
+      <span class="text-sm leading-relaxed" data-i18n="emptyHint">Tap Talk below to speak, or invite others via
+        Invite</span>
+    </p>
 
-<div class="sticky bottom-0 bg-slate-950/95 backdrop-blur border-t border-slate-800">
-  <div id="hostTalkIdle" class="px-4 py-3 flex items-center gap-2">
-    <label for="hostNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>
-    <input id="hostNameInput" type="text" autocomplete="nickname" enterkeyhint="done"
-      class="w-36 sm:w-44 bg-slate-800 rounded-xl px-3 py-2.5 text-base placeholder-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
-      data-i18n-placeholder="namePlaceholder">
-    <button id="hostTalkBtn" type="button" class="flex-1 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl py-2.5 px-4 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex items-center justify-center gap-2">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-        <line x1="12" y1="19" x2="12" y2="23"/>
-        <line x1="8" y1="23" x2="16" y2="23"/>
-      </svg>
-      <span data-i18n="talk">TALK</span>
-    </button>
+    <button id="jumpLatestBtn" type="button"
+      class="hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 border border-sky-400/30 text-white text-xs font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+      data-i18n="jumpLatest">Jump to latest ↓</button>
   </div>
-  <div id="hostTalkLive" class="hidden px-4 py-3 flex items-center gap-3">
-    <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse motion-reduce:animate-none flex-shrink-0"></span>
-    <span class="flex-1 text-sm text-slate-300 truncate" data-i18n="listening">Listening…</span>
-    <button id="hostStopBtn" type="button" class="min-h-[44px] bg-rose-600 text-white rounded-xl px-5 py-2.5 font-bold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">STOP</button>
-  </div>
-  <p id="hostMicStatus" role="status" aria-live="polite" class="hidden px-4 pb-2 text-xs text-rose-400"></p>
-  <footer id="footer" class="hidden border-t border-slate-800/70 px-4 py-2.5 flex flex-wrap gap-2">
-    <button id="copyBtn" class="flex-1 min-h-[44px] min-w-[44px] px-3 bg-slate-800 rounded-xl py-2.5 text-sm active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="copy">Copy</button>
-    <button id="saveBtn" class="flex-1 min-h-[44px] min-w-[44px] px-3 bg-slate-800 rounded-xl py-2.5 text-sm active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="save">Save</button>
-    <button id="keepBtn" class="flex-1 min-h-[44px] min-w-[44px] px-3 bg-slate-800 rounded-xl py-2.5 text-sm active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="keep">Keep</button>
-    <button id="clearBtn" class="flex-1 min-h-[44px] min-w-[44px] px-3 bg-slate-800 rounded-xl py-2.5 text-sm active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="clear">Clear</button>
+
+  <footer class="sticky bottom-0 th-surface border-t th-border">
+    <div class="max-w-4xl mx-auto">
+      <div id="transcriptActions" class="hidden border-b th-border px-4 py-2 flex flex-wrap gap-2">
+        <button id="copyBtn" type="button"
+          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          data-i18n="copy">Copy</button>
+        <button id="saveBtn" type="button"
+          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          data-i18n="save">Save</button>
+        <button id="keepBtn" type="button"
+          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          data-i18n="keep">Keep</button>
+        <button id="clearBtn" type="button"
+          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-danger rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          data-i18n="clear">Clear</button>
+      </div>
+      <div id="talkDock" class="px-5 pt-3.5 pb-5"></div>
+    </div>
   </footer>
-</div>
 
-<div id="meetingsOverlay" class="hidden fixed inset-0 z-20 bg-slate-950 flex flex-col">
-  <header class="sticky top-0 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-4 py-3 flex items-center gap-3">
-    <button id="meetingsBack" type="button" class="hidden w-11 h-11 rounded-xl bg-slate-800 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Back" data-i18n-aria="back">←</button>
-    <h2 class="text-lg font-semibold flex-1" data-i18n="savedMeetings">Saved meetings</h2>
-    <button id="meetingsClose" type="button" class="w-11 h-11 rounded-xl bg-slate-800 active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Close" data-i18n-aria="close">✕</button>
-  </header>
-  <div id="meetingsList" class="flex-1 overflow-y-auto px-4 py-4 space-y-3"></div>
-  <p id="meetingsEmpty" class="hidden flex-1 flex items-center justify-center text-center text-slate-400 px-6" data-i18n="noMeetings">No saved meetings yet.</p>
-  <div id="meetingDetail" class="hidden flex-1 overflow-y-auto px-4 py-4 space-y-4"></div>
-</div>
+  <div id="meetingsOverlay" role="dialog" aria-modal="true" aria-labelledby="meetingsTitle"
+    class="hidden fixed inset-0 z-20 th-bg flex flex-col">
+    <header class="sticky top-0 th-header backdrop-blur border-b th-border px-4 py-3 flex items-center gap-3">
+      <button id="meetingsBack" type="button"
+        class="hidden w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Back" data-i18n-aria="back">←</button>
+      <h2 id="meetingsTitle" class="text-lg font-semibold flex-1" data-i18n="savedMeetings">Saved meetings</h2>
+      <button id="meetingsClose" type="button"
+        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        aria-label="Close" data-i18n-aria="close">✕</button>
+    </header>
+    <div id="meetingsSearchWrap" class="px-4 pt-3 pb-1 max-w-3xl w-full mx-auto">
+      <label for="meetingsSearch" class="sr-only" data-i18n="searchPlaceholder">Search saved meetings</label>
+      <input id="meetingsSearch" type="search"
+        class="w-full th-input rounded-xl px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        data-i18n-placeholder="searchPlaceholder">
+    </div>
+    <div id="meetingsList" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 max-w-3xl w-full mx-auto"></div>
+    <p id="meetingsEmpty" class="hidden flex-1 flex items-center justify-center text-center th-text-muted px-6"
+      data-i18n="noMeetings">No saved meetings yet.</p>
+    <div id="meetingDetail" class="hidden flex-1 overflow-y-auto px-4 py-4 space-y-4 max-w-3xl w-full mx-auto"></div>
+  </div>
 
 <script>
 (function () {
@@ -112,29 +174,53 @@
       emptyTitle: "Nothing here yet…",
       emptyHint: "Tap Talk below to speak, or invite others via Invite.",
       copy: "Copy", save: "Save", keep: "Keep", clear: "Clear",
-      talk: "TALK", stop: "STOP",
+      clearConfirm: "Tap again to clear",
+      talk: "Talk", stop: "Stop",
       listening: "Listening…",
+      done: "",
       namePlaceholder: "Your name",
+      nameError: "Please type your name first.",
       micError: "Allow the microphone and tap again.",
-      unsupportedMic: "Speech recognition isn't supported in this browser.",
+      unsupportedBrowser: "This browser doesn't support speech recognition. Try Local AI or Chrome/Safari.",
+      networkError: "Speech service unreachable. Check your internet connection or try Local AI.",
+      engineWeb: "Standard",
+      engineLocal: "Local AI",
+      engineLocalHint: "Runs privately on your device.",
+      loadingModel: "Loading Local AI…",
+      modelError: "Could not load Local AI.",
+      connStatus: "Room live",
+      disconnStatus: "Reconnecting…",
+      pinPlaceholder: "4-digit PIN",
+      pinConnect: "OK",
+      invalidPin: "Invalid or missing PIN.",
+      roomLocked: "This conversation is locked.",
+      roomEnded: "This conversation has ended.",
       savedMeetings: "Saved meetings",
       noMeetings: "No saved meetings yet.",
-      kept: "Saved!",
-      copied: "Copied!",
+      noMatches: "No matching conversations.",
+      searchPlaceholder: "Search conversations or speakers…",
+      kept: "Saved",
+      copied: "Copied",
+      copyLink: "Copy link",
       deleteMeeting: "Delete",
+      confirmDelete: "Confirm?",
+      turnsLabel: "turns",
       back: "Back",
       close: "Close",
       smallerText: "Decrease text size",
       largerText: "Increase text size",
-      navReading: "Reading screen",
-      navTalk: "Talk",
+      navHome: "Home",
       navNew: "New conversation",
+      invalidLink: "This link isn't valid. Ask for a new one.",
       invite: "Invite",
       lock: "Lock",
       unlock: "Locked (unlock)",
       end: "End",
+      endConfirm: "End room?",
       codeLabel: "Code",
-      pinLabel: "PIN"
+      pinLabel: "PIN",
+      jumpLatest: "Jump to latest ↓",
+      toggleTheme: "Switch light or dark theme"
     },
     nl: {
       title: "Live transcript",
@@ -142,313 +228,490 @@
       emptyTitle: "Hier staat nog niets…",
       emptyHint: "Tik hieronder op Praten of nodig anderen uit via Uitnodigen.",
       copy: "Kopiëren", save: "Opslaan", keep: "Bewaar", clear: "Wissen",
-      talk: "PRATEN", stop: "STOP",
+      clearConfirm: "Tik nogmaals om te wissen",
+      talk: "Praten", stop: "Stop",
       listening: "Aan het luisteren…",
+      done: "",
       namePlaceholder: "Je naam",
+      nameError: "Typ eerst je naam.",
       micError: "Sta de microfoon toe en tik opnieuw.",
-      unsupportedMic: "Spraakherkenning wordt niet ondersteund in deze browser.",
+      unsupportedBrowser: "Deze browser ondersteunt geen spraakherkenning. Probeer Lokale AI of Chrome/Safari.",
+      networkError: "Spraakdienst niet bereikbaar. Controleer je internet of probeer Lokale AI.",
+      engineWeb: "Standaard",
+      engineLocal: "Lokale AI",
+      engineLocalHint: "Draait privé op je eigen apparaat.",
+      loadingModel: "Lokale AI laden…",
+      modelError: "Kon Lokale AI niet laden.",
+      connStatus: "Kamer actief",
+      disconnStatus: "Opnieuw verbinden…",
+      pinPlaceholder: "4-cijferige pincode",
+      pinConnect: "OK",
+      invalidPin: "Ongeldige of ontbrekende pincode.",
+      roomLocked: "Dit gesprek is vergrendeld.",
+      roomEnded: "Dit gesprek is beëindigd.",
       savedMeetings: "Opgeslagen gesprekken",
       noMeetings: "Nog geen opgeslagen gesprekken.",
-      kept: "Bewaard!",
-      copied: "Gekopieerd!",
+      noMatches: "Geen overeenkomende gesprekken.",
+      searchPlaceholder: "Zoek op woord of spreker…",
+      kept: "Bewaard",
+      copied: "Gekopieerd",
+      copyLink: "Kopieer link",
       deleteMeeting: "Verwijder",
+      confirmDelete: "Zeker?",
+      turnsLabel: "beurten",
       back: "Terug",
       close: "Sluiten",
       smallerText: "Tekst verkleinen",
       largerText: "Tekst vergroten",
-      navReading: "Leesscherm",
-      navTalk: "Praten",
+      navHome: "Start",
       navNew: "Nieuw gesprek",
+      invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
       invite: "Uitnodigen",
       lock: "Op slot",
       unlock: "Op slot (openen)",
       end: "Beëindigen",
+      endConfirm: "Gesprek stoppen?",
       codeLabel: "Code",
-      pinLabel: "Pincode"
+      pinLabel: "Pincode",
+      jumpLatest: "Naar nieuwste ↓",
+      toggleTheme: "Wissel licht of donker thema"
     }
   };
-  var lang = Hearable.detectLang();
-  var t = I18N[lang];
-  Hearable.initI18n(I18N, document.getElementById("langToggle"), function (newLang, newDict) {
-    lang = newLang;
-    t = newDict;
-  });
 
-  var ROOM_ID = "__ROOM_ID__";
+      var lang = Hearable.detectLang();
+      var t = I18N[lang];
+      Hearable.initTheme(document.getElementById("themeToggle"));
+
   var HOST_KEY = "__HOST_KEY__";
-  var footerEl = document.getElementById("footer");
+  var IS_HOST = !!HOST_KEY;
+  var params = new URLSearchParams(location.search);
+  var ROOM_ID = IS_HOST ? "__ROOM_ID__" : (params.get("room") || "");
+  var roomPin = IS_HOST ? "" : (params.get("pin") || "");
+
+  if (!ROOM_ID) {
+    document.getElementById("app").classList.add("hidden");
+    document.getElementById("invalidMsg").classList.remove("hidden");
+    Hearable.initI18n(I18N, document.getElementById("langToggle"));
+    return;
+  }
+
+  var actionsEl = document.getElementById("transcriptActions");
   var dotEl = document.getElementById("dot");
+  var hostNavActions = document.getElementById("hostNavActions");
+  var meetingsBtn = document.getElementById("meetingsBtn");
 
-  function ensureFooter(currentTurns) {
-    footerEl.classList.toggle("hidden", currentTurns.length === 0);
+  if (!IS_HOST) {
+    hostNavActions.classList.add("hidden");
+    meetingsBtn.classList.add("hidden");
+    document.getElementById("inviteSection").classList.add("hidden");
   }
 
-  var transcript = Hearable.createTranscript(
-    document.getElementById("transcript"),
-    document.getElementById("empty"),
-    {
-      showTime: true,
-      wrapClass: "turn flex gap-3",
-      dotClass: "w-3 h-3 rounded-full mt-2 flex-shrink-0",
-      headClass: "font-bold",
-      textClass: "text",
-      defaultSpeaker: "Speaker",
-      onTurnsChange: ensureFooter
-    }
-  );
-
-  // Text size (18–64px, default 30)
-  var size = 30;
-  try {
-    var savedSize = parseInt(localStorage.getItem("hearable_size"), 10);
-    if (savedSize >= 18 && savedSize <= 64) size = savedSize;
-  } catch (e) {}
-  function applySize() {
-    document.documentElement.style.setProperty("--size", size + "px");
-    try { localStorage.setItem("hearable_size", String(size)); } catch (e) {}
+  function ensureActions(currentTurns) {
+    actionsEl.classList.toggle("hidden", !IS_HOST || currentTurns.length === 0);
   }
-  applySize();
-  document.getElementById("aMinus").addEventListener("click", function () {
-    size = Math.max(18, size - 4);
-    applySize();
-  });
-  document.getElementById("aPlus").addEventListener("click", function () {
-    size = Math.min(64, size + 4);
-    applySize();
-  });
 
-  // Footer actions
-  function plainText() {
-    return transcript.getTurns().map(function (tn) { return tn.name + " (" + tn.time + "): " + tn.text; }).join("\n");
-  }
-  var copyBtn = document.getElementById("copyBtn");
-  copyBtn.addEventListener("click", function () {
-    if (!navigator.clipboard) return;
-    navigator.clipboard.writeText(plainText()).then(function () {
-      copyBtn.textContent = t.copied;
-      setTimeout(function () { copyBtn.textContent = t.copy; }, 1500);
-    }).catch(function () {});
-  });
-  document.getElementById("saveBtn").addEventListener("click", function () {
-    var blob = new Blob([plainText()], { type: "text/plain" });
-    var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "hearable-transcript.txt";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  });
-  document.getElementById("clearBtn").addEventListener("click", function () {
-    transcript.clear();
-  });
+      var transcript = Hearable.createTranscript(
+        document.getElementById("transcript"),
+        document.getElementById("empty"),
+        {
+          showTime: true,
+          jumpBtnEl: document.getElementById("jumpLatestBtn"),
+          wrapClass: "turn flex gap-3 pl-3.5 border-l-2",
+          dotClass: "w-2.5 h-2.5 rounded-full flex-shrink-0",
+          headClass: "font-medium text-sm",
+          textClass: "text",
+          defaultSpeaker: "Speaker",
+          onTurnsChange: ensureActions
+        }
+      );
 
-  // Saved meetings — kept only in this browser's IndexedDB, never sent
-  // anywhere. Summaries are computed locally too (simple keyword-frequency
-  // extractive summary, no AI/network call).
-  var STOPWORDS = new Set([
-    "the","a","an","and","or","but","is","are","was","were","be","been","to","of","in","on","at",
-    "for","with","as","by","that","this","it","its","i","you","he","she","we","they","not","have",
-    "has","had","will","would","can","could","do","does","did","so","if","than","then","there",
-    "here","what","which","who","when","where","how","just","also","very","my","your","our","their",
-    "de","het","een","en","of","maar","zijn","was","waren","wordt","worden","te","van","aan","voor",
-    "met","als","door","dat","dit","ik","jij","je","hij","zij","we","wij","ze","niet","hebben","heeft",
-    "had","zal","zou","kan","kunnen","kon","doe","doet","deed","dus","dan","er","daar","hier","wat",
-    "welke","wie","wanneer","waar","hoe","gewoon","ook","heel","mijn","jouw","onze","hun","die","deze"
-  ]);
-
-  function summarize(fullText, maxSentences) {
-    maxSentences = maxSentences || 5;
-    var sentences = (fullText.match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (sentences.length <= maxSentences) return sentences.join(" ");
-
-    var wordsOf = function (s) { return s.toLowerCase().match(/[a-z0-9àáâäèéêëìíîïòóôöùúûüý']+/g) || []; };
-    var freq = {};
-    sentences.forEach(function (s) {
-      wordsOf(s).forEach(function (w) {
-        if (!STOPWORDS.has(w) && w.length > 2) freq[w] = (freq[w] || 0) + 1;
+      // Text size (18–64px, default 30)
+      var size = 30;
+      var sizeBadge = document.getElementById("sizeBadge");
+      try {
+        var savedSize = parseInt(localStorage.getItem("hearable_size"), 10);
+        if (savedSize >= 18 && savedSize <= 64) size = savedSize;
+      } catch (e) { }
+      function applySize() {
+        document.documentElement.style.setProperty("--size", size + "px");
+        if (sizeBadge) sizeBadge.textContent = size + "px";
+        try { localStorage.setItem("hearable_size", String(size)); } catch (e) { }
+      }
+      applySize();
+      document.getElementById("aMinus").addEventListener("click", function () {
+        size = Math.max(18, size - 4);
+        applySize();
       });
-    });
-
-    var scored = sentences.map(function (s, idx) {
-      var words = wordsOf(s);
-      var score = 0;
-      words.forEach(function (w) { score += freq[w] || 0; });
-      return { idx: idx, text: s, score: score / Math.max(words.length, 1) };
-    });
-    scored.sort(function (a, b) { return b.score - a.score; });
-    var top = scored.slice(0, maxSentences);
-    top.sort(function (a, b) { return a.idx - b.idx; });
-    return top.map(function (tn) { return tn.text; }).join(" ");
-  }
-
-  var MEETINGS_DB = "hearable-meetings", MEETINGS_STORE = "meetings";
-  function openMeetingsDb() {
-    return new Promise(function (resolve, reject) {
-      var req = indexedDB.open(MEETINGS_DB, 1);
-      req.onupgradeneeded = function () {
-        req.result.createObjectStore(MEETINGS_STORE, { keyPath: "id" });
-      };
-      req.onsuccess = function () { resolve(req.result); };
-      req.onerror = function () { reject(req.error); };
-    });
-  }
-  function saveMeeting(meeting) {
-    return openMeetingsDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(MEETINGS_STORE, "readwrite");
-        tx.objectStore(MEETINGS_STORE).put(meeting);
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { reject(tx.error); };
+      document.getElementById("aPlus").addEventListener("click", function () {
+        size = Math.min(64, size + 4);
+        applySize();
       });
-    });
-  }
-  function listMeetings() {
-    return openMeetingsDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var req = db.transaction(MEETINGS_STORE, "readonly").objectStore(MEETINGS_STORE).getAll();
-        req.onsuccess = function () { resolve(req.result || []); };
-        req.onerror = function () { reject(req.error); };
+
+      // Footer actions
+      function formatTurnsText(turnsList) {
+        return (turnsList || []).map(function (tn) { return tn.name + " (" + tn.time + "): " + tn.text; }).join("\n");
+      }
+      function plainText() {
+        return formatTurnsText(transcript.getTurns());
+      }
+      function downloadText(text, filename) {
+        var blob = new Blob([text], { type: "text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      var copyBtn = document.getElementById("copyBtn");
+      copyBtn.addEventListener("click", function () {
+        if (!navigator.clipboard) return;
+        navigator.clipboard.writeText(plainText()).then(function () {
+          copyBtn.textContent = t.copied;
+          setTimeout(function () { copyBtn.textContent = t.copy; }, 1500);
+        }).catch(function () { });
       });
-    });
-  }
-  function deleteMeeting(id) {
-    return openMeetingsDb().then(function (db) {
-      return new Promise(function (resolve, reject) {
-        var tx = db.transaction(MEETINGS_STORE, "readwrite");
-        tx.objectStore(MEETINGS_STORE).delete(id);
-        tx.oncomplete = function () { resolve(); };
-        tx.onerror = function () { reject(tx.error); };
+      document.getElementById("saveBtn").addEventListener("click", function () {
+        downloadText(plainText(), "hearable-transcript.txt");
       });
-    });
-  }
 
-  var keepBtn = document.getElementById("keepBtn");
-  var keepBtnDefaultLabel = null;
-  keepBtn.addEventListener("click", function () {
-    var currentTurns = transcript.getTurns();
-    if (currentTurns.length === 0) return;
-    var fullText = plainText();
-    var meeting = {
-      id: Date.now() + "-" + Math.random().toString(36).slice(2),
-      roomId: ROOM_ID,
-      savedAt: new Date().toISOString(),
-      turns: currentTurns.map(function (tn) { return { name: tn.name, text: tn.text, time: tn.time }; }),
-      summary: summarize(fullText)
-    };
-    saveMeeting(meeting).then(function () {
-      if (keepBtnDefaultLabel === null) keepBtnDefaultLabel = keepBtn.textContent;
-      keepBtn.textContent = t.kept;
-      setTimeout(function () { keepBtn.textContent = keepBtnDefaultLabel; }, 1500);
-    });
-  });
+      var clearBtn = document.getElementById("clearBtn");
+      var clearPending = false;
+      var clearTimer = null;
+      clearBtn.addEventListener("click", function () {
+        if (!clearPending) {
+          clearPending = true;
+          clearBtn.textContent = t.clearConfirm;
+          clearTimer = setTimeout(function () {
+            clearPending = false;
+            clearBtn.textContent = t.clear;
+          }, 2500);
+          return;
+        }
+        clearPending = false;
+        if (clearTimer) clearTimeout(clearTimer);
+        clearBtn.textContent = t.clear;
+        transcript.clear();
+      });
 
-  // Saved-meetings overlay (list + read-only detail view)
-  var meetingsOverlay = document.getElementById("meetingsOverlay");
-  var meetingsList = document.getElementById("meetingsList");
-  var meetingsEmpty = document.getElementById("meetingsEmpty");
-  var meetingDetail = document.getElementById("meetingDetail");
-  var meetingsBack = document.getElementById("meetingsBack");
+      // Saved meetings, kept only in this browser's IndexedDB
+      var STOPWORDS = new Set([
+        "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "be", "been", "to", "of", "in", "on", "at",
+        "for", "with", "as", "by", "that", "this", "it", "its", "i", "you", "he", "she", "we", "they", "not", "have",
+        "has", "had", "will", "would", "can", "could", "do", "does", "did", "so", "if", "than", "then", "there",
+        "here", "what", "which", "who", "when", "where", "how", "just", "also", "very", "my", "your", "our", "their",
+        "de", "het", "een", "en", "of", "maar", "zijn", "was", "waren", "wordt", "worden", "te", "van", "aan", "voor",
+        "met", "als", "door", "dat", "dit", "ik", "jij", "je", "hij", "zij", "we", "wij", "ze", "niet", "hebben", "heeft",
+        "had", "zal", "zou", "kan", "kunnen", "kon", "doe", "doet", "deed", "dus", "dan", "er", "daar", "hier", "wat",
+        "welke", "wie", "wanneer", "waar", "hoe", "gewoon", "ook", "heel", "mijn", "jouw", "onze", "hun", "die", "deze"
+      ]);
 
-  function showMeetingsList() {
-    meetingDetail.classList.add("hidden");
-    meetingsBack.classList.add("hidden");
-    listMeetings().then(function (meetings) {
-      meetings.sort(function (a, b) { return b.savedAt.localeCompare(a.savedAt); });
-      meetingsList.innerHTML = "";
-      meetingsEmpty.classList.toggle("hidden", meetings.length > 0);
-      meetingsList.classList.toggle("hidden", meetings.length === 0);
-      meetings.forEach(function (m) {
-        var card = document.createElement("div");
-        card.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-start gap-3";
+      function summarize(fullText, maxSentences) {
+        maxSentences = maxSentences || 5;
+        var sentences = (fullText.match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
+        if (sentences.length <= maxSentences) return sentences.join(" ");
 
-        var main = document.createElement("button");
-        main.className = "flex-1 min-w-0 text-left";
-        var dateLine = document.createElement("p");
-        dateLine.className = "text-sm text-slate-400";
-        dateLine.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-        var summaryLine = document.createElement("p");
-        summaryLine.className = "mt-1 line-clamp-2";
-        summaryLine.textContent = m.summary || "";
-        main.appendChild(dateLine);
-        main.appendChild(summaryLine);
-        main.addEventListener("click", function () { showMeetingDetail(m); });
-
-        var del = document.createElement("button");
-        del.className = "text-rose-400 text-sm flex-shrink-0 px-2 py-1";
-        del.textContent = t.deleteMeeting;
-        del.addEventListener("click", function () {
-          deleteMeeting(m.id).then(showMeetingsList);
+        var wordsOf = function (s) { return s.toLowerCase().match(/[a-z0-9àáâäèéêëìíîïòóôöùúûüý']+/g) || []; };
+        var freq = {};
+        sentences.forEach(function (s) {
+          wordsOf(s).forEach(function (w) {
+            if (!STOPWORDS.has(w) && w.length > 2) freq[w] = (freq[w] || 0) + 1;
+          });
         });
 
-        card.appendChild(main);
-        card.appendChild(del);
-        meetingsList.appendChild(card);
+        var scored = sentences.map(function (s, idx) {
+          var words = wordsOf(s);
+          var score = 0;
+          words.forEach(function (w) { score += freq[w] || 0; });
+          return { idx: idx, text: s, score: score / Math.max(words.length, 1) };
+        });
+        scored.sort(function (a, b) { return b.score - a.score; });
+        var top = scored.slice(0, maxSentences);
+        top.sort(function (a, b) { return a.idx - b.idx; });
+        return top.map(function (tn) { return tn.text; }).join(" ");
+      }
+
+      var MEETINGS_DB = "hearable-meetings", MEETINGS_STORE = "meetings";
+      function openMeetingsDb() {
+        return new Promise(function (resolve, reject) {
+          var req = indexedDB.open(MEETINGS_DB, 1);
+          req.onupgradeneeded = function () {
+            req.result.createObjectStore(MEETINGS_STORE, { keyPath: "id" });
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }
+      function saveMeeting(meeting) {
+        return openMeetingsDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(MEETINGS_STORE, "readwrite");
+            tx.objectStore(MEETINGS_STORE).put(meeting);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+      function listMeetings() {
+        return openMeetingsDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var req = db.transaction(MEETINGS_STORE, "readonly").objectStore(MEETINGS_STORE).getAll();
+            req.onsuccess = function () { resolve(req.result || []); };
+            req.onerror = function () { reject(req.error); };
+          });
+        });
+      }
+      function deleteMeeting(id) {
+        return openMeetingsDb().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            var tx = db.transaction(MEETINGS_STORE, "readwrite");
+            tx.objectStore(MEETINGS_STORE).delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      var keepBtn = document.getElementById("keepBtn");
+      keepBtn.addEventListener("click", function () {
+        var currentTurns = transcript.getTurns();
+        if (currentTurns.length === 0) return;
+        var fullText = plainText();
+        var meeting = {
+          id: Date.now() + "-" + Math.random().toString(36).slice(2),
+          roomId: ROOM_ID,
+          savedAt: new Date().toISOString(),
+          turns: currentTurns.map(function (tn) { return { name: tn.name, text: tn.text, time: tn.time }; }),
+          summary: summarize(fullText)
+        };
+        saveMeeting(meeting).then(function () {
+          keepBtn.textContent = t.kept;
+          setTimeout(function () { keepBtn.textContent = t.keep; }, 1500);
+        });
       });
-    });
-  }
 
-  function showMeetingDetail(m) {
-    meetingsList.classList.add("hidden");
-    meetingsBack.classList.remove("hidden");
-    meetingDetail.classList.remove("hidden");
-    meetingDetail.innerHTML = "";
+      // Saved-meetings overlay
+      var meetingsOverlay = document.getElementById("meetingsOverlay");
+      var meetingsList = document.getElementById("meetingsList");
+      var meetingsEmpty = document.getElementById("meetingsEmpty");
+      var meetingDetail = document.getElementById("meetingDetail");
+      var meetingsBack = document.getElementById("meetingsBack");
+      var meetingsSearchWrap = document.getElementById("meetingsSearchWrap");
+      var meetingsSearch = document.getElementById("meetingsSearch");
+      var cachedMeetings = [];
 
-    var dateLine = document.createElement("p");
-    dateLine.className = "text-sm text-slate-400";
-    dateLine.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-    meetingDetail.appendChild(dateLine);
+      function renderMeetingsList() {
+        var q = (meetingsSearch.value || "").trim().toLowerCase();
+        var filtered = cachedMeetings.filter(function (m) {
+          if (!q) return true;
+          if ((m.summary || "").toLowerCase().indexOf(q) !== -1) return true;
+          return (m.turns || []).some(function (tn) {
+            return (tn.name || "").toLowerCase().indexOf(q) !== -1 || (tn.text || "").toLowerCase().indexOf(q) !== -1;
+          });
+        });
 
-    var summaryBox = document.createElement("div");
-    summaryBox.className = "bg-slate-900 border border-slate-800 rounded-2xl p-4";
-    var summaryText = document.createElement("p");
-    summaryText.textContent = m.summary || "";
-    summaryBox.appendChild(summaryText);
-    meetingDetail.appendChild(summaryBox);
+        meetingsList.innerHTML = "";
+        meetingsEmpty.textContent = cachedMeetings.length === 0 ? t.noMeetings : t.noMatches;
+        meetingsEmpty.classList.toggle("hidden", filtered.length > 0);
+        meetingsList.classList.toggle("hidden", filtered.length === 0);
 
-    (m.turns || []).forEach(function (tn) {
-      var p = document.createElement("p");
-      var strong = document.createElement("span");
-      strong.className = "font-bold";
-      strong.textContent = tn.name + " (" + tn.time + "): ";
-      p.appendChild(strong);
-      p.appendChild(document.createTextNode(tn.text));
-      meetingDetail.appendChild(p);
-    });
-  }
+        filtered.forEach(function (m) {
+          var card = document.createElement("div");
+          card.className = "th-surface border th-border rounded-2xl p-4 flex items-start gap-3";
 
-  document.getElementById("meetingsBtn").addEventListener("click", function () {
-    meetingsOverlay.classList.remove("hidden");
-    showMeetingsList();
+          var main = document.createElement("button");
+          main.type = "button";
+          main.className = "flex-1 min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded-lg";
+
+          var metaRow = document.createElement("div");
+          metaRow.className = "flex flex-wrap items-center gap-2 text-xs th-text-muted";
+          var dateSpan = document.createElement("span");
+          dateSpan.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+          metaRow.appendChild(dateSpan);
+
+          var turnsArr = m.turns || [];
+          if (turnsArr.length > 0) {
+            var countSpan = document.createElement("span");
+            countSpan.textContent = "· " + turnsArr.length + " " + t.turnsLabel;
+            metaRow.appendChild(countSpan);
+          }
+
+          var summaryLine = document.createElement("p");
+          summaryLine.className = "mt-1.5 text-sm th-text line-clamp-2";
+          summaryLine.textContent = m.summary || "";
+          main.appendChild(metaRow);
+          main.appendChild(summaryLine);
+          main.addEventListener("click", function () { showMeetingDetail(m); });
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "min-h-[44px] px-3 py-2 rounded-xl th-btn-danger text-xs font-semibold flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
+          del.textContent = t.deleteMeeting;
+          var confirmArmed = false;
+          del.addEventListener("click", function () {
+            if (!confirmArmed) {
+              confirmArmed = true;
+              del.textContent = t.confirmDelete;
+              setTimeout(function () {
+                confirmArmed = false;
+                del.textContent = t.deleteMeeting;
+              }, 2500);
+              return;
+            }
+            deleteMeeting(m.id).then(showMeetingsList);
+          });
+
+          card.appendChild(main);
+          card.appendChild(del);
+          meetingsList.appendChild(card);
+        });
+      }
+
+      function showMeetingsList() {
+        meetingDetail.classList.add("hidden");
+        meetingsBack.classList.add("hidden");
+        meetingsSearchWrap.classList.remove("hidden");
+        listMeetings().then(function (meetings) {
+          meetings.sort(function (a, b) { return b.savedAt.localeCompare(a.savedAt); });
+          cachedMeetings = meetings;
+          renderMeetingsList();
+        });
+      }
+
+      function showMeetingDetail(m) {
+        meetingsList.classList.add("hidden");
+        meetingsSearchWrap.classList.add("hidden");
+        meetingsEmpty.classList.add("hidden");
+        meetingsBack.classList.remove("hidden");
+        meetingDetail.classList.remove("hidden");
+        meetingDetail.innerHTML = "";
+
+        var topBar = document.createElement("div");
+        topBar.className = "flex flex-wrap items-center justify-between gap-2";
+
+        var dateLine = document.createElement("p");
+        dateLine.className = "text-sm th-text-muted";
+        dateLine.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+        topBar.appendChild(dateLine);
+
+        var actionWrap = document.createElement("div");
+        actionWrap.className = "flex items-center gap-2";
+        var detailCopy = document.createElement("button");
+        detailCopy.type = "button";
+        detailCopy.className = "min-h-[44px] px-3.5 py-2 rounded-xl th-btn-secondary text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
+        detailCopy.textContent = t.copy;
+        detailCopy.addEventListener("click", function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(formatTurnsText(m.turns)).then(function () {
+            detailCopy.textContent = t.copied;
+            setTimeout(function () { detailCopy.textContent = t.copy; }, 1500);
+          }).catch(function () { });
+        });
+
+        var detailSave = document.createElement("button");
+        detailSave.type = "button";
+        detailSave.className = "min-h-[44px] px-3.5 py-2 rounded-xl th-btn-secondary text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
+        detailSave.textContent = t.save;
+        detailSave.addEventListener("click", function () {
+          downloadText(formatTurnsText(m.turns), "hearable-" + m.savedAt.slice(0, 10) + ".txt");
+        });
+
+        actionWrap.appendChild(detailCopy);
+        actionWrap.appendChild(detailSave);
+        topBar.appendChild(actionWrap);
+        meetingDetail.appendChild(topBar);
+
+        if (m.summary) {
+          var summaryBox = document.createElement("div");
+          summaryBox.className = "th-surface border th-border rounded-2xl p-4";
+          var summaryText = document.createElement("p");
+          summaryText.className = "text-sm leading-relaxed";
+          summaryText.textContent = m.summary;
+          summaryBox.appendChild(summaryText);
+          meetingDetail.appendChild(summaryBox);
+        }
+
+        var turnsBox = document.createElement("div");
+        turnsBox.className = "space-y-3";
+        (m.turns || []).forEach(function (tn) {
+          var p = document.createElement("p");
+          p.className = "text-base leading-relaxed";
+          var strong = document.createElement("span");
+          strong.className = "font-medium";
+          strong.textContent = tn.name + " (" + tn.time + "): ";
+          p.appendChild(strong);
+          p.appendChild(document.createTextNode(tn.text));
+          turnsBox.appendChild(p);
+        });
+        meetingDetail.appendChild(turnsBox);
+      }
+
+      meetingsSearch.addEventListener("input", renderMeetingsList);
+      document.getElementById("meetingsBtn").addEventListener("click", function () {
+        meetingsOverlay.classList.remove("hidden");
+        showMeetingsList();
+      });
+      document.getElementById("meetingsClose").addEventListener("click", function () {
+        meetingsOverlay.classList.add("hidden");
+      });
+      meetingsBack.addEventListener("click", showMeetingsList);
+
+      var inviteSection = document.getElementById("inviteSection");
+      var inviteBtn = document.getElementById("inviteBtn");
+      var copyInviteBtn = document.getElementById("copyInviteBtn");
+      var lockBtn = document.getElementById("lockBtn");
+      var endBtn = document.getElementById("endBtn");
+      var roomLocked = false;
+
+      inviteBtn.addEventListener("click", function () {
+        var willShow = inviteSection.classList.contains("hidden");
+        inviteSection.classList.toggle("hidden", !willShow);
+        inviteBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
+      });
+
+      if (copyInviteBtn) {
+        copyInviteBtn.addEventListener("click", function () {
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText("__SENDER_URL__").then(function () {
+            copyInviteBtn.textContent = t.copied;
+            setTimeout(function () { copyInviteBtn.textContent = t.copyLink; }, 1500);
+          }).catch(function () { });
+        });
+      }
+
+      function renderLockBtn() {
+        lockBtn.textContent = roomLocked ? t.unlock : t.lock;
+        lockBtn.classList.toggle("bg-amber-600", roomLocked);
+        lockBtn.classList.toggle("text-white", roomLocked);
+        lockBtn.classList.toggle("th-btn-secondary", !roomLocked);
+      }
+
+      var roomConn = null;
+  var talkDock = Hearable.createTalkDock(document.getElementById("talkDock"), {
+    transcript: transcript,
+    getLang: function () { return lang; },
+    getDict: function () { return t; },
+    getConn: function () { return roomConn; },
+    defaultSpeaker: function () { return IS_HOST ? (lang === "nl" ? "Ik" : "Me") : (lang === "nl" ? "Spreker" : "Speaker"); },
+    requireName: !IS_HOST,
+    initialPin: roomPin,
+    showPinBox: !IS_HOST && !roomPin,
+    onPinSubmit: function (pin) {
+      roomPin = pin;
+      if (roomConn) roomConn.reconnectWith({ role: "sender", pin: roomPin });
+    }
   });
-  document.getElementById("meetingsClose").addEventListener("click", function () {
-    meetingsOverlay.classList.add("hidden");
-  });
-  meetingsBack.addEventListener("click", showMeetingsList);
 
-  var inviteSection = document.getElementById("inviteSection");
-  var inviteBtn = document.getElementById("inviteBtn");
-  var lockBtn = document.getElementById("lockBtn");
-  var endBtn = document.getElementById("endBtn");
-  var roomLocked = false;
-
-  inviteBtn.addEventListener("click", function () {
-    inviteSection.classList.toggle("hidden");
-  });
-
-  function renderLockBtn() {
-    lockBtn.textContent = roomLocked ? t.unlock : t.lock;
-    lockBtn.classList.toggle("bg-amber-700", roomLocked);
-    lockBtn.classList.toggle("bg-slate-800", !roomLocked);
-  }
-
-  // WebSocket (host-authenticated relay)
-  var roomConn = Hearable.connectRoom(ROOM_ID, {
+  roomConn = Hearable.connectRoom(ROOM_ID, {
     onOpen: function () {
-      dotEl.classList.remove("bg-slate-600");
+      dotEl.classList.remove("bg-slate-500");
       dotEl.classList.add("bg-emerald-500");
+      talkDock.onConnOpen();
     },
-    onClose: function () {
+    onClose: function (ev) {
       dotEl.classList.remove("bg-emerald-500");
-      dotEl.classList.add("bg-slate-600");
+      dotEl.classList.add("bg-slate-500");
+      talkDock.onConnClose(ev);
     },
     onHistory: function (items) {
       transcript.applyHistory(items);
@@ -462,121 +725,32 @@
       if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
       else transcript.setInterim(name, msg.tekst);
     }
-  }, { role: "host", key: HOST_KEY });
+  }, IS_HOST ? { role: "host", key: HOST_KEY } : { role: "sender", pin: roomPin });
 
-  lockBtn.addEventListener("click", function () {
-    roomConn.send({ type: "set_lock", locked: !roomLocked });
-  });
+      lockBtn.addEventListener("click", function () {
+        roomConn.send({ type: "set_lock", locked: !roomLocked });
+      });
 
-  endBtn.addEventListener("click", function () {
-    roomConn.send({ type: "end_room" });
-    location.href = "/";
-  });
-
-  // Host microphone (speak directly from the reading screen)
-  var hostNameInput = document.getElementById("hostNameInput");
-  var hostTalkIdle = document.getElementById("hostTalkIdle");
-  var hostTalkLive = document.getElementById("hostTalkLive");
-  var hostTalkBtn = document.getElementById("hostTalkBtn");
-  var hostStopBtn = document.getElementById("hostStopBtn");
-  var hostMicStatus = document.getElementById("hostMicStatus");
-  try {
-    var savedHostName = localStorage.getItem("hearable_name");
-    if (savedHostName) hostNameInput.value = savedHostName;
-  } catch (e) {}
-  hostNameInput.addEventListener("input", function () {
-    try { localStorage.setItem("hearable_name", hostNameInput.value.trim()); } catch (e) {}
-  });
-
-  var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var hostRec = null;
-  var hostShouldRestart = false;
-  var hostRestartTimer = null;
-
-  function setHostListening(on) {
-    hostTalkIdle.classList.toggle("hidden", on);
-    hostTalkLive.classList.toggle("hidden", !on);
-  }
-
-  function showHostMicError(msg) {
-    hostMicStatus.textContent = msg;
-    hostMicStatus.classList.remove("hidden");
-  }
-
-  function startHostMic() {
-    if (!SpeechRecognition) {
-      showHostMicError(t.unsupportedMic);
-      return;
-    }
-    hostMicStatus.classList.add("hidden");
-    if (hostRestartTimer) {
-      clearTimeout(hostRestartTimer);
-      hostRestartTimer = null;
-    }
-    hostRec = new SpeechRecognition();
-    hostRec.continuous = true;
-    hostRec.interimResults = true;
-    hostRec.lang = Hearable.speechLocaleFor(lang);
-
-    hostRec.onresult = function (event) {
-      var myName = hostNameInput.value.trim() || (lang === "nl" ? "Ik" : "Me");
-      for (var i = event.resultIndex; i < event.results.length; i++) {
-        var result = event.results[i];
-        var rawText = result[0].transcript;
-        if (result.isFinal) {
-          var formatted = Hearable.formatSentence(rawText);
-          if (formatted) {
-            roomConn.send({ type: "result", naam: myName, tekst: formatted, isFinal: true });
-            transcript.appendFinal(myName, formatted);
-          }
-        } else {
-          roomConn.send({ type: "result", naam: myName, tekst: rawText, isFinal: false });
-          transcript.setInterim(myName, rawText);
+      var endArmed = false;
+      var endTimer = null;
+      endBtn.addEventListener("click", function () {
+        if (!endArmed) {
+          endArmed = true;
+          endBtn.textContent = t.endConfirm;
+          endTimer = setTimeout(function () {
+            endArmed = false;
+            endBtn.textContent = t.end;
+          }, 2500);
+          return;
         }
-      }
-    };
-    hostRec.onerror = function (event) {
-      if (event.error === "not-allowed" || event.error === "service-not-allowed" || event.error === "audio-capture") {
-        hostShouldRestart = false;
-        setHostListening(false);
-        showHostMicError(t.micError);
-      }
-    };
-    hostRec.onend = function () {
-      if (!hostShouldRestart) return;
-      hostRestartTimer = setTimeout(function () {
-        if (!hostShouldRestart) return;
-        try { hostRec.start(); } catch (e) {}
-      }, 150);
-    };
+        if (endTimer) clearTimeout(endTimer);
+        roomConn.send({ type: "end_room" });
+        location.href = "/";
+      });
 
-    hostShouldRestart = true;
-    setHostListening(true);
-    try {
-      hostRec.start();
-    } catch (e) {
-      hostShouldRestart = false;
-      setHostListening(false);
-      showHostMicError(t.micError);
-    }
-  }
-
-  function stopHostMic() {
-    hostShouldRestart = false;
-    if (hostRestartTimer) {
-      clearTimeout(hostRestartTimer);
-      hostRestartTimer = null;
-    }
-    if (hostRec) {
-      try { hostRec.stop(); } catch (e) {}
-    }
-    setHostListening(false);
-  }
-
-  hostTalkBtn.addEventListener("click", startHostMic);
-  hostStopBtn.addEventListener("click", stopHostMic);
   Hearable.keepScreenAwake();
 })();
 </script>
+</div>
 </body>
 </html>
