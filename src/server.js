@@ -23,8 +23,8 @@ function readPublic(filename) {
 
 const cachedPublic = IS_DEV ? null : {
   homeHtml: readPublic('home.html'),
+  joinHtml: readPublic('join.html'),
   indexTemplate: readPublic('index.html'),
-  senderHtml: readPublic('sender.html'),
   sharedJs: readPublic('shared.js'),
   stylesCss: readPublic('styles.css'),
   whisperWorkerJs: readPublic('whisper-worker.js'),
@@ -163,7 +163,7 @@ const server = http.createServer(async (req, res) => {
   if (url.pathname === '/styles.css') {
     res.writeHead(200, {
       'Content-Type': 'text/css; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
+      'Cache-Control': IS_DEV ? 'no-store' : 'public, max-age=3600',
     }).end(getPublic('stylesCss', 'styles.css'));
     return;
   }
@@ -221,7 +221,18 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/sender') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('senderHtml', 'sender.html'));
+    const html = getPublic('indexTemplate', 'index.html')
+      .split('__ROOM_ID__').join('')
+      .split('__HOST_KEY__').join('')
+      .split('__PIN__').join('')
+      .split('__QR_SVG__').join('')
+      .split('__SENDER_URL__').join('');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
+    return;
+  }
+
+  if (url.pathname === '/join') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('joinHtml', 'join.html'));
     return;
   }
 
