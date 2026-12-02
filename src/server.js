@@ -92,25 +92,30 @@ function leaveRoom(roomId, ws) {
   room.lastActiveAt = Date.now();
 }
 
-function recordHistoryIfFinal(roomId, raw) {
-  const room = rooms.get(roomId);
-  if (!room) return null;
+function formatShortTime(date) {
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function parseWsMessage(raw) {
   try {
-    const msg = JSON.parse(raw);
-    if (msg && msg.type === 'result' && msg.isFinal && typeof msg.tekst === 'string' && msg.tekst.trim()) {
-      const time = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-      room.history.push({
-        naam: typeof msg.naam === 'string' ? msg.naam : 'Speaker',
-        tekst: msg.tekst,
-        time,
-      });
-      if (room.history.length > MAX_HISTORY_ITEMS) {
-        room.history.shift();
-      }
-    }
-    return msg;
+    return JSON.parse(raw);
   } catch (err) {
     return null;
+  }
+}
+
+function recordHistoryIfFinal(room, msg) {
+  if (!room || !msg || msg.type !== 'result' || !msg.isFinal) return;
+  if (typeof msg.tekst !== 'string' || !msg.tekst.trim()) return;
+  room.history.push({
+    naam: typeof msg.naam === 'string' ? msg.naam : 'Speaker',
+    tekst: msg.tekst,
+    time: formatShortTime(new Date()),
+  });
+  if (room.history.length > MAX_HISTORY_ITEMS) {
+    room.history.shift();
   }
 }
 
@@ -140,6 +145,8 @@ const STATIC_ROUTES = {
   '/whisper-worker.js': { key: 'whisperWorkerJs', file: 'whisper-worker.js', type: 'application/javascript; charset=utf-8' },
 };
 
+const INDEX_TOKEN_RE = /__(ROOM_ID|HOST_KEY|PIN|QR_SVG|SENDER_URL)__/g;
+
 function renderIndex(values) {
   const replacements = {
     __ROOM_ID__: values.roomId || '',
@@ -148,11 +155,8 @@ function renderIndex(values) {
     __QR_SVG__: values.qrSvg || '',
     __SENDER_URL__: values.senderUrl || '',
   };
-  let html = getPublic('indexTemplate', 'index.html');
-  for (const [token, val] of Object.entries(replacements)) {
-    html = html.split(token).join(val);
-  }
-  return html;
+  const html = getPublic('indexTemplate', 'index.html');
+  return html.replace(INDEX_TOKEN_RE, (token) => replacements[token]);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -315,33 +319,34 @@ wss.on('connection', (/** @type {RoomSocket} */ ws, _req, room) => {
     const activeRoom = rooms.get(ws.roomId);
     if (activeRoom) activeRoom.lastActiveAt = Date.now();
     const raw = data.toString();
-    const parsed = recordHistoryIfFinal(ws.roomId, raw);
+    const parsed = parseWsMessage(raw);
+    if (!parsed) return;
 
-    if (ws.role === 'host' && parsed) {
+    recordHistoryIfFinal(activeRoom, parsed);
+
+    if (ws.role === 'host') {
       if (parsed.type === 'set_lock') {
-        const room = rooms.get(ws.roomId);
-        if (room) {
-          room.locked = !!parsed.locked;
-          broadcastHostState(room);
+        if (activeRoom) {
+          activeRoom.locked = !!parsed.locked;
+          broadcastHostState(activeRoom);
         }
         return;
       }
       if (parsed.type === 'end_room') {
-        const room = rooms.get(ws.roomId);
-        if (room) {
-          for (const client of room.clients) {
+        if (activeRoom) {
+          for (const client of activeRoom.clients) {
             if (client !== ws) {
               client.close(4004, 'ended');
             }
           }
-          room.history = [];
+          activeRoom.history = [];
           rooms.delete(ws.roomId);
         }
         return;
       }
     }
 
-    if (parsed && parsed.type === 'result') {
+    if (parsed.type === 'result') {
       broadcast(ws.roomId, ws, raw);
     }
   });

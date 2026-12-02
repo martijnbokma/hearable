@@ -506,6 +506,7 @@
         meetingsEmpty.classList.toggle("hidden", filtered.length > 0);
         meetingsList.classList.toggle("hidden", filtered.length === 0);
 
+        var frag = document.createDocumentFragment();
         filtered.forEach(function (m) {
           var card = document.createElement("div");
           card.className = "th-surface border th-border rounded-2xl p-4 flex items-start gap-3";
@@ -541,13 +542,19 @@
           Hearable.createTwoTapConfirm(del, {
             getIdleText: function () { return t.deleteMeeting; },
             getConfirmText: function () { return t.confirmDelete; },
-            onConfirm: function () { deleteMeeting(m.id).then(showMeetingsList); }
+            onConfirm: function () {
+              deleteMeeting(m.id).then(function () {
+                cachedMeetings = cachedMeetings.filter(function (item) { return item.id !== m.id; });
+                renderMeetingsList();
+              });
+            }
           });
 
           card.appendChild(main);
           card.appendChild(del);
-          meetingsList.appendChild(card);
+          frag.appendChild(card);
         });
+        meetingsList.appendChild(frag);
       }
 
       function showMeetingsList() {
@@ -612,6 +619,7 @@
 
         var turnsBox = document.createElement("div");
         turnsBox.className = "space-y-3";
+        var turnsFrag = document.createDocumentFragment();
         (m.turns || []).forEach(function (tn) {
           var p = document.createElement("p");
           p.className = "text-base leading-relaxed";
@@ -620,12 +628,17 @@
           strong.textContent = tn.name + " (" + tn.time + "): ";
           p.appendChild(strong);
           p.appendChild(document.createTextNode(tn.text));
-          turnsBox.appendChild(p);
+          turnsFrag.appendChild(p);
         });
+        turnsBox.appendChild(turnsFrag);
         meetingDetail.appendChild(turnsBox);
       }
 
-      meetingsSearch.addEventListener("input", renderMeetingsList);
+      var searchTimer = null;
+      meetingsSearch.addEventListener("input", function () {
+        if (searchTimer) clearTimeout(searchTimer);
+        searchTimer = setTimeout(renderMeetingsList, 150);
+      });
       document.getElementById("meetingsBtn").addEventListener("click", function () {
         meetingsOverlay.classList.remove("hidden");
         showMeetingsList();

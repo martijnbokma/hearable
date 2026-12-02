@@ -95,10 +95,18 @@
     return (nav.indexOf('en-') === 0 && nav !== 'en-nl') ? navigator.language : 'en-US';
   }
 
+  var HTML_ESCAPE_MAP = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  };
+
   function escapeHtml(s) {
-    var div = document.createElement('div');
-    div.textContent = s;
-    return div.innerHTML;
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return HTML_ESCAPE_MAP[ch];
+    });
   }
 
   function createTranscript(containerEl, emptyEl, options) {
@@ -194,13 +202,13 @@
       wrap.appendChild(body);
       containerEl.appendChild(wrap);
 
-      while (containerEl.children.length > MAX_RENDERED_TURNS) {
+      if (containerEl.children.length > MAX_RENDERED_TURNS && containerEl.firstElementChild) {
         containerEl.removeChild(containerEl.firstElementChild);
       }
 
       var turn = { name: name, text: '', dotEl: dot, textEl: textEl, time: time };
       turns.push(turn);
-      while (turns.length > MAX_RENDERED_TURNS) {
+      if (turns.length > MAX_RENDERED_TURNS) {
         turns.shift();
       }
       notifyChange();
@@ -398,14 +406,32 @@
     };
   }
 
-  function createTalkDock(containerEl, options) {
-    options = options || {};
-    var getLang = options.getLang || detectLang;
-    var getDict = options.getDict || function () { return {}; };
-    var getConn = options.getConn || function () { return null; };
-    var transcript = options.transcript;
-    var requireName = !!options.requireName;
+  function downsampleTo16k(input, inputRate) {
+    if (inputRate === 16000) return input;
+    var ratio = inputRate / 16000;
+    var outLength = Math.floor(input.length / ratio);
+    var result = new Float32Array(outLength);
+    for (var i = 0; i < outLength; i++) {
+      result[i] = input[Math.floor(i * ratio)];
+    }
+    return result;
+  }
 
+  function mergeAndCheckVoice(chunks, totalSamples) {
+    var merged = new Float32Array(totalSamples);
+    var offset = 0;
+    var sumSq = 0;
+    for (var i = 0; i < chunks.length; i++) {
+      var c = chunks[i];
+      merged.set(c, offset);
+      offset += c.length;
+      for (var j = 0; j < c.length; j++) sumSq += c[j] * c[j];
+    }
+    var rms = Math.sqrt(sumSq / totalSamples);
+    return rms > 0.008 ? merged : null;
+  }
+
+  function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
       '<div data-dock="idle" class="flex flex-col items-center gap-3.5 w-full max-w-md mx-auto text-center">' +
         '<div class="flex flex-wrap items-center justify-center gap-2.5 w-full">' +
@@ -457,22 +483,332 @@
       return containerEl.querySelector('[data-dock="' + name + '"]');
     }
 
-    var idleEl = q('idle');
-    var liveEl = q('live');
-    var connDot = q('connDot');
-    var connLabel = q('connLabel');
-    var nameInput = /** @type {HTMLInputElement} */ (containerEl.querySelector('#dockNameInput'));
-    var nameError = q('nameError');
-    var pinBox = q('pinBox');
-    var pinInput = /** @type {HTMLInputElement} */ (containerEl.querySelector('#dockPinInput'));
-    var pinBtn = q('pinBtn');
-    var engineWebBtn = q('engineWeb');
-    var engineLocalBtn = q('engineLocal');
-    var engineHint = q('engineHint');
-    var talkBtn = /** @type {HTMLButtonElement} */ (q('talkBtn'));
-    var stopBtn = q('stopBtn');
-    var statusEl = q('status');
-    var timerEl = q('timer');
+    return {
+      idleEl: q('idle'),
+      liveEl: q('live'),
+      connDot: q('connDot'),
+      connLabel: q('connLabel'),
+      nameInput: /** @type {HTMLInputElement} */ (containerEl.querySelector('#dockNameInput')),
+      nameError: q('nameError'),
+      pinBox: q('pinBox'),
+      pinInput: /** @type {HTMLInputElement} */ (containerEl.querySelector('#dockPinInput')),
+      pinBtn: q('pinBtn'),
+      engineWebBtn: q('engineWeb'),
+      engineLocalBtn: q('engineLocal'),
+      engineHint: q('engineHint'),
+      talkBtn: /** @type {HTMLButtonElement} */ (q('talkBtn')),
+      stopBtn: q('stopBtn'),
+      statusEl: q('status'),
+      timerEl: q('timer')
+    };
+  }
+
+  function createLocalWhisperController(deps) {
+    var whisperWorker = null;
+    var whisperReady = false;
+    var whisperBusy = false;
+    var pendingChunk = null;
+    var mediaStream = null;
+    var audioCtx = null;
+    var scriptNode = null;
+    var workletNode = null;
+    var workletUrl = null;
+    var sampleBuffer = [];
+    var sampleCount = 0;
+
+    function ensureWorker() {
+      if (whisperWorker) return whisperWorker;
+      whisperWorker = new Worker('/whisper-worker.js', { type: 'module' });
+      whisperWorker.addEventListener('message', function (ev) {
+        var msg = ev.data;
+        var t = deps.getDict();
+        if (!msg) return;
+        if (msg.type === 'progress') {
+          if (!deps.isListening()) {
+            deps.statusEl.textContent = (t.loadingModel || 'Loading Local AI…') + ' ' + msg.progress + '%';
+          }
+        } else if (msg.type === 'ready') {
+          whisperReady = true;
+        } else if (msg.type === 'result') {
+          whisperBusy = false;
+          if (msg.text) {
+            deps.sendResult(msg.text, true);
+            if (deps.transcript) deps.transcript.appendFinal(deps.speakerName(), msg.text);
+          }
+          if (pendingChunk && deps.isListening()) {
+            var next = pendingChunk;
+            pendingChunk = null;
+            sendAudioToWorker(next);
+          }
+        } else if (msg.type === 'error') {
+          whisperBusy = false;
+          if (!whisperReady) {
+            deps.setListening(false);
+            stop();
+            deps.statusEl.textContent = t.modelError || '';
+          }
+        }
+      });
+      return whisperWorker;
+    }
+
+    function loadModel() {
+      var w = ensureWorker();
+      if (whisperReady) return Promise.resolve();
+      return /** @type {Promise<void>} */ (new Promise(function (resolve, reject) {
+        function onMsg(ev) {
+          if (!ev.data) return;
+          if (ev.data.type === 'ready') {
+            w.removeEventListener('message', onMsg);
+            resolve();
+          } else if (ev.data.type === 'error') {
+            w.removeEventListener('message', onMsg);
+            reject(new Error(ev.data.message || 'load failed'));
+          }
+        }
+        w.addEventListener('message', onMsg);
+        w.postMessage({ type: 'load' });
+      }));
+    }
+
+    function sendAudioToWorker(pcm16k) {
+      if (!pcm16k || !whisperWorker) return;
+      if (whisperBusy) {
+        pendingChunk = pcm16k;
+        return;
+      }
+      whisperBusy = true;
+      whisperWorker.postMessage(
+        { type: 'transcribe', audio: pcm16k, language: deps.getLang() === 'nl' ? 'dutch' : 'english' },
+        [pcm16k.buffer]
+      );
+    }
+
+    function flushSampleBuffer() {
+      if (sampleCount === 0) return;
+      var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount);
+      sampleBuffer = [];
+      sampleCount = 0;
+      if (pcm) sendAudioToWorker(pcm);
+    }
+
+    function start() {
+      var t = deps.getDict();
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
+        deps.setListening(false);
+        deps.statusEl.textContent = t.micError || '';
+        return;
+      }
+      deps.statusEl.textContent = t.loadingModel || '';
+      deps.talkBtn.disabled = true;
+
+      Promise.all([
+        loadModel(),
+        navigator.mediaDevices.getUserMedia({ audio: true })
+      ]).then(function (results) {
+        deps.talkBtn.disabled = false;
+        mediaStream = results[1];
+        try {
+          audioCtx = new AudioCtx({ sampleRate: 16000 });
+        } catch (e) {
+          audioCtx = new AudioCtx();
+        }
+        var source = audioCtx.createMediaStreamSource(mediaStream);
+        sampleBuffer = [];
+        sampleCount = 0;
+
+        var CHUNK_SAMPLES = 16000 * 3.5;
+        function pushAudioFrame(raw) {
+          if (!deps.isListening() || !audioCtx) return;
+          var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
+          sampleBuffer.push(pcm16);
+          sampleCount += pcm16.length;
+          if (sampleCount >= CHUNK_SAMPLES) flushSampleBuffer();
+        }
+
+        function attachScriptProcessor() {
+          scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+          scriptNode.onaudioprocess = function (ev) {
+            pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
+          };
+          source.connect(scriptNode);
+          scriptNode.connect(audioCtx.destination);
+        }
+
+        var finishStart = function () {
+          deps.statusEl.textContent = '';
+          deps.setListening(true);
+        };
+
+        if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
+          var procCode = 'class HearableCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-capture",HearableCapture);';
+          workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
+          return audioCtx.audioWorklet.addModule(workletUrl).then(function () {
+            if (!audioCtx) return;
+            workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-capture');
+            workletNode.port.onmessage = function (ev) {
+              if (ev.data) pushAudioFrame(ev.data);
+            };
+            source.connect(workletNode);
+            workletNode.connect(audioCtx.destination);
+            finishStart();
+          }).catch(function () {
+            if (workletUrl) {
+              try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+              workletUrl = null;
+            }
+            attachScriptProcessor();
+            finishStart();
+          });
+        }
+
+        attachScriptProcessor();
+        finishStart();
+      }).catch(function (err) {
+        deps.talkBtn.disabled = false;
+        deps.setListening(false);
+        stop();
+        deps.statusEl.textContent = (err && err.name === 'NotAllowedError') ? (t.micError || '') : (t.modelError || '');
+      });
+    }
+
+    function stop() {
+      flushSampleBuffer();
+      if (workletNode) {
+        try { workletNode.disconnect(); } catch (e) {}
+        workletNode = null;
+      }
+      if (workletUrl) {
+        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+        workletUrl = null;
+      }
+      if (scriptNode) {
+        try { scriptNode.disconnect(); } catch (e) {}
+        scriptNode = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
+        mediaStream = null;
+      }
+    }
+
+    return { start: start, stop: stop };
+  }
+
+  function createWebSpeechController(SpeechRecognition, deps) {
+    var recognition = null;
+    var shouldRestart = false;
+    var restartTimer = null;
+
+    function start() {
+      var t = deps.getDict();
+      if (restartTimer) {
+        clearTimeout(restartTimer);
+        restartTimer = null;
+      }
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = speechLocaleFor(deps.getLang());
+
+      recognition.onresult = function (event) {
+        var name = deps.speakerName();
+        for (var i = event.resultIndex; i < event.results.length; i++) {
+          var result = event.results[i];
+          var rawText = result[0].transcript;
+          if (result.isFinal) {
+            var formatted = formatSentence(rawText);
+            if (formatted) {
+              deps.sendResult(formatted, true);
+              if (deps.transcript) deps.transcript.appendFinal(name, formatted);
+            }
+          } else {
+            deps.sendResult(rawText, false);
+            if (deps.transcript) deps.transcript.setInterim(name, rawText);
+          }
+        }
+      };
+      recognition.onerror = function (event) {
+        var cur = deps.getDict();
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
+          shouldRestart = false;
+          deps.setListening(false);
+          deps.statusEl.textContent = cur.micError || '';
+        } else if (event.error === 'network') {
+          shouldRestart = false;
+          deps.setListening(false);
+          deps.statusEl.textContent = cur.networkError || '';
+        }
+      };
+      recognition.onend = function () {
+        if (!shouldRestart) return;
+        restartTimer = setTimeout(function () {
+          if (!shouldRestart) return;
+          try { recognition.start(); } catch (e) {}
+        }, 150);
+      };
+      shouldRestart = true;
+      try {
+        recognition.start();
+      } catch (e) {
+        shouldRestart = false;
+        deps.setListening(false);
+        deps.statusEl.textContent = t.micError || '';
+      }
+    }
+
+    function stop() {
+      shouldRestart = false;
+      if (restartTimer) {
+        clearTimeout(restartTimer);
+        restartTimer = null;
+      }
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      deps.statusEl.textContent = deps.getDict().done || '';
+    }
+
+    function restartForLang() {
+      if (!recognition) return;
+      shouldRestart = false;
+      try { recognition.stop(); } catch (e) {}
+      start();
+    }
+
+    return { start: start, stop: stop, restartForLang: restartForLang };
+  }
+
+  function createTalkDock(containerEl, options) {
+    options = options || {};
+    var getLang = options.getLang || detectLang;
+    var getDict = options.getDict || function () { return {}; };
+    var getConn = options.getConn || function () { return null; };
+    var transcript = options.transcript;
+    var requireName = !!options.requireName;
+
+    var dom = renderTalkDockDom(containerEl);
+    var idleEl = dom.idleEl;
+    var liveEl = dom.liveEl;
+    var connDot = dom.connDot;
+    var connLabel = dom.connLabel;
+    var nameInput = dom.nameInput;
+    var nameError = dom.nameError;
+    var pinBox = dom.pinBox;
+    var pinInput = dom.pinInput;
+    var pinBtn = dom.pinBtn;
+    var engineWebBtn = dom.engineWebBtn;
+    var engineLocalBtn = dom.engineLocalBtn;
+    var engineHint = dom.engineHint;
+    var talkBtn = dom.talkBtn;
+    var stopBtn = dom.stopBtn;
+    var statusEl = dom.statusEl;
+    var timerEl = dom.timerEl;
 
     try {
       var savedName = localStorage.getItem('hearable_name');
@@ -524,25 +860,9 @@
       applyEngineUi();
     });
 
-    var recognition = null;
     var listening = false;
-    var shouldRestart = false;
-    var restartTimer = null;
     var timerInterval = null;
     var seconds = 0;
-
-    // Local AI (Whisper Web Worker) state
-    var whisperWorker = null;
-    var whisperReady = false;
-    var whisperBusy = false;
-    var pendingChunk = null;
-    var mediaStream = null;
-    var audioCtx = null;
-    var scriptNode = null;
-    var workletNode = null;
-    var workletUrl = null;
-    var sampleBuffer = [];
-    var sampleCount = 0;
 
     function speakerName() {
       var typed = nameInput.value.trim();
@@ -577,280 +897,19 @@
       }
     }
 
-    function ensureWorker() {
-      if (whisperWorker) return whisperWorker;
-      whisperWorker = new Worker('/whisper-worker.js', { type: 'module' });
-      whisperWorker.addEventListener('message', function (ev) {
-        var msg = ev.data;
-        var t = getDict();
-        if (!msg) return;
-        if (msg.type === 'progress') {
-          if (!listening) {
-            statusEl.textContent = (t.loadingModel || 'Loading Local AI…') + ' ' + msg.progress + '%';
-          }
-        } else if (msg.type === 'ready') {
-          whisperReady = true;
-        } else if (msg.type === 'result') {
-          whisperBusy = false;
-          if (msg.text) {
-            sendResult(msg.text, true);
-            if (transcript) transcript.appendFinal(speakerName(), msg.text);
-          }
-          if (pendingChunk && listening) {
-            var next = pendingChunk;
-            pendingChunk = null;
-            sendAudioToWorker(next);
-          }
-        } else if (msg.type === 'error') {
-          whisperBusy = false;
-          if (!whisperReady) {
-            setListening(false);
-            stopLocalAudio();
-            statusEl.textContent = t.modelError || '';
-          }
-        }
-      });
-      return whisperWorker;
-    }
-
-    function loadWhisperModel() {
-      var w = ensureWorker();
-      if (whisperReady) return Promise.resolve();
-      return /** @type {Promise<void>} */ (new Promise(function (resolve, reject) {
-        function onMsg(ev) {
-          if (!ev.data) return;
-          if (ev.data.type === 'ready') {
-            w.removeEventListener('message', onMsg);
-            resolve();
-          } else if (ev.data.type === 'error') {
-            w.removeEventListener('message', onMsg);
-            reject(new Error(ev.data.message || 'load failed'));
-          }
-        }
-        w.addEventListener('message', onMsg);
-        w.postMessage({ type: 'load' });
-      }));
-    }
-
-    function downsampleTo16k(input, inputRate) {
-      if (inputRate === 16000) return input;
-      var ratio = inputRate / 16000;
-      var outLength = Math.floor(input.length / ratio);
-      var result = new Float32Array(outLength);
-      for (var i = 0; i < outLength; i++) {
-        result[i] = input[Math.floor(i * ratio)];
-      }
-      return result;
-    }
-
-    function mergeAndCheckVoice(chunks, totalSamples) {
-      var merged = new Float32Array(totalSamples);
-      var offset = 0;
-      var sumSq = 0;
-      for (var i = 0; i < chunks.length; i++) {
-        var c = chunks[i];
-        merged.set(c, offset);
-        offset += c.length;
-        for (var j = 0; j < c.length; j++) sumSq += c[j] * c[j];
-      }
-      var rms = Math.sqrt(sumSq / Math.max(totalSamples, 1));
-      return rms > 0.008 ? merged : null;
-    }
-
-    function sendAudioToWorker(pcm16k) {
-      if (!pcm16k || !whisperWorker) return;
-      if (whisperBusy) {
-        pendingChunk = pcm16k;
-        return;
-      }
-      whisperBusy = true;
-      whisperWorker.postMessage(
-        { type: 'transcribe', audio: pcm16k, language: getLang() === 'nl' ? 'dutch' : 'english' },
-        [pcm16k.buffer]
-      );
-    }
-
-    function flushSampleBuffer() {
-      if (sampleCount === 0) return;
-      var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount);
-      sampleBuffer = [];
-      sampleCount = 0;
-      if (pcm) sendAudioToWorker(pcm);
-    }
-
-    function startLocalAudio() {
-      var t = getDict();
-      var AudioCtx = global.AudioContext || global.webkitAudioContext;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
-        setListening(false);
-        statusEl.textContent = t.micError || '';
-        return;
-      }
-      statusEl.textContent = t.loadingModel || '';
-      talkBtn.disabled = true;
-
-      Promise.all([
-        loadWhisperModel(),
-        navigator.mediaDevices.getUserMedia({ audio: true })
-      ]).then(function (results) {
-        talkBtn.disabled = false;
-        mediaStream = results[1];
-        try {
-          audioCtx = new AudioCtx({ sampleRate: 16000 });
-        } catch (e) {
-          audioCtx = new AudioCtx();
-        }
-        var source = audioCtx.createMediaStreamSource(mediaStream);
-        sampleBuffer = [];
-        sampleCount = 0;
-
-        var CHUNK_SAMPLES = 16000 * 3.5;
-        function pushAudioFrame(raw) {
-          if (!listening || !audioCtx) return;
-          var pcm16 = downsampleTo16k(new Float32Array(raw), audioCtx.sampleRate);
-          sampleBuffer.push(pcm16);
-          sampleCount += pcm16.length;
-          if (sampleCount >= CHUNK_SAMPLES) flushSampleBuffer();
-        }
-
-        function attachScriptProcessor() {
-          scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
-          scriptNode.onaudioprocess = function (ev) {
-            pushAudioFrame(ev.inputBuffer.getChannelData(0));
-          };
-          source.connect(scriptNode);
-          scriptNode.connect(audioCtx.destination);
-        }
-
-        var finishStart = function () {
-          statusEl.textContent = '';
-          setListening(true);
-        };
-
-        if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
-          var procCode = 'class HearableCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-capture",HearableCapture);';
-          workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
-          return audioCtx.audioWorklet.addModule(workletUrl).then(function () {
-            if (!audioCtx) return;
-            workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-capture');
-            workletNode.port.onmessage = function (ev) {
-              if (ev.data) pushAudioFrame(ev.data);
-            };
-            source.connect(workletNode);
-            workletNode.connect(audioCtx.destination);
-            finishStart();
-          }).catch(function () {
-            if (workletUrl) {
-              try { URL.revokeObjectURL(workletUrl); } catch (e) {}
-              workletUrl = null;
-            }
-            attachScriptProcessor();
-            finishStart();
-          });
-        }
-
-        attachScriptProcessor();
-        finishStart();
-      }).catch(function (err) {
-        talkBtn.disabled = false;
-        setListening(false);
-        stopLocalAudio();
-        statusEl.textContent = (err && err.name === 'NotAllowedError') ? (t.micError || '') : (t.modelError || '');
-      });
-    }
-
-    function stopLocalAudio() {
-      flushSampleBuffer();
-      if (workletNode) {
-        try { workletNode.disconnect(); } catch (e) {}
-        workletNode = null;
-      }
-      if (workletUrl) {
-        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
-        workletUrl = null;
-      }
-      if (scriptNode) {
-        try { scriptNode.disconnect(); } catch (e) {}
-        scriptNode = null;
-      }
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-        audioCtx = null;
-      }
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
-        mediaStream = null;
-      }
-    }
-
-    function startRecognition() {
-      var t = getDict();
-      if (restartTimer) {
-        clearTimeout(restartTimer);
-        restartTimer = null;
-      }
-      recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = speechLocaleFor(getLang());
-
-      recognition.onresult = function (event) {
-        var name = speakerName();
-        for (var i = event.resultIndex; i < event.results.length; i++) {
-          var result = event.results[i];
-          var rawText = result[0].transcript;
-          if (result.isFinal) {
-            var formatted = formatSentence(rawText);
-            if (formatted) {
-              sendResult(formatted, true);
-              if (transcript) transcript.appendFinal(name, formatted);
-            }
-          } else {
-            sendResult(rawText, false);
-            if (transcript) transcript.setInterim(name, rawText);
-          }
-        }
-      };
-      recognition.onerror = function (event) {
-        var cur = getDict();
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed' || event.error === 'audio-capture') {
-          shouldRestart = false;
-          setListening(false);
-          statusEl.textContent = cur.micError || '';
-        } else if (event.error === 'network') {
-          shouldRestart = false;
-          setListening(false);
-          statusEl.textContent = cur.networkError || '';
-        }
-      };
-      recognition.onend = function () {
-        if (!shouldRestart) return;
-        restartTimer = setTimeout(function () {
-          if (!shouldRestart) return;
-          try { recognition.start(); } catch (e) {}
-        }, 150);
-      };
-      shouldRestart = true;
-      try {
-        recognition.start();
-      } catch (e) {
-        shouldRestart = false;
-        setListening(false);
-        statusEl.textContent = t.micError || '';
-      }
-    }
-
-    function stopRecognition() {
-      shouldRestart = false;
-      if (restartTimer) {
-        clearTimeout(restartTimer);
-        restartTimer = null;
-      }
-      if (recognition) {
-        try { recognition.stop(); } catch (e) {}
-      }
-      statusEl.textContent = getDict().done || '';
-    }
+    var controllerDeps = {
+      transcript: transcript,
+      talkBtn: talkBtn,
+      statusEl: statusEl,
+      getLang: getLang,
+      getDict: getDict,
+      isListening: function () { return listening; },
+      setListening: setListening,
+      speakerName: speakerName,
+      sendResult: sendResult
+    };
+    var localWhisper = createLocalWhisperController(controllerDeps);
+    var webSpeech = SpeechRecognition ? createWebSpeechController(SpeechRecognition, controllerDeps) : null;
 
     talkBtn.addEventListener('click', function () {
       var t = getDict();
@@ -861,25 +920,25 @@
       nameError.classList.add('hidden');
       statusEl.textContent = '';
       if (engine === 'local') {
-        startLocalAudio();
+        localWhisper.start();
         return;
       }
-      if (!SpeechRecognition) {
+      if (!webSpeech) {
         statusEl.textContent = t.unsupportedBrowser || '';
         return;
       }
       setListening(true);
-      startRecognition();
+      webSpeech.start();
     });
 
     stopBtn.addEventListener('click', function () {
       var t = getDict();
       setListening(false);
       if (engine === 'local') {
-        stopLocalAudio();
+        localWhisper.stop();
         statusEl.textContent = t.done || '';
-      } else {
-        stopRecognition();
+      } else if (webSpeech) {
+        webSpeech.stop();
       }
     });
 
@@ -911,10 +970,8 @@
         var conn = getConn();
         if (conn) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
         if (engine === 'web' && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser || '';
-        if (listening && engine === 'web' && recognition) {
-          shouldRestart = false;
-          try { recognition.stop(); } catch (e) {}
-          startRecognition();
+        if (listening && engine === 'web' && webSpeech) {
+          webSpeech.restartForLang();
         }
       }
     };

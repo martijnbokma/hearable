@@ -175,25 +175,15 @@
         }
       );
 
-      var size = 24;
-      var sizeBadge = document.getElementById("sizeBadge");
-      try {
-        var savedSize = parseInt(localStorage.getItem("hearable_sender_size"), 10);
-        if (savedSize >= 14 && savedSize <= 48) size = savedSize;
-      } catch (e) { }
-      function applySize() {
-        document.documentElement.style.setProperty("--size", size + "px");
-        if (sizeBadge) sizeBadge.textContent = size + "px";
-        try { localStorage.setItem("hearable_sender_size", String(size)); } catch (e) { }
-      }
-      applySize();
-      document.getElementById("aMinus").addEventListener("click", function () {
-        size = Math.max(14, size - 3);
-        applySize();
-      });
-      document.getElementById("aPlus").addEventListener("click", function () {
-        size = Math.min(48, size + 3);
-        applySize();
+      Hearable.initFontSize({
+        storageKey: "hearable_sender_size",
+        min: 14,
+        max: 48,
+        step: 3,
+        defaultSize: 24,
+        minusEl: document.getElementById("aMinus"),
+        plusEl: document.getElementById("aPlus"),
+        badgeEl: document.getElementById("sizeBadge")
       });
 
       var roomConn = null;
