@@ -7,6 +7,9 @@
   "scripts": {
     "start": "bun src/server.js"
   },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "qrcode": "^1.5.4",
     "ws": "^8.18.0"
