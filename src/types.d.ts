@@ -35,6 +35,11 @@ interface Window {
       getTheme: () => string;
       apply: (theme: string) => void;
     };
+    initFontSize: (options?: Record<string, unknown>) => {
+      getSize: () => number;
+      apply: () => void;
+    };
+    createTwoTapConfirm: (btnEl: HTMLElement | null, options?: Record<string, unknown>) => void;
     formatDuration: (seconds: number) => string;
   };
 }

@@ -14,6 +14,7 @@ const HOST_KEY_RE = /^[A-Za-z0-9_-]{12,64}$/;
 const MAX_PAYLOAD_BYTES = 16 * 1024;
 const MAX_HISTORY_ITEMS = 200;
 const HEARTBEAT_MS = 30000;
+const ROOM_IDLE_TTL_MS = 60 * 60 * 1000;
 
 const IS_DEV = process.env.NODE_ENV === 'development';
 
@@ -36,7 +37,7 @@ function getPublic(key, filename) {
 
 /** @typedef {import('ws').WebSocket & { roomId?: string, role?: string, isAlive?: boolean }} RoomSocket */
 
-// roomId -> { hostKey, pin, locked, clients: Set<RoomSocket>, history: Array<{ naam, tekst, time }> }
+// roomId -> { hostKey, pin, locked, lastActiveAt, clients: Set<RoomSocket>, history: Array<{ naam, tekst, time }> }
 const rooms = new Map();
 
 function generateRoomId() {
@@ -58,6 +59,7 @@ function getOrCreateRoom(roomId, hostKey) {
       hostKey: hostKey || generateHostKey(),
       pin: generatePin(),
       locked: false,
+      lastActiveAt: Date.now(),
       clients: new Set(),
       history: [],
     };
@@ -87,6 +89,7 @@ function leaveRoom(roomId, ws) {
   const room = rooms.get(roomId);
   if (!room) return;
   room.clients.delete(ws);
+  room.lastActiveAt = Date.now();
 }
 
 function recordHistoryIfFinal(roomId, raw) {
@@ -130,6 +133,28 @@ function broadcastHostState(room) {
   }
 }
 
+const STATIC_ROUTES = {
+  '/': { key: 'homeHtml', file: 'home.html', type: 'text/html; charset=utf-8' },
+  '/join': { key: 'joinHtml', file: 'join.html', type: 'text/html; charset=utf-8' },
+  '/shared.js': { key: 'sharedJs', file: 'shared.js', type: 'application/javascript; charset=utf-8' },
+  '/whisper-worker.js': { key: 'whisperWorkerJs', file: 'whisper-worker.js', type: 'application/javascript; charset=utf-8' },
+};
+
+function renderIndex(values) {
+  const replacements = {
+    __ROOM_ID__: values.roomId || '',
+    __HOST_KEY__: values.hostKey || '',
+    __PIN__: values.pin || '',
+    __QR_SVG__: values.qrSvg || '',
+    __SENDER_URL__: values.senderUrl || '',
+  };
+  let html = getPublic('indexTemplate', 'index.html');
+  for (const [token, val] of Object.entries(replacements)) {
+    html = html.split(token).join(val);
+  }
+  return html;
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET') {
     res.writeHead(405, { 'Content-Type': 'text/plain' }).end('Method Not Allowed');
@@ -142,8 +167,9 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (url.pathname === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('homeHtml', 'home.html'));
+  const staticRoute = STATIC_ROUTES[url.pathname];
+  if (staticRoute) {
+    res.writeHead(200, { 'Content-Type': staticRoute.type }).end(getPublic(staticRoute.key, staticRoute.file));
     return;
   }
 
@@ -155,21 +181,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (url.pathname === '/shared.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(getPublic('sharedJs', 'shared.js'));
-    return;
-  }
-
   if (url.pathname === '/styles.css') {
     res.writeHead(200, {
       'Content-Type': 'text/css; charset=utf-8',
       'Cache-Control': IS_DEV ? 'no-store' : 'public, max-age=3600',
     }).end(getPublic('stylesCss', 'styles.css'));
-    return;
-  }
-
-  if (url.pathname === '/whisper-worker.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(getPublic('whisperWorkerJs', 'whisper-worker.js'));
     return;
   }
 
@@ -209,30 +225,20 @@ const server = http.createServer(async (req, res) => {
       qrSvg = '';
     }
 
-    const html = getPublic('indexTemplate', 'index.html')
-      .split('__ROOM_ID__').join(roomId)
-      .split('__HOST_KEY__').join(room.hostKey)
-      .split('__PIN__').join(room.pin)
-      .split('__QR_SVG__').join(qrSvg)
-      .split('__SENDER_URL__').join(senderUrl);
+    const html = renderIndex({
+      roomId,
+      hostKey: room.hostKey,
+      pin: room.pin,
+      qrSvg,
+      senderUrl,
+    });
 
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
     return;
   }
 
   if (url.pathname === '/sender') {
-    const html = getPublic('indexTemplate', 'index.html')
-      .split('__ROOM_ID__').join('')
-      .split('__HOST_KEY__').join('')
-      .split('__PIN__').join('')
-      .split('__QR_SVG__').join('')
-      .split('__SENDER_URL__').join('');
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(html);
-    return;
-  }
-
-  if (url.pathname === '/join') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('joinHtml', 'join.html'));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(renderIndex({}));
     return;
   }
 
@@ -284,6 +290,7 @@ server.on('upgrade', (req, socket, head) => {
 
     ws.roomId = roomId;
     ws.role = role;
+    room.lastActiveAt = Date.now();
     room.clients.add(ws);
     wss.emit('connection', ws, req, room);
   });
@@ -305,6 +312,8 @@ wss.on('connection', (/** @type {RoomSocket} */ ws, _req, room) => {
   }
 
   ws.on('message', (data) => {
+    const activeRoom = rooms.get(ws.roomId);
+    if (activeRoom) activeRoom.lastActiveAt = Date.now();
     const raw = data.toString();
     const parsed = recordHistoryIfFinal(ws.roomId, raw);
 
@@ -351,6 +360,13 @@ const heartbeatInterval = setInterval(() => {
     }
     ws.isAlive = false;
     ws.ping();
+  }
+  const now = Date.now();
+  for (const [id, room] of rooms.entries()) {
+    if (room.clients.size === 0 && now - room.lastActiveAt > ROOM_IDLE_TTL_MS) {
+      room.history = [];
+      rooms.delete(id);
+    }
   }
 }, HEARTBEAT_MS);
 
