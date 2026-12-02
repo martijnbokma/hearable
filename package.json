@@ -5,7 +5,8 @@
   "main": "src/server.js",
   "description": "Hearable — live speech transcription relay for people who are hard of hearing.",
   "scripts": {
-    "start": "bun src/server.js"
+    "start": "bun src/server.js",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=20"
@@ -13,5 +14,11 @@
   "dependencies": {
     "qrcode": "^1.5.4",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/qrcode": "^1.5.6",
+    "@types/ws": "^8.18.2",
+    "typescript": "^7.0.2"
   }
 }

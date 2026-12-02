@@ -21,7 +21,9 @@ const senderHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'sender.html'), 'utf8')
 const sharedJs = fs.readFileSync(path.join(PUBLIC_DIR, 'shared.js'), 'utf8');
 const whisperWorkerJs = fs.readFileSync(path.join(PUBLIC_DIR, 'whisper-worker.js'), 'utf8');
 
-// roomId -> { hostKey, pin, locked, clients: Set<WebSocket>, history: Array<{ naam, tekst, time }> }
+/** @typedef {import('ws').WebSocket & { roomId?: string, role?: string, isAlive?: boolean }} RoomSocket */
+
+// roomId -> { hostKey, pin, locked, clients: Set<RoomSocket>, history: Array<{ naam, tekst, time }> }
 const rooms = new Map();
 
 function generateRoomId() {
@@ -225,7 +227,7 @@ server.on('upgrade', (req, socket, head) => {
   const key = url.searchParams.get('key') || '';
   const pin = url.searchParams.get('pin') || '';
 
-  wss.handleUpgrade(req, socket, head, (ws) => {
+  wss.handleUpgrade(req, socket, head, (/** @type {RoomSocket} */ ws) => {
     const room = rooms.get(roomId);
     if (!room) {
       ws.close(4004, 'ended');
@@ -255,7 +257,7 @@ server.on('upgrade', (req, socket, head) => {
   });
 });
 
-wss.on('connection', (ws, _req, room) => {
+wss.on('connection', (/** @type {RoomSocket} */ ws, _req, room) => {
   ws.isAlive = true;
   ws.on('pong', () => {
     ws.isAlive = true;
@@ -309,7 +311,8 @@ wss.on('connection', (ws, _req, room) => {
 });
 
 const heartbeatInterval = setInterval(() => {
-  for (const ws of wss.clients) {
+  for (const client of wss.clients) {
+    const ws = /** @type {RoomSocket} */ (client);
     if (ws.isAlive === false) {
       ws.terminate();
       continue;
