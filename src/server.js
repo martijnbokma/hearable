@@ -15,11 +15,23 @@ const MAX_PAYLOAD_BYTES = 16 * 1024;
 const MAX_HISTORY_ITEMS = 200;
 const HEARTBEAT_MS = 30000;
 
-const homeHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'home.html'), 'utf8');
-const indexTemplate = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf8');
-const senderHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'sender.html'), 'utf8');
-const sharedJs = fs.readFileSync(path.join(PUBLIC_DIR, 'shared.js'), 'utf8');
-const whisperWorkerJs = fs.readFileSync(path.join(PUBLIC_DIR, 'whisper-worker.js'), 'utf8');
+const IS_DEV = process.env.NODE_ENV === 'development';
+
+function readPublic(filename) {
+  return fs.readFileSync(path.join(PUBLIC_DIR, filename), 'utf8');
+}
+
+const cachedPublic = IS_DEV ? null : {
+  homeHtml: readPublic('home.html'),
+  indexTemplate: readPublic('index.html'),
+  senderHtml: readPublic('sender.html'),
+  sharedJs: readPublic('shared.js'),
+  whisperWorkerJs: readPublic('whisper-worker.js'),
+};
+
+function getPublic(key, filename) {
+  return IS_DEV ? readPublic(filename) : cachedPublic[key];
+}
 
 // roomId -> { hostKey, pin, locked, clients: Set<WebSocket>, history: Array<{ naam, tekst, time }> }
 const rooms = new Map();
@@ -128,7 +140,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(homeHtml);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('homeHtml', 'home.html'));
     return;
   }
 
@@ -141,12 +153,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/shared.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(sharedJs);
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(getPublic('sharedJs', 'shared.js'));
     return;
   }
 
   if (url.pathname === '/whisper-worker.js') {
-    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(whisperWorkerJs);
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(getPublic('whisperWorkerJs', 'whisper-worker.js'));
     return;
   }
 
@@ -186,7 +198,7 @@ const server = http.createServer(async (req, res) => {
       qrSvg = '';
     }
 
-    const html = indexTemplate
+    const html = getPublic('indexTemplate', 'index.html')
       .split('__ROOM_ID__').join(roomId)
       .split('__HOST_KEY__').join(room.hostKey)
       .split('__PIN__').join(room.pin)
@@ -198,7 +210,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (url.pathname === '/sender') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(senderHtml);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(getPublic('senderHtml', 'sender.html'));
     return;
   }
 
