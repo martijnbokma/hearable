@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hearable — Talk</title>
 <meta name="theme-color" content="#020617">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="/styles.css">
 <script src="/shared.js"></script>
 <style>
   #transcript p.text { font-size: var(--size, 18px); line-height: 1.45; }
@@ -21,15 +21,15 @@
     <span class="text-slate-100 font-semibold" data-i18n="navTalk">Talk</span>
     <span>·</span>
     <a href="/" class="underline" data-i18n="navHome">Home</a>
-    <div class="ml-auto flex items-center gap-1.5">
-      <button id="aMinus" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-bold active:scale-95 transition">A−</button>
-      <button id="aPlus" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-bold active:scale-95 transition">A+</button>
-      <button id="langToggle" type="button" class="px-2 py-1 rounded bg-slate-800 text-slate-200 font-semibold active:scale-95 transition">NL</button>
+    <div class="ml-auto flex items-center gap-2">
+      <button id="aMinus" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
+      <button id="aPlus" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-bold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
+      <button id="langToggle" type="button" class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl bg-slate-800 text-slate-200 font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
     </div>
   </nav>
 
-  <main id="transcript" class="flex-1 px-4 py-4 space-y-3 overflow-y-auto"></main>
-  <p id="transcriptEmpty" class="flex-1 flex items-center justify-center text-center text-slate-500 px-6" data-i18n="transcriptEmpty">What's said will appear here.</p>
+  <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text" class="flex-1 px-4 py-4 space-y-3 overflow-y-auto"></main>
+  <p id="transcriptEmpty" class="flex-1 flex items-center justify-center text-center text-slate-400 px-6" data-i18n="transcriptEmpty">What's said will appear here.</p>
 
   <footer class="sticky bottom-0 bg-slate-900 border-t border-slate-800 px-6 pt-5 pb-6 flex flex-col items-center gap-4">
 
@@ -37,24 +37,26 @@
     <div id="idleControls" class="flex flex-col items-center gap-4 w-full max-w-sm text-center">
       <p class="text-slate-300 text-sm" data-i18n="explain">Type your name, then tap the button and talk.</p>
 
+      <label for="nameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>
       <input id="nameInput" type="text" autocomplete="nickname" enterkeyhint="done"
-        class="w-full bg-slate-800 rounded-xl px-4 py-3 text-center text-lg placeholder-slate-500 outline-none"
+        class="w-full bg-slate-800 rounded-xl px-4 py-3 text-center text-lg placeholder-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
         data-i18n-placeholder="namePlaceholder">
-      <p id="nameError" class="hidden text-rose-400 text-sm" data-i18n="nameError">Please type your name first.</p>
+      <p id="nameError" role="alert" aria-live="polite" class="hidden text-rose-400 text-sm" data-i18n="nameError">Please type your name first.</p>
 
       <div id="pinBox" class="hidden w-full flex gap-2">
+        <label for="pinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>
         <input id="pinInput" type="text" inputmode="numeric" maxlength="4"
-          class="flex-1 bg-slate-800 rounded-xl px-4 py-2.5 text-center text-sm tracking-widest placeholder-slate-500 outline-none"
+          class="flex-1 bg-slate-800 rounded-xl px-4 py-2.5 text-center text-base tracking-widest placeholder-slate-400 outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
           data-i18n-placeholder="pinPlaceholder">
-        <button id="pinBtn" type="button" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold active:scale-95 transition" data-i18n="pinConnect">OK</button>
+        <button id="pinBtn" type="button" class="min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>
       </div>
 
       <div class="inline-flex rounded-xl bg-slate-800 p-1 text-xs font-semibold">
-        <button id="engineWebBtn" type="button" class="px-3 py-1.5 rounded-lg transition" data-i18n="engineWeb">Standard</button>
-        <button id="engineLocalBtn" type="button" class="px-3 py-1.5 rounded-lg transition" data-i18n="engineLocal">Local AI</button>
+        <button id="engineWebBtn" type="button" class="min-h-[44px] px-4 py-2 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineWeb">Standard</button>
+        <button id="engineLocalBtn" type="button" class="min-h-[44px] px-4 py-2 rounded-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineLocal">Local AI</button>
       </div>
 
-      <button id="talkBtn" class="w-32 h-32 rounded-full bg-sky-600 shadow-[0_0_40px_-8px_rgba(2,132,199,0.7)] active:scale-95 transition flex flex-col items-center justify-center gap-1">
+      <button id="talkBtn" class="w-32 h-32 rounded-full bg-sky-600 shadow-[0_0_40px_-8px_rgba(2,132,199,0.7)] active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
           <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
@@ -64,9 +66,9 @@
         <span class="text-white font-bold text-sm" data-i18n="talk">TALK</span>
       </button>
 
-      <p id="status" class="text-slate-400 text-sm min-h-[1.25rem]"></p>
+      <p id="status" role="status" aria-live="polite" class="text-slate-400 text-sm min-h-[1.25rem]"></p>
 
-      <div class="flex items-center gap-2 text-xs text-slate-500">
+      <div class="flex items-center gap-2 text-xs text-slate-400">
         <span id="connDot" class="w-2 h-2 rounded-full bg-slate-600"></span>
         <span id="connLabel" data-i18n="connStatus">Connected to the reading screen</span>
       </div>
@@ -74,9 +76,9 @@
 
     <!-- Listening: compact bar, so the transcript keeps the screen. -->
     <div id="liveControls" class="hidden flex items-center gap-3 w-full max-w-sm">
-      <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse flex-shrink-0"></span>
+      <span class="w-3 h-3 rounded-full bg-rose-500 animate-pulse motion-reduce:animate-none flex-shrink-0"></span>
       <span class="flex-1 text-sm text-slate-300 text-left truncate" data-i18n="listening">Listening…</span>
-      <button id="stopBtn" class="bg-rose-600 rounded-xl px-5 py-2.5 font-bold active:scale-95 transition" data-i18n="stop">STOP</button>
+      <button id="stopBtn" class="min-h-[44px] bg-rose-600 rounded-xl px-5 py-2.5 font-bold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">STOP</button>
     </div>
   </footer>
 </div>
@@ -108,7 +110,9 @@
       pinConnect: "OK",
       invalidPin: "Invalid or missing PIN.",
       roomLocked: "This conversation is locked.",
-      roomEnded: "This conversation has ended."
+      roomEnded: "This conversation has ended.",
+      smallerText: "Decrease text size",
+      largerText: "Increase text size"
     },
     nl: {
       invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
@@ -134,29 +138,27 @@
       pinConnect: "OK",
       invalidPin: "Ongeldige of ontbrekende pincode.",
       roomLocked: "Dit gesprek is vergrendeld.",
-      roomEnded: "Dit gesprek is beëindigd."
+      roomEnded: "Dit gesprek is beëindigd.",
+      smallerText: "Tekst verkleinen",
+      largerText: "Tekst vergroten"
     }
   };
 
-  var langToggle = document.getElementById("langToggle");
   var lang = Hearable.detectLang();
   var t = I18N[lang];
-
-  function applyLang(newLang) {
+  Hearable.initI18n(I18N, document.getElementById("langToggle"), function (newLang, newDict) {
     lang = newLang;
-    t = I18N[lang];
-    document.documentElement.lang = lang;
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n");
-      if (t[key]) el.textContent = t[key];
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-      var key = el.getAttribute("data-i18n-placeholder");
-      if (t[key]) el.placeholder = t[key];
-    });
-    if (langToggle) langToggle.textContent = lang.toUpperCase();
-  }
-  applyLang(lang);
+    t = newDict;
+    if (typeof roomConn !== "undefined" && roomConn) {
+      connLabel.textContent = roomConn.isOpen() ? t.connStatus : t.disconnStatus;
+      if (engine === "web" && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser;
+      if (listening && engine === "web" && recognition) {
+        shouldRestart = false;
+        try { recognition.stop(); } catch (e) {}
+        startRecognition();
+      }
+    }
+  });
 
   var params = new URLSearchParams(location.search);
   var ROOM_ID = params.get("room");
@@ -587,20 +589,6 @@
     }
   });
 
-  if (langToggle) {
-    langToggle.addEventListener("click", function () {
-      var next = lang === "nl" ? "en" : "nl";
-      try { localStorage.setItem("hearable_lang", next); } catch (e) {}
-      applyLang(next);
-      connLabel.textContent = roomConn.isOpen() ? t.connStatus : t.disconnStatus;
-      if (engine === "web" && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser;
-      if (listening && engine === "web" && recognition) {
-        shouldRestart = false;
-        try { recognition.stop(); } catch (e) {}
-        startRecognition();
-      }
-    });
-  }
   Hearable.keepScreenAwake();
 })();
 </script>

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "NODE_ENV=development bun --watch src/server.js",
     "start": "bun src/server.js",
+    "build:css": "bunx @tailwindcss/cli -i src/styles.css -o public/styles.css --minify",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
@@ -17,9 +18,11 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
     "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
     "@types/ws": "^8.18.2",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2"
   }
 }

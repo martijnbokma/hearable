@@ -26,6 +26,7 @@ const cachedPublic = IS_DEV ? null : {
   indexTemplate: readPublic('index.html'),
   senderHtml: readPublic('sender.html'),
   sharedJs: readPublic('shared.js'),
+  stylesCss: readPublic('styles.css'),
   whisperWorkerJs: readPublic('whisper-worker.js'),
 };
 
@@ -156,6 +157,14 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === '/shared.js') {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' }).end(getPublic('sharedJs', 'shared.js'));
+    return;
+  }
+
+  if (url.pathname === '/styles.css') {
+    res.writeHead(200, {
+      'Content-Type': 'text/css; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+    }).end(getPublic('stylesCss', 'styles.css'));
     return;
   }
 
