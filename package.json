@@ -5,6 +5,7 @@
   "main": "src/server.js",
   "description": "Hearable — live speech transcription relay for people who are hard of hearing.",
   "scripts": {
+    "dev": "NODE_ENV=development bun --watch src/server.js",
     "start": "bun src/server.js",
     "typecheck": "tsc --noEmit"
   },
