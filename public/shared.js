@@ -269,7 +269,9 @@
       });
       document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
         var key = el.getAttribute('data-i18n-placeholder');
-        if (t[key]) el.placeholder = t[key];
+        if (t[key] && (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) {
+          el.placeholder = t[key];
+        }
       });
       document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
         var key = el.getAttribute('data-i18n-aria');

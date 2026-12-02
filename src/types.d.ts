@@ -9,6 +9,15 @@ declare module 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3' {
 interface Window {
   Hearable: {
     detectLang: () => 'nl' | 'en';
+    initI18n: (
+      I18N: Record<string, Record<string, string>>,
+      toggleEl?: HTMLElement | null,
+      onChange?: (lang: string, dict: Record<string, string>) => void
+    ) => {
+      getLang: () => string;
+      getDict: () => Record<string, string>;
+      apply: (newLang: string) => void;
+    };
     speechLocaleFor: (l: string) => string;
     formatSentence: (text: string) => string;
     createTranscript: (containerEl: HTMLElement, emptyEl?: HTMLElement | null, options?: Record<string, unknown>) => unknown;
