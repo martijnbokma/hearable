@@ -348,5 +348,5 @@ wss.on('close', () => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Hearable relay listening on port ${PORT}`);
+  console.log(`Hearable relay listening on http://localhost:${PORT}`);
 });
