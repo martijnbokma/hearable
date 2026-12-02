@@ -326,25 +326,15 @@
       );
 
       // Text size (18–64px, default 30)
-      var size = 30;
-      var sizeBadge = document.getElementById("sizeBadge");
-      try {
-        var savedSize = parseInt(localStorage.getItem("hearable_size"), 10);
-        if (savedSize >= 18 && savedSize <= 64) size = savedSize;
-      } catch (e) { }
-      function applySize() {
-        document.documentElement.style.setProperty("--size", size + "px");
-        if (sizeBadge) sizeBadge.textContent = size + "px";
-        try { localStorage.setItem("hearable_size", String(size)); } catch (e) { }
-      }
-      applySize();
-      document.getElementById("aMinus").addEventListener("click", function () {
-        size = Math.max(18, size - 4);
-        applySize();
-      });
-      document.getElementById("aPlus").addEventListener("click", function () {
-        size = Math.min(64, size + 4);
-        applySize();
+      Hearable.initFontSize({
+        storageKey: "hearable_size",
+        min: 18,
+        max: 64,
+        step: 4,
+        defaultSize: 30,
+        minusEl: document.getElementById("aMinus"),
+        plusEl: document.getElementById("aPlus"),
+        badgeEl: document.getElementById("sizeBadge")
       });
 
       // Footer actions
@@ -353,6 +343,13 @@
       }
       function plainText() {
         return formatTurnsText(transcript.getTurns());
+      }
+      function copyWithFeedback(btnEl, text, getIdleLabel) {
+        if (!navigator.clipboard || !btnEl) return;
+        navigator.clipboard.writeText(text).then(function () {
+          btnEl.textContent = t.copied;
+          setTimeout(function () { btnEl.textContent = getIdleLabel(); }, 1500);
+        }).catch(function () { });
       }
       function downloadText(text, filename) {
         var blob = new Blob([text], { type: "text/plain" });
@@ -365,33 +362,17 @@
 
       var copyBtn = document.getElementById("copyBtn");
       copyBtn.addEventListener("click", function () {
-        if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(plainText()).then(function () {
-          copyBtn.textContent = t.copied;
-          setTimeout(function () { copyBtn.textContent = t.copy; }, 1500);
-        }).catch(function () { });
+        copyWithFeedback(copyBtn, plainText(), function () { return t.copy; });
       });
       document.getElementById("saveBtn").addEventListener("click", function () {
         downloadText(plainText(), "hearable-transcript.txt");
       });
 
       var clearBtn = document.getElementById("clearBtn");
-      var clearPending = false;
-      var clearTimer = null;
-      clearBtn.addEventListener("click", function () {
-        if (!clearPending) {
-          clearPending = true;
-          clearBtn.textContent = t.clearConfirm;
-          clearTimer = setTimeout(function () {
-            clearPending = false;
-            clearBtn.textContent = t.clear;
-          }, 2500);
-          return;
-        }
-        clearPending = false;
-        if (clearTimer) clearTimeout(clearTimer);
-        clearBtn.textContent = t.clear;
-        transcript.clear();
+      Hearable.createTwoTapConfirm(clearBtn, {
+        getIdleText: function () { return t.clear; },
+        getConfirmText: function () { return t.clearConfirm; },
+        onConfirm: function () { transcript.clear(); }
       });
 
       // Saved meetings, kept only in this browser's IndexedDB
@@ -432,15 +413,25 @@
       }
 
       var MEETINGS_DB = "hearable-meetings", MEETINGS_STORE = "meetings";
+      var meetingsDbPromise = null;
       function openMeetingsDb() {
-        return new Promise(function (resolve, reject) {
+        if (meetingsDbPromise) return meetingsDbPromise;
+        meetingsDbPromise = new Promise(function (resolve, reject) {
           var req = indexedDB.open(MEETINGS_DB, 1);
           req.onupgradeneeded = function () {
             req.result.createObjectStore(MEETINGS_STORE, { keyPath: "id" });
           };
-          req.onsuccess = function () { resolve(req.result); };
-          req.onerror = function () { reject(req.error); };
+          req.onsuccess = function () {
+            var db = req.result;
+            db.onclose = function () { meetingsDbPromise = null; };
+            resolve(db);
+          };
+          req.onerror = function () {
+            meetingsDbPromise = null;
+            reject(req.error);
+          };
         });
+        return meetingsDbPromise;
       }
       function saveMeeting(meeting) {
         return openMeetingsDb().then(function (db) {
@@ -547,18 +538,10 @@
           del.type = "button";
           del.className = "min-h-[44px] px-3 py-2 rounded-xl th-btn-danger text-xs font-semibold flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
           del.textContent = t.deleteMeeting;
-          var confirmArmed = false;
-          del.addEventListener("click", function () {
-            if (!confirmArmed) {
-              confirmArmed = true;
-              del.textContent = t.confirmDelete;
-              setTimeout(function () {
-                confirmArmed = false;
-                del.textContent = t.deleteMeeting;
-              }, 2500);
-              return;
-            }
-            deleteMeeting(m.id).then(showMeetingsList);
+          Hearable.createTwoTapConfirm(del, {
+            getIdleText: function () { return t.deleteMeeting; },
+            getConfirmText: function () { return t.confirmDelete; },
+            onConfirm: function () { deleteMeeting(m.id).then(showMeetingsList); }
           });
 
           card.appendChild(main);
@@ -601,11 +584,7 @@
         detailCopy.className = "min-h-[44px] px-3.5 py-2 rounded-xl th-btn-secondary text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400";
         detailCopy.textContent = t.copy;
         detailCopy.addEventListener("click", function () {
-          if (!navigator.clipboard) return;
-          navigator.clipboard.writeText(formatTurnsText(m.turns)).then(function () {
-            detailCopy.textContent = t.copied;
-            setTimeout(function () { detailCopy.textContent = t.copy; }, 1500);
-          }).catch(function () { });
+          copyWithFeedback(detailCopy, formatTurnsText(m.turns), function () { return t.copy; });
         });
 
         var detailSave = document.createElement("button");
@@ -671,11 +650,7 @@
 
       if (copyInviteBtn) {
         copyInviteBtn.addEventListener("click", function () {
-          if (!navigator.clipboard) return;
-          navigator.clipboard.writeText("__SENDER_URL__").then(function () {
-            copyInviteBtn.textContent = t.copied;
-            setTimeout(function () { copyInviteBtn.textContent = t.copyLink; }, 1500);
-          }).catch(function () { });
+          copyWithFeedback(copyInviteBtn, "__SENDER_URL__", function () { return t.copyLink; });
         });
       }
 
@@ -731,21 +706,13 @@
         roomConn.send({ type: "set_lock", locked: !roomLocked });
       });
 
-      var endArmed = false;
-      var endTimer = null;
-      endBtn.addEventListener("click", function () {
-        if (!endArmed) {
-          endArmed = true;
-          endBtn.textContent = t.endConfirm;
-          endTimer = setTimeout(function () {
-            endArmed = false;
-            endBtn.textContent = t.end;
-          }, 2500);
-          return;
+      Hearable.createTwoTapConfirm(endBtn, {
+        getIdleText: function () { return t.end; },
+        getConfirmText: function () { return t.endConfirm; },
+        onConfirm: function () {
+          roomConn.send({ type: "end_room" });
+          location.href = "/";
         }
-        if (endTimer) clearTimeout(endTimer);
-        roomConn.send({ type: "end_room" });
-        location.href = "/";
       });
 
   Hearable.keepScreenAwake();

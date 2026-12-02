@@ -200,6 +200,9 @@
 
       var turn = { name: name, text: '', dotEl: dot, textEl: textEl, time: time };
       turns.push(turn);
+      while (turns.length > MAX_RENDERED_TURNS) {
+        turns.shift();
+      }
       notifyChange();
       return turn;
     }
@@ -536,6 +539,8 @@
     var mediaStream = null;
     var audioCtx = null;
     var scriptNode = null;
+    var workletNode = null;
+    var workletUrl = null;
     var sampleBuffer = [];
     var sampleCount = 0;
 
@@ -696,24 +701,56 @@
           audioCtx = new AudioCtx();
         }
         var source = audioCtx.createMediaStreamSource(mediaStream);
-        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
         sampleBuffer = [];
         sampleCount = 0;
 
         var CHUNK_SAMPLES = 16000 * 3.5;
-        scriptNode.onaudioprocess = function (ev) {
-          if (!listening) return;
-          var raw = ev.inputBuffer.getChannelData(0);
+        function pushAudioFrame(raw) {
+          if (!listening || !audioCtx) return;
           var pcm16 = downsampleTo16k(new Float32Array(raw), audioCtx.sampleRate);
           sampleBuffer.push(pcm16);
           sampleCount += pcm16.length;
           if (sampleCount >= CHUNK_SAMPLES) flushSampleBuffer();
+        }
+
+        function attachScriptProcessor() {
+          scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+          scriptNode.onaudioprocess = function (ev) {
+            pushAudioFrame(ev.inputBuffer.getChannelData(0));
+          };
+          source.connect(scriptNode);
+          scriptNode.connect(audioCtx.destination);
+        }
+
+        var finishStart = function () {
+          statusEl.textContent = '';
+          setListening(true);
         };
 
-        source.connect(scriptNode);
-        scriptNode.connect(audioCtx.destination);
-        statusEl.textContent = '';
-        setListening(true);
+        if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
+          var procCode = 'class HearableCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-capture",HearableCapture);';
+          workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
+          return audioCtx.audioWorklet.addModule(workletUrl).then(function () {
+            if (!audioCtx) return;
+            workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-capture');
+            workletNode.port.onmessage = function (ev) {
+              if (ev.data) pushAudioFrame(ev.data);
+            };
+            source.connect(workletNode);
+            workletNode.connect(audioCtx.destination);
+            finishStart();
+          }).catch(function () {
+            if (workletUrl) {
+              try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+              workletUrl = null;
+            }
+            attachScriptProcessor();
+            finishStart();
+          });
+        }
+
+        attachScriptProcessor();
+        finishStart();
       }).catch(function (err) {
         talkBtn.disabled = false;
         setListening(false);
@@ -724,6 +761,14 @@
 
     function stopLocalAudio() {
       flushSampleBuffer();
+      if (workletNode) {
+        try { workletNode.disconnect(); } catch (e) {}
+        workletNode = null;
+      }
+      if (workletUrl) {
+        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+        workletUrl = null;
+      }
       if (scriptNode) {
         try { scriptNode.disconnect(); } catch (e) {}
         scriptNode = null;
@@ -875,10 +920,81 @@
     };
   }
 
+  function createTwoTapConfirm(btnEl, options) {
+    if (!btnEl) return;
+    options = options || {};
+    var timeoutMs = options.timeoutMs || 2500;
+    var armed = false;
+    var timer = null;
+
+    function reset() {
+      armed = false;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (options.getIdleText) btnEl.textContent = options.getIdleText();
+    }
+
+    btnEl.addEventListener('click', function () {
+      if (!armed) {
+        armed = true;
+        if (options.getConfirmText) btnEl.textContent = options.getConfirmText();
+        timer = setTimeout(reset, timeoutMs);
+        return;
+      }
+      reset();
+      if (options.onConfirm) options.onConfirm();
+    });
+  }
+
+  function initFontSize(options) {
+    options = options || {};
+    var storageKey = options.storageKey || 'hearable_size';
+    var min = options.min || 18;
+    var max = options.max || 64;
+    var step = options.step || 4;
+    var size = options.defaultSize || 30;
+    var badgeEl = options.badgeEl || null;
+
+    try {
+      var saved = parseInt(localStorage.getItem(storageKey), 10);
+      if (saved >= min && saved <= max) size = saved;
+    } catch (e) {}
+
+    function apply() {
+      document.documentElement.style.setProperty('--size', size + 'px');
+      if (badgeEl) badgeEl.textContent = size + 'px';
+      try { localStorage.setItem(storageKey, String(size)); } catch (e) {}
+    }
+
+    apply();
+
+    if (options.minusEl) {
+      options.minusEl.addEventListener('click', function () {
+        size = Math.max(min, size - step);
+        apply();
+      });
+    }
+    if (options.plusEl) {
+      options.plusEl.addEventListener('click', function () {
+        size = Math.min(max, size + step);
+        apply();
+      });
+    }
+
+    return {
+      getSize: function () { return size; },
+      apply: apply
+    };
+  }
+
   global.Hearable = {
     detectLang: detectLang,
     initI18n: initI18n,
     initTheme: initTheme,
+    initFontSize: initFontSize,
+    createTwoTapConfirm: createTwoTapConfirm,
     formatDuration: formatDuration,
     speechLocaleFor: speechLocaleFor,
     formatSentence: formatSentence,
