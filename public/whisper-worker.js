@@ -1,6 +1,6 @@
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
-const MODEL_ID = 'onnx-community/whisper-base';
+const MODEL_ID = 'onnx-community/whisper-tiny';
 let transcriber = null;
 let loadingPromise = null;
 
@@ -61,10 +61,12 @@ async function loadModel() {
 function isNoiseOrHallucination(text) {
   const cleaned = text.trim();
   if (!cleaned) return true;
-  if (/^\[.*\]$/.test(cleaned) || /^\(.*\)$/.test(cleaned)) return true;
+  if (/^\[.*\]$/.test(cleaned) || /^\(.*\)$/.test(cleaned) || /^[.\s…♪♫]+$/.test(cleaned)) return true;
   const lower = cleaned.toLowerCase();
   return (
     lower === 'thank you.' ||
+    lower === 'thank you' ||
+    lower === 'thanks for watching.' ||
     lower === 'bedankt voor het kijken.' ||
     lower === 'ondertiteling ingediend door de amara.org gemeenschap'
   );
