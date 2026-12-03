@@ -232,7 +232,9 @@
       codeLabel: "Code",
       pinLabel: "PIN",
       jumpLatest: "Jump to latest ↓",
-      toggleTheme: "Switch light or dark theme"
+      toggleTheme: "Switch light or dark theme",
+      quickPlaceholder: "Or type a quick line…",
+      quickSend: "Send"
     },
     nl: {
       title: "Live transcript",
@@ -286,7 +288,9 @@
       codeLabel: "Code",
       pinLabel: "Pincode",
       jumpLatest: "Naar nieuwste ↓",
-      toggleTheme: "Wissel licht of donker thema"
+      toggleTheme: "Wissel licht of donker thema",
+      quickPlaceholder: "Of typ snel een zin…",
+      quickSend: "Stuur"
     }
   };
 
@@ -725,6 +729,10 @@
       var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
       if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
       else transcript.setInterim(name, msg.tekst);
+    },
+    onSpeaking: function (msg) {
+      var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
+      transcript.setSpeaking(name, !!msg.speaking);
     }
   }, IS_HOST ? { role: "host", key: HOST_KEY } : { role: "sender", pin: roomPin });
 

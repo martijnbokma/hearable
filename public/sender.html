@@ -123,7 +123,9 @@
           smallerText: "Decrease text size",
           largerText: "Increase text size",
           jumpLatest: "Jump to latest ↓",
-          toggleTheme: "Switch light or dark theme"
+          toggleTheme: "Switch light or dark theme",
+          quickPlaceholder: "Or type a quick line…",
+          quickSend: "Send"
         },
         nl: {
           title: "Live transcript",
@@ -154,7 +156,9 @@
           smallerText: "Tekst verkleinen",
           largerText: "Tekst vergroten",
           jumpLatest: "Naar nieuwste ↓",
-          toggleTheme: "Wissel licht of donker thema"
+          toggleTheme: "Wissel licht of donker thema",
+          quickPlaceholder: "Of typ snel een zin…",
+          quickSend: "Stuur"
         }
       };
 
@@ -228,6 +232,10 @@
           var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
           if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
           else transcript.setInterim(name, msg.tekst);
+        },
+        onSpeaking: function (msg) {
+          var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
+          transcript.setSpeaking(name, !!msg.speaking);
         }
       }, { role: "sender", pin: roomPin });
 
