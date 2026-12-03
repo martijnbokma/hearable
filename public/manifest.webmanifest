@@ -1,0 +1,18 @@
+{
+  "name": "Hearable",
+  "short_name": "Hearable",
+  "description": "Live speech transcription relay for table conversations.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#100d0b",
+  "theme_color": "#100d0b",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

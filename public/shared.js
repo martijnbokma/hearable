@@ -438,7 +438,16 @@
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && !lock) acquire();
     });
+    global.addEventListener('pageshow', function () {
+      if (!lock) acquire();
+    });
     acquire();
+  }
+
+  if ('serviceWorker' in navigator && global.isSecureContext) {
+    global.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
   }
 
   function initI18n(I18N, toggleEl, onChange) {

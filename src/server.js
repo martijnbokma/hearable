@@ -29,6 +29,9 @@ const cachedPublic = IS_DEV ? null : {
   sharedJs: readPublic('shared.js'),
   stylesCss: readPublic('styles.css'),
   whisperWorkerJs: readPublic('whisper-worker.js'),
+  iconSvg: readPublic('icon.svg'),
+  manifestJson: readPublic('manifest.webmanifest'),
+  swJs: readPublic('sw.js'),
 };
 
 function getPublic(key, filename) {
@@ -143,6 +146,9 @@ const STATIC_ROUTES = {
   '/join': { key: 'joinHtml', file: 'join.html', type: 'text/html; charset=utf-8' },
   '/shared.js': { key: 'sharedJs', file: 'shared.js', type: 'application/javascript; charset=utf-8' },
   '/whisper-worker.js': { key: 'whisperWorkerJs', file: 'whisper-worker.js', type: 'application/javascript; charset=utf-8' },
+  '/icon.svg': { key: 'iconSvg', file: 'icon.svg', type: 'image/svg+xml; charset=utf-8' },
+  '/manifest.webmanifest': { key: 'manifestJson', file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
+  '/sw.js': { key: 'swJs', file: 'sw.js', type: 'application/javascript; charset=utf-8' },
 };
 
 const INDEX_TOKEN_RE = /__(ROOM_ID|HOST_KEY|PIN|QR_SVG|SENDER_URL)__/g;
