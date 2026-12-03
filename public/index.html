@@ -8,7 +8,12 @@
   <meta name="theme-color" content="#100d0b">
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23100d0b%22/><circle cx=%2212%22 cy=%228%22 r=%222.5%22 fill=%22%23d9480f%22/><rect x=%226%22 y=%2213%22 width=%2212%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22/><rect x=%224%22 y=%2218%22 width=%2216%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22 opacity=%220.6%22/></svg>">
-  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=6">
   <script src="/shared.js"></script>
   <style>
     #transcript .turn p.text {
@@ -29,45 +34,52 @@
 <p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
 
 <div id="app" class="flex-1 flex flex-col min-h-screen">
-  <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2">
-    <span id="dot" class="w-3 h-3 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
+  <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2.5">
+    <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg hr-focus" aria-label="Hearable">
+      <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
+        <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+        <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+        <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+      </svg>
+    </a>
+    <span id="dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
     <h1 class="text-base sm:text-lg font-semibold tracking-tight flex-1 truncate" data-i18n="title">Live Transcript</h1>
     <div class="flex items-center gap-1.5">
       <button id="aMinus" type="button"
-        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
       <span id="sizeBadge"
-        class="hidden sm:inline-block text-xs font-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
+        class="hidden sm:inline-block text-xs hr-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
         aria-hidden="true">30px</span>
       <button id="aPlus" type="button"
-        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
       <button id="meetingsBtn" type="button"
-        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Saved meetings" data-i18n-aria="savedMeetings">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+          stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4" aria-hidden="true">
           <rect x="3" y="4" width="18" height="4" rx="1" />
           <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
           <line x1="10" y1="12" x2="14" y2="12" />
         </svg>
       </button>
       <button id="themeToggle" type="button"
-        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
       <button id="langToggle" type="button"
-        class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl th-btn-secondary text-xs font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+        class="cursor-pointer h-10 min-w-10 px-3 hr-btn-secondary text-xs font-medium hr-mono active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
     </div>
   </header>
 
 <nav class="px-4 py-2 border-b th-border th-surface flex flex-wrap items-center gap-2 text-xs th-text-muted">
-  <a href="/" class="underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 rounded" data-i18n="navHome">Home</a>
+  <a href="/" class="underline hover:opacity-80 hr-focus rounded" data-i18n="navHome">Home</a>
   <span aria-hidden="true">·</span>
-  <a href="/new" class="underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 rounded" data-i18n="navNew">New conversation</a>
+  <a href="/new" class="underline hover:opacity-80 hr-focus rounded" data-i18n="navNew">New conversation</a>
   <div id="hostNavActions" class="ml-auto flex flex-wrap items-center gap-2">
-    <button id="inviteBtn" type="button" aria-expanded="false" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-secondary font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="invite">Invite</button>
-    <button id="lockBtn" type="button" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-secondary font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="lock">Lock</button>
-    <button id="endBtn" type="button" class="min-h-[44px] min-w-[44px] px-3.5 py-2 rounded-xl th-btn-danger font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="end">End</button>
+    <button id="inviteBtn" type="button" aria-expanded="false" class="cursor-pointer min-h-[38px] min-w-[44px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="invite">Invite</button>
+    <button id="lockBtn" type="button" class="cursor-pointer min-h-[38px] min-w-[44px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="lock">Lock</button>
+    <button id="endBtn" type="button" class="cursor-pointer min-h-[38px] min-w-[44px] px-3.5 py-1.5 hr-btn-danger text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="end">End</button>
   </div>
 </nav>
 
@@ -89,9 +101,9 @@
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
           <a href="__SENDER_URL__" target="_blank" rel="noopener"
-            class="text-xs break-all th-accent-text underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 rounded">__SENDER_URL__</a>
+            class="text-xs break-all th-accent-text underline hover:opacity-80 hr-focus rounded">__SENDER_URL__</a>
           <button id="copyInviteBtn" type="button"
-            class="min-h-[36px] px-3 py-1.5 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+            class="cursor-pointer min-h-[36px] px-3.5 py-1.5 hr-btn-primary text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
             data-i18n="copyLink">Copy link</button>
         </div>
       </div>
@@ -118,7 +130,7 @@
     </p>
 
     <button id="jumpLatestBtn" type="button"
-      class="hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 rounded-xl bg-blue-700 hover:bg-blue-600 border border-blue-400/30 text-white text-xs font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+      class="cursor-pointer hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
       data-i18n="jumpLatest">Jump to latest ↓</button>
   </div>
 
@@ -126,16 +138,16 @@
     <div class="max-w-4xl mx-auto">
       <div id="transcriptActions" class="hidden border-b th-border px-4 py-2 flex flex-wrap gap-2">
         <button id="copyBtn" type="button"
-          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer flex-1 min-h-[40px] min-w-[44px] px-3 hr-btn-secondary py-2 text-xs sm:text-sm font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           data-i18n="copy">Copy</button>
         <button id="saveBtn" type="button"
-          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer flex-1 min-h-[40px] min-w-[44px] px-3 hr-btn-secondary py-2 text-xs sm:text-sm font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           data-i18n="save">Save</button>
         <button id="keepBtn" type="button"
-          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-secondary rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer flex-1 min-h-[40px] min-w-[44px] px-3 hr-btn-secondary py-2 text-xs sm:text-sm font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           data-i18n="keep">Keep</button>
         <button id="clearBtn" type="button"
-          class="flex-1 min-h-[40px] min-w-[44px] px-3 th-btn-danger rounded-xl py-2 text-xs sm:text-sm font-medium active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer flex-1 min-h-[40px] min-w-[44px] px-3 hr-btn-danger py-2 text-xs sm:text-sm font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           data-i18n="clear">Clear</button>
       </div>
       <div id="talkDock" class="px-5 pt-3.5 pb-5"></div>
@@ -146,17 +158,17 @@
     class="hidden fixed inset-0 z-20 th-bg flex flex-col">
     <header class="sticky top-0 th-header backdrop-blur border-b th-border px-4 py-3 flex items-center gap-3">
       <button id="meetingsBack" type="button"
-        class="hidden w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer hidden w-10 h-10 hr-btn-secondary active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Back" data-i18n-aria="back">←</button>
-      <h2 id="meetingsTitle" class="text-lg font-semibold flex-1" data-i18n="savedMeetings">Saved meetings</h2>
+      <h2 id="meetingsTitle" class="hr-serif text-2xl sm:text-3xl flex-1" data-i18n="savedMeetings">Saved meetings</h2>
       <button id="meetingsClose" type="button"
-        class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         aria-label="Close" data-i18n-aria="close">✕</button>
     </header>
     <div id="meetingsSearchWrap" class="px-4 pt-3 pb-1 max-w-3xl w-full mx-auto">
       <label for="meetingsSearch" class="sr-only" data-i18n="searchPlaceholder">Search saved meetings</label>
       <input id="meetingsSearch" type="search"
-        class="w-full th-input rounded-xl px-4 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        class="w-full th-input rounded-xl px-4 py-2.5 text-sm outline-none hr-focus"
         data-i18n-placeholder="searchPlaceholder">
     </div>
     <div id="meetingsList" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 max-w-3xl w-full mx-auto"></div>
@@ -513,7 +525,7 @@
 
           var main = document.createElement("button");
           main.type = "button";
-          main.className = "flex-1 min-w-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 rounded-lg";
+          main.className = "cursor-pointer flex-1 min-w-0 text-left hr-focus rounded-lg";
 
           var metaRow = document.createElement("div");
           metaRow.className = "flex flex-wrap items-center gap-2 text-xs th-text-muted";
@@ -537,7 +549,7 @@
 
           var del = document.createElement("button");
           del.type = "button";
-          del.className = "min-h-[44px] px-3 py-2 rounded-xl th-btn-danger text-xs font-semibold flex-shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+          del.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-danger text-xs font-semibold flex-shrink-0 hr-focus";
           del.textContent = t.deleteMeeting;
           Hearable.createTwoTapConfirm(del, {
             getIdleText: function () { return t.deleteMeeting; },
@@ -588,7 +600,7 @@
         actionWrap.className = "flex items-center gap-2";
         var detailCopy = document.createElement("button");
         detailCopy.type = "button";
-        detailCopy.className = "min-h-[44px] px-3.5 py-2 rounded-xl th-btn-secondary text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+        detailCopy.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
         detailCopy.textContent = t.copy;
         detailCopy.addEventListener("click", function () {
           copyWithFeedback(detailCopy, formatTurnsText(m.turns), function () { return t.copy; });
@@ -596,7 +608,7 @@
 
         var detailSave = document.createElement("button");
         detailSave.type = "button";
-        detailSave.className = "min-h-[44px] px-3.5 py-2 rounded-xl th-btn-secondary text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400";
+        detailSave.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
         detailSave.textContent = t.save;
         detailSave.addEventListener("click", function () {
           downloadText(formatTurnsText(m.turns), "hearable-" + m.savedAt.slice(0, 10) + ".txt");

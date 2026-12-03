@@ -11,74 +11,68 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="stylesheet" href="/styles.css?v=6">
   <script src="/shared.js"></script>
-  <style>
-    body {
-      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    }
-
-    h1,
-    h2 {
-      font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-    }
-  </style>
 </head>
 
 <body class="th-bg th-text min-h-screen flex flex-col">
 
-  <header class="sticky top-0 z-30 th-header backdrop-blur border-b th-border">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
+  <header class="cnl-nav is-scrolled">
+    <div class="max-w-5xl mx-auto px-4 sm:px-7 h-full flex items-center gap-3">
       <a href="/"
-        class="flex items-center gap-2.5 flex-1 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded-lg">
-        <span class="w-2.5 h-2.5 rounded-full bg-[#d9480f] flex-shrink-0" aria-hidden="true"></span>
-        <span class="text-lg font-semibold tracking-tight">Hearable</span>
+        class="inline-flex items-center gap-2.5 flex-1 min-w-0 rounded-lg hr-focus">
+        <svg viewBox="0 0 24 24" class="w-6 h-6 flex-shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+          <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+          <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+        </svg>
+        <span class="text-[19px] font-semibold tracking-[-0.03em]">Hearable</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2.5">
         <a href="/"
-          class="text-sm th-text-secondary hover:text-[var(--accent-text)] transition-colors duration-150 px-2 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+          class="text-[13.5px] th-text-muted hover:opacity-80 transition-opacity px-2.5 py-1.5 rounded-lg hr-focus"
           data-i18n="navBack">Terug</a>
         <button id="themeToggle" type="button"
-          class="cursor-pointer w-11 h-11 rounded-xl th-btn-secondary flex items-center justify-center active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 rounded-full hr-btn-secondary flex items-center justify-center active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Wissel licht of donker thema" data-i18n-aria="toggleTheme"></button>
         <button id="langToggle" type="button"
-          class="cursor-pointer h-11 min-w-11 px-3 rounded-xl th-btn-secondary text-xs font-medium active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+          class="cursor-pointer h-10 min-w-10 px-3 rounded-full hr-btn-secondary text-xs font-medium hr-mono active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
       </div>
     </div>
   </header>
 
   <main class="flex-1 flex items-center justify-center px-4 py-12">
     <div class="w-full max-w-md space-y-6">
-      <div class="space-y-2 text-center">
-        <p class="text-xs font-medium th-accent-text" data-i18n="joinKicker">Sprekermodus</p>
-        <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="joinTitle">Deelnemen als spreker</h1>
-        <p class="text-sm th-text-secondary leading-relaxed" data-i18n="joinHint">Vul de kamercode en 4-cijferige
+      <div class="space-y-3 text-center">
+        <p class="hr-kicker justify-center" data-i18n="joinKicker">Sprekermodus</p>
+        <h1 class="hr-serif text-4xl sm:text-5xl leading-[1.04]" data-i18n="joinTitle">Deelnemen als spreker</h1>
+        <p class="text-sm th-text-muted leading-relaxed" data-i18n="joinHint">Vul de kamercode en 4-cijferige
           pincode van het leesscherm in</p>
       </div>
 
-      <div class="th-surface border th-border rounded-2xl p-6 space-y-4">
+      <div class="th-surface border th-border rounded-2xl p-6 sm:p-7 space-y-4">
         <form id="joinForm" class="space-y-4">
           <div class="space-y-1.5">
             <label for="roomInput" class="block text-xs font-medium th-text-secondary" data-i18n="roomLabel">Kamercode
               of uitnodigingslink</label>
             <input id="roomInput" type="text" required autofocus
-              class="w-full th-input rounded-xl px-4 py-3 text-base outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              class="w-full th-input rounded-xl px-4 py-3 text-base outline-none hr-focus"
               data-i18n-placeholder="roomPlaceholder">
           </div>
           <div class="space-y-1.5">
             <label for="pinInput" class="block text-xs font-medium th-text-secondary" data-i18n="pinLabel">4-cijferige
               pincode</label>
             <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
-              class="w-full th-input rounded-xl px-4 py-3 text-base font-mono tabular-nums tracking-[0.35em] text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+              class="w-full th-input rounded-xl px-4 py-3 text-base hr-mono tabular-nums tracking-[0.35em] text-center outline-none hr-focus"
               data-i18n-placeholder="pinPlaceholder">
           </div>
           <p id="joinError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium"
             data-i18n="joinError">Vul een geldige kamercode en 4-cijferige pincode in</p>
           <button type="submit"
-            class="cursor-pointer w-full h-12 bg-teal-700 hover:bg-teal-600 text-white font-medium rounded-xl active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+            class="cursor-pointer w-full h-12 hr-btn-primary font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
             data-i18n="joinBtn">
             Deelnemen
           </button>
@@ -88,7 +82,7 @@
       <p class="text-center text-xs th-text-muted">
         <span data-i18n="hostPrompt">Zelf een gesprek starten?</span>
         <a href="/new"
-          class="th-accent-text underline hover:opacity-80 ml-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
+          class="th-accent-text underline hover:opacity-80 ml-1 hr-focus rounded"
           data-i18n="hostLink">Open leesscherm</a>
       </p>
     </div>

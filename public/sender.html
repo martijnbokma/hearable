@@ -5,10 +5,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hearable | Talk</title>
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#100d0b">
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230284c7%22/></svg>">
-  <link rel="stylesheet" href="/styles.css?v=2">
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23100d0b%22/><circle cx=%2212%22 cy=%228%22 r=%222.5%22 fill=%22%23d9480f%22/><rect x=%226%22 y=%2213%22 width=%2212%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22/><rect x=%224%22 y=%2218%22 width=%2216%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22 opacity=%220.6%22/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=6">
   <script src="/shared.js"></script>
   <style>
     #transcript .turn p.text {
@@ -20,35 +25,42 @@
 
 <body class="th-bg th-text min-h-screen flex flex-col">
 
-  <p id="invalidMsg" class="hidden text-rose-400 text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link
+  <p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link
     isn't valid. Ask for a new one.</p>
 
   <div id="app" class="flex-1 flex flex-col min-h-screen">
-    <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2">
-      <span id="dot" class="w-3 h-3 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
+    <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2.5">
+      <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg hr-focus" aria-label="Hearable">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+          <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+          <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+        </svg>
+      </a>
+      <span id="dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
       <h1 class="text-base sm:text-lg font-semibold tracking-tight flex-1 truncate" data-i18n="title">Live Transcript
       </h1>
       <div class="flex items-center gap-1.5">
         <button id="aMinus" type="button"
-          class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
         <span id="sizeBadge"
-          class="hidden sm:inline-block text-xs font-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
+          class="hidden sm:inline-block text-xs hr-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
           aria-hidden="true">24px</span>
         <button id="aPlus" type="button"
-          class="w-11 h-11 rounded-xl th-btn-secondary active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
         <button id="themeToggle" type="button"
-          class="w-11 h-11 rounded-xl th-btn-secondary active:scale-95 transition flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
         <button id="langToggle" type="button"
-          class="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl th-btn-secondary text-xs font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+          class="cursor-pointer h-10 min-w-10 px-3 hr-btn-secondary text-xs font-medium hr-mono active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
       </div>
     </header>
 
     <nav class="px-4 py-2 border-b th-border th-surface flex items-center gap-2 text-xs th-text-muted">
       <a href="/"
-        class="underline hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded"
+        class="underline hover:opacity-80 hr-focus rounded"
         data-i18n="navHome">Home</a>
       <span aria-hidden="true">·</span>
       <span class="th-text font-medium" data-i18n="navSpeaker">Speaker mode</span>
@@ -70,7 +82,7 @@
         <span class="text-sm leading-relaxed" data-i18n="transcriptEmpty">What's said will appear here</span>
       </p>
       <button id="jumpLatestBtn" type="button"
-        class="hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 border border-sky-400/30 text-white text-xs font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
         data-i18n="jumpLatest">Jump to latest ↓</button>
     </div>
 
