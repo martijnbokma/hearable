@@ -12,18 +12,19 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 
 ## Commands
 
-- Dev server (watch + uncached static files): `bun run dev`
+- Dev server (watch + uncached static files, default `http://localhost:8080`, override with `PORT`): `bun run dev`
 - Production server (cached static files): `bun run start`
 - Rebuild Tailwind CSS: `bun run build:css`
 - Type check JS + `.d.ts`: `bun run typecheck`
 
 ## Project Map
 
-- `src/server.js`: HTTP routes (`/`, `/new`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
+- `src/server.js`: HTTP routes (`/`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
 - `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers@3`.
 - `src/styles.css`: Tailwind v4 entrypoint (`@source "../public"`).
 - `public/home.html`: Landing page to start a new conversation (`/new`) or join with room + PIN.
 - `public/index.html`: Host reading screen with server-injected placeholders (`__ROOM_ID__`, `__HOST_KEY__`, `__PIN__`, `__QR_SVG__`, `__SENDER_URL__`), `A-`/`A+` text sizing, room lock/end controls, and local saved meetings.
+- `public/join.html`: Room code + PIN entry page (`/join`) redirecting to `/sender`.
 - `public/sender.html`: Mobile speaker page with name/PIN entry, Standard (Web Speech API) or Local AI (Whisper) mode, and Talk/Stop control.
 - `public/shared.js`: Shared `window.Hearable` utilities (`initI18n`, `detectLang`, `speechLocaleFor`, `formatSentence`, `createTranscript`, `connectRoom`, `keepScreenAwake`).
 - `public/whisper-worker.js`: ES module Web Worker loading `onnx-community/whisper-base` (WebGPU with WASM fallback).

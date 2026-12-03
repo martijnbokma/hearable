@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" class="scroll-smooth motion-reduce:scroll-auto scroll-pt-16">
+<html lang="nl" class="scroll-smooth motion-reduce:scroll-auto scroll-pt-28 md:scroll-pt-16">
 
 <head>
   <meta charset="utf-8">
@@ -52,6 +52,9 @@
         <a href="#situaties"
           class="hover:text-sky-400 transition-colors duration-150 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
           data-i18n="navSituations">Situaties</a>
+        <a href="#open-source"
+          class="hover:text-sky-400 transition-colors duration-150 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
+          data-i18n="navOpenSource">Open source</a>
         <a href="/join"
           class="hover:text-sky-400 transition-colors duration-150 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
           data-i18n="navJoin">Deelnemen</a>
@@ -68,6 +71,24 @@
           class="cursor-pointer h-11 min-w-11 px-3 rounded-xl th-btn-secondary text-xs font-medium active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
       </div>
     </div>
+    <nav class="md:hidden border-t th-border px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs th-text-secondary"
+      aria-label="Mobile navigation">
+      <a href="#hoe-het-werkt"
+        class="whitespace-nowrap inline-flex items-center h-9 px-3 rounded-lg th-elevated border th-border hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navHow">Hoe het werkt</a>
+      <a href="#onderscheidend"
+        class="whitespace-nowrap inline-flex items-center h-9 px-3 rounded-lg th-elevated border th-border hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navUnique">Waarom Hearable</a>
+      <a href="#situaties"
+        class="whitespace-nowrap inline-flex items-center h-9 px-3 rounded-lg th-elevated border th-border hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navSituations">Situaties</a>
+      <a href="#open-source"
+        class="whitespace-nowrap inline-flex items-center h-9 px-3 rounded-lg th-elevated border th-border hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navOpenSource">Open source</a>
+      <a href="/join"
+        class="whitespace-nowrap inline-flex items-center h-9 px-3 rounded-lg th-elevated border th-border hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+        data-i18n="navJoin">Deelnemen</a>
+    </nav>
   </header>
 
   <main id="main-content" class="flex-1">
@@ -81,7 +102,7 @@
             <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
           </p>
 
-          <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]" data-i18n="heroTitle">
+          <h1 class="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] text-balance" data-i18n="heroTitle">
             Live ondertiteling voor elk gesprek aan tafel
           </h1>
 
@@ -139,7 +160,7 @@
 
         <!-- Interactive transcript mockup -->
         <div class="lg:col-span-5">
-          <div class="th-surface border th-border rounded-2xl overflow-hidden">
+          <div class="th-surface border th-border rounded-2xl overflow-hidden shadow-sm">
             <div class="px-4 py-3 border-b th-border th-elevated flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span
@@ -154,51 +175,71 @@
                 <span class="text-xs font-mono tabular-nums th-text-muted truncate" data-i18n="previewPin">PIN
                   4829</span>
               </div>
-              <div class="flex items-center gap-1" role="group" aria-label="Voorbeeld tekstgrootte"
+              <div class="flex items-center gap-2" role="group" aria-label="Voorbeeld bediening"
                 data-i18n-aria="previewFontGroup">
+                <button id="demoToggle" type="button"
+                  class="cursor-pointer h-11 sm:h-9 px-3 sm:px-2.5 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                  data-i18n="demoPause">Pauze</button>
                 <button id="previewFontDown" type="button"
-                  class="cursor-pointer h-9 min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
+                  class="cursor-pointer h-11 sm:h-9 min-w-11 sm:min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
                   aria-label="Tekstgrootte kleiner" data-i18n-aria="fontSmaller">A-</button>
                 <button id="previewFontUp" type="button"
-                  class="cursor-pointer h-9 min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
+                  class="cursor-pointer h-11 sm:h-9 min-w-11 sm:min-w-9 px-2 rounded-lg th-btn-secondary text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 disabled:opacity-40 disabled:cursor-default"
                   aria-label="Tekstgrootte groter" data-i18n-aria="fontLarger">A+</button>
               </div>
             </div>
 
-            <div id="previewTranscript" class="p-5 space-y-4 text-base leading-relaxed">
-              <div class="flex gap-3 pl-3.5 border-l-2" style="border-left-color: var(--sp-0);">
+            <!-- Connected speakers strip -->
+            <div class="px-4 py-2.5 border-b th-border flex items-center gap-2 overflow-x-auto text-xs" aria-hidden="true">
+              <span class="th-text-muted flex-shrink-0" data-i18n="previewSpeakersLabel">Aan tafel:</span>
+              <span id="pill-sp-0" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border th-border th-elevated transition-all duration-200">
+                <span class="w-2 h-2 rounded-full" style="background: var(--sp-0);"></span>
+                <span class="font-medium" style="color: var(--sp-0);">Sanne</span>
+              </span>
+              <span id="pill-sp-1" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border th-border th-elevated transition-all duration-200">
+                <span class="w-2 h-2 rounded-full" style="background: var(--sp-1);"></span>
+                <span class="font-medium" style="color: var(--sp-1);">Mark</span>
+              </span>
+              <span id="pill-sp-2" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border th-border th-elevated transition-all duration-200">
+                <span class="w-2 h-2 rounded-full" style="background: var(--sp-2);"></span>
+                <span class="font-medium" style="color: var(--sp-2);" data-i18n="mockSpeaker3">Jij</span>
+              </span>
+            </div>
+
+            <div id="previewTranscript" class="p-5 space-y-4 text-base leading-relaxed min-h-64">
+              <div data-turn="0" class="flex gap-3 pl-3.5 border-l-2 transition-opacity duration-300" style="border-left-color: var(--sp-0);">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="w-2 h-2 rounded-full flex-shrink-0" style="background: var(--sp-0);"
                       aria-hidden="true"></span>
                     <span class="font-medium text-sm" style="color: var(--sp-0);">Sanne</span>
-                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">19:14</span>
+                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">20:14</span>
                   </div>
-                  <p data-i18n="mockLine1">Zullen we eerst het voorgerecht delen en daarna kijken wat iedereen wil?</p>
+                  <p data-i18n="mockLine1">Zullen we ondanks de muziek hier binnen even bijpraten? Ik heb mijn telefoon al gekoppeld.</p>
                 </div>
               </div>
 
-              <div class="flex gap-3 pl-3.5 border-l-2" style="border-left-color: var(--sp-1);">
+              <div data-turn="1" class="flex gap-3 pl-3.5 border-l-2 transition-opacity duration-300" style="border-left-color: var(--sp-1);">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="w-2 h-2 rounded-full flex-shrink-0" style="background: var(--sp-1);"
                       aria-hidden="true"></span>
                     <span class="font-medium text-sm" style="color: var(--sp-1);">Mark</span>
-                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">19:14</span>
+                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">20:14</span>
                   </div>
-                  <p data-i18n="mockLine2">Goed idee. Ik neem het brood met aioli, en voor mij een spa rood.</p>
+                  <p data-i18n="mockLine2">Top! Ik praat in mijn eigen telefoon, dus het geroezemoes stoort niet.</p>
                 </div>
               </div>
 
-              <div class="flex gap-3 pl-3.5 border-l-2" style="border-left-color: var(--sp-2);">
+              <div data-turn="2" class="flex gap-3 pl-3.5 border-l-2 transition-opacity duration-300" style="border-left-color: var(--sp-2);">
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-2 mb-1">
                     <span class="w-2 h-2 rounded-full flex-shrink-0" style="background: var(--sp-2);"
                       aria-hidden="true"></span>
                     <span class="font-medium text-sm" style="color: var(--sp-2);" data-i18n="mockSpeaker3">Jij</span>
-                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">19:15</span>
+                    <span class="text-xs font-mono tabular-nums th-text-muted ml-auto">20:15</span>
                   </div>
-                  <p class="th-text-secondary" data-i18n="mockLine3">Fijn, ik kan zo alles meteen meelezen…</p>
+                  <p class="th-text-secondary" data-i18n="mockLine3">Heerlijk, ik lees alles moeiteloos mee en kan zo ook terugpraten!</p>
                 </div>
               </div>
             </div>
@@ -214,11 +255,11 @@
     </section>
 
     <!-- How it works -->
-    <section id="hoe-het-werkt" class="border-t th-border th-surface py-16 sm:py-20">
+    <section id="hoe-het-werkt" class="deferred-section border-t th-border th-surface py-16 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
         <div class="max-w-2xl space-y-2">
           <p class="text-xs font-medium th-accent-text" data-i18n="howKicker">Zo werkt het</p>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="howTitle">In drie stappen samen in
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-balance" data-i18n="howTitle">In drie stappen samen in
             gesprek</h2>
           <p class="text-sm sm:text-base th-text-muted leading-relaxed" data-i18n="howSub">
             Je hoeft niets te downloaden en geen account aan te maken. Iedereen gebruikt zijn eigen browser.
@@ -227,82 +268,150 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <article class="th-bg border th-border rounded-2xl p-6 flex flex-col justify-between gap-6">
-            <div class="space-y-3">
-              <div
-                class="w-9 h-9 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-sm"
-                aria-hidden="true">1</div>
-              <h3 class="text-lg font-medium" data-i18n="step1Title">Open een privékamer</h3>
+            <div class="space-y-4">
+              <!-- Visual Step 1: Open private room with QR + PIN -->
+              <div class="th-surface border th-border rounded-xl p-4 flex items-center justify-center overflow-hidden" aria-hidden="true">
+                <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Host tablet/screen frame -->
+                  <rect x="28" y="12" width="204" height="106" rx="12" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <rect x="38" y="22" width="184" height="86" rx="6" fill="var(--bg)"/>
+                  <!-- Pulsing signal ring around QR -->
+                  <circle cx="88" cy="65" r="28" stroke="var(--accent-text)" stroke-width="1.5" class="anim-pulse-ring" opacity="0.5"/>
+                  <!-- QR block -->
+                  <rect x="64" y="41" width="48" height="48" rx="6" fill="#ffffff"/>
+                  <rect x="70" y="47" width="12" height="12" rx="1.5" fill="#0f172a"/>
+                  <rect x="73" y="50" width="6" height="6" fill="#ffffff"/>
+                  <rect x="94" y="47" width="12" height="12" rx="1.5" fill="#0f172a"/>
+                  <rect x="97" y="50" width="6" height="6" fill="#ffffff"/>
+                  <rect x="70" y="71" width="12" height="12" rx="1.5" fill="#0f172a"/>
+                  <rect x="73" y="74" width="6" height="6" fill="#ffffff"/>
+                  <rect x="86" y="63" width="6" height="6" fill="#0f172a"/>
+                  <rect x="96" y="67" width="10" height="4" fill="#0f172a"/>
+                  <rect x="94" y="75" width="6" height="8" fill="#0f172a"/>
+                  <rect x="103" y="75" width="3" height="8" fill="#0f172a"/>
+                  <!-- PIN & status pill -->
+                  <rect x="128" y="42" width="78" height="20" rx="5" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1"/>
+                  <text x="167" y="55" text-anchor="middle" fill="var(--text)" font-family="ui-monospace, monospace" font-size="11" font-weight="600">PIN 4829</text>
+                  <rect x="128" y="69" width="78" height="18" rx="5" fill="var(--accent-soft)"/>
+                  <circle cx="139" cy="78" r="3" fill="var(--positive)"/>
+                  <rect x="147" y="76" width="48" height="4" rx="2" fill="var(--accent-text)" opacity="0.8"/>
+                </svg>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="w-7 h-7 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-xs flex-shrink-0"
+                  aria-hidden="true">1</div>
+                <h3 class="text-lg font-medium" data-i18n="step1Title">Open een privékamer</h3>
+              </div>
               <p class="text-sm th-text-secondary leading-relaxed" data-i18n="step1Body">
                 Tik op Nieuw gesprek starten. Je krijgt direct een leesscherm met een unieke link, een QR-code en een
                 4-cijferige pincode.
               </p>
             </div>
-            <div class="th-surface border th-border rounded-xl p-3.5 flex items-center gap-3" aria-hidden="true">
-              <div class="w-11 h-11 rounded-lg bg-white p-1.5 flex-shrink-0">
-                <svg viewBox="0 0 24 24" fill="#0f172a" class="w-full h-full">
-                  <rect x="2" y="2" width="7" height="7" rx="1" />
-                  <rect x="4" y="4" width="3" height="3" fill="#ffffff" />
-                  <rect x="15" y="2" width="7" height="7" rx="1" />
-                  <rect x="17" y="4" width="3" height="3" fill="#ffffff" />
-                  <rect x="2" y="15" width="7" height="7" rx="1" />
-                  <rect x="4" y="17" width="3" height="3" fill="#ffffff" />
-                  <rect x="11" y="11" width="3" height="3" />
-                  <rect x="16" y="15" width="6" height="2" />
-                  <rect x="15" y="19" width="3" height="3" />
-                  <rect x="20" y="19" width="2" height="3" />
-                </svg>
-              </div>
-              <div class="min-w-0 space-y-1 text-xs">
-                <div class="font-medium th-text" data-i18n="step1MockTitle">Privékamer klaar</div>
-                <div class="font-mono tabular-nums th-text-muted" data-i18n="previewPin">PIN 4829</div>
-              </div>
+            <div class="th-surface border th-border rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs" aria-hidden="true">
+              <span class="font-medium th-text" data-i18n="step1MockTitle">Privékamer klaar</span>
+              <span class="font-mono tabular-nums th-text-muted" data-i18n="previewPin">PIN 4829</span>
             </div>
           </article>
 
           <article class="th-bg border th-border rounded-2xl p-6 flex flex-col justify-between gap-6">
-            <div class="space-y-3">
-              <div
-                class="w-9 h-9 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-sm"
-                aria-hidden="true">2</div>
-              <h3 class="text-lg font-medium" data-i18n="step2Title">Sprekers scannen en praten</h3>
+            <div class="space-y-4">
+              <!-- Visual Step 2: Multiple phones speaking into own mic -->
+              <div class="th-surface border th-border rounded-xl p-4 flex items-center justify-center overflow-hidden" aria-hidden="true">
+                <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Phone 1 (Sanne - sp-0) -->
+                  <rect x="20" y="34" width="54" height="82" rx="8" fill="var(--surface-elevated)" stroke="var(--sp-0)" stroke-width="1.5"/>
+                  <rect x="26" y="43" width="42" height="54" rx="3" fill="var(--bg)"/>
+                  <circle cx="47" cy="63" r="10" fill="var(--sp-0)" opacity="0.2"/>
+                  <circle cx="47" cy="63" r="5" fill="var(--sp-0)"/>
+                  <rect x="33" y="80" width="28" height="10" rx="4" fill="var(--sp-0)"/>
+                  <!-- Sound waves above phone 1 -->
+                  <path d="M37 24C43 19 51 19 57 24" stroke="var(--sp-0)" stroke-width="2" stroke-linecap="round" class="anim-signal-1"/>
+                  <path d="M32 17C41 10 53 10 62 17" stroke="var(--sp-0)" stroke-width="2" stroke-linecap="round" class="anim-signal-2"/>
+
+                  <!-- Phone 2 (Mark - sp-1) -->
+                  <rect x="103" y="24" width="54" height="82" rx="8" fill="var(--surface-elevated)" stroke="var(--sp-1)" stroke-width="1.5" class="anim-float-y"/>
+                  <rect x="109" y="33" width="42" height="54" rx="3" fill="var(--bg)"/>
+                  <circle cx="130" cy="53" r="10" fill="var(--sp-1)" opacity="0.2"/>
+                  <circle cx="130" cy="53" r="5" fill="var(--sp-1)"/>
+                  <rect x="116" y="70" width="28" height="10" rx="4" fill="var(--sp-1)"/>
+                  <!-- Sound waves above phone 2 -->
+                  <path d="M120 15C126 10 134 10 140 15" stroke="var(--sp-1)" stroke-width="2" stroke-linecap="round" class="anim-signal-2"/>
+                  <path d="M115 8C124 2 136 2 145 8" stroke="var(--sp-1)" stroke-width="2" stroke-linecap="round" class="anim-signal-3"/>
+
+                  <!-- Phone 3 (You - sp-2) -->
+                  <rect x="186" y="34" width="54" height="82" rx="8" fill="var(--surface-elevated)" stroke="var(--sp-2)" stroke-width="1.5"/>
+                  <rect x="192" y="43" width="42" height="54" rx="3" fill="var(--bg)"/>
+                  <circle cx="213" cy="63" r="10" fill="var(--sp-2)" opacity="0.2"/>
+                  <circle cx="213" cy="63" r="5" fill="var(--sp-2)"/>
+                  <rect x="199" y="80" width="28" height="10" rx="4" fill="var(--sp-2)"/>
+                  <!-- Sound waves above phone 3 -->
+                  <path d="M203 24C209 19 217 19 223 24" stroke="var(--sp-2)" stroke-width="2" stroke-linecap="round" class="anim-signal-3"/>
+                  <path d="M198 17C207 10 219 10 228 17" stroke="var(--sp-2)" stroke-width="2" stroke-linecap="round" class="anim-signal-1"/>
+                </svg>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="w-7 h-7 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-xs flex-shrink-0"
+                  aria-hidden="true">2</div>
+                <h3 class="text-lg font-medium" data-i18n="step2Title">Sprekers scannen en praten</h3>
+              </div>
               <p class="text-sm th-text-secondary leading-relaxed" data-i18n="step2Body">
                 Tafelgenoten scannen de QR-code met hun eigen telefoon, vullen hun naam in en tikken op Praten. Ze
                 kiezen zelf tussen Standaard of Lokale AI.
               </p>
             </div>
-            <div class="th-surface border th-border rounded-xl p-3.5 space-y-2 text-xs" aria-hidden="true">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2.5 py-1 rounded-md th-elevated border th-border th-text font-medium">Sanne</span>
-                <span class="px-2.5 py-1 rounded-md bg-sky-700 text-white font-medium"
-                  data-i18n="step2MockTalk">Praten</span>
-              </div>
+            <div class="th-surface border th-border rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs" aria-hidden="true">
               <div class="flex items-center gap-1.5 th-text-muted">
                 <span class="px-2 py-0.5 rounded th-elevated th-text" data-i18n="step2MockStd">Standaard</span>
                 <span class="px-2 py-0.5 rounded" data-i18n="step2MockAi">Lokale AI</span>
               </div>
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-700 text-white font-medium" data-i18n="step2MockTalk">Praten</span>
             </div>
           </article>
 
           <article class="th-bg border th-border rounded-2xl p-6 flex flex-col justify-between gap-6">
-            <div class="space-y-3">
-              <div
-                class="w-9 h-9 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-sm"
-                aria-hidden="true">3</div>
-              <h3 class="text-lg font-medium" data-i18n="step3Title">Lees elk woord per spreker</h3>
+            <div class="space-y-4">
+              <!-- Visual Step 3: Color-coded transcript + speak back -->
+              <div class="th-surface border th-border rounded-xl p-4 flex items-center justify-center overflow-hidden" aria-hidden="true">
+                <svg viewBox="0 0 260 130" class="w-full max-w-[260px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="22" y="10" width="216" height="110" rx="12" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                  <rect x="32" y="20" width="196" height="90" rx="6" fill="var(--bg)"/>
+                  <!-- Line 1 (sp-0) -->
+                  <rect x="44" y="29" width="3" height="18" rx="1.5" fill="var(--sp-0)"/>
+                  <rect x="53" y="29" width="32" height="5" rx="2.5" fill="var(--sp-0)"/>
+                  <rect x="53" y="38" width="152" height="6" rx="3" fill="var(--text-secondary)" opacity="0.75"/>
+                  <!-- Line 2 (sp-1) -->
+                  <rect x="44" y="55" width="3" height="18" rx="1.5" fill="var(--sp-1)"/>
+                  <rect x="53" y="55" width="28" height="5" rx="2.5" fill="var(--sp-1)"/>
+                  <rect x="53" y="64" width="132" height="6" rx="3" fill="var(--text-secondary)" opacity="0.75"/>
+                  <!-- Bottom speak-back / A+ bar -->
+                  <rect x="44" y="84" width="114" height="18" rx="5" fill="var(--accent-soft)" stroke="var(--accent-text)" stroke-width="1"/>
+                  <circle cx="56" cy="93" r="3.5" fill="var(--accent-text)" class="anim-signal-1"/>
+                  <rect x="65" y="91" width="80" height="4" rx="2" fill="var(--accent-text)"/>
+                  <rect x="166" y="84" width="22" height="18" rx="5" fill="var(--surface-elevated)"/>
+                  <text x="177" y="96" text-anchor="middle" fill="var(--text)" font-size="9" font-weight="600">A-</text>
+                  <rect x="192" y="84" width="22" height="18" rx="5" fill="var(--surface-elevated)"/>
+                  <text x="203" y="96" text-anchor="middle" fill="var(--text)" font-size="9" font-weight="600">A+</text>
+                </svg>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="w-7 h-7 rounded-lg th-elevated border th-border th-text-secondary flex items-center justify-center font-mono tabular-nums font-medium text-xs flex-shrink-0"
+                  aria-hidden="true">3</div>
+                <h3 class="text-lg font-medium" data-i18n="step3Title">Lees mee en praat terug</h3>
+              </div>
               <p class="text-sm th-text-secondary leading-relaxed" data-i18n="step3Body">
-                Alle zinnen verschijnen live op jouw scherm met naam en kleur per persoon. Vergroot de tekst met A+ of
-                sla het gesprek lokaal op.
+                Alle zinnen verschijnen live op jouw scherm met naam en kleur per persoon. Vergroot de tekst met A+,
+                praat zelf terug vanaf het leesscherm of sla het gesprek op.
               </p>
             </div>
-            <div class="th-surface border th-border rounded-xl p-3.5 space-y-2 text-xs" aria-hidden="true">
-              <div class="pl-2.5 border-l-2" style="border-left-color: var(--sp-0);">
-                <span class="font-medium" style="color: var(--sp-0);">Sanne</span>
-                <p class="th-text-secondary truncate" data-i18n="step3Mock1">Hoe laat spreken we af?</p>
+            <div class="th-surface border th-border rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 text-xs" aria-hidden="true">
+              <div class="pl-2 border-l-2 truncate" style="border-left-color: var(--sp-0);">
+                <span class="font-medium" style="color: var(--sp-0);">Sanne:</span>
+                <span class="th-text-secondary" data-i18n="step3Mock1">Hoe laat spreken we af?</span>
               </div>
-              <div class="pl-2.5 border-l-2" style="border-left-color: var(--sp-1);">
-                <span class="font-medium" style="color: var(--sp-1);">Mark</span>
-                <p class="th-text-secondary truncate" data-i18n="step3Mock2">Om twee uur bij de ingang</p>
-              </div>
+              <span class="px-2 py-0.5 rounded th-elevated th-accent-text font-medium flex-shrink-0" data-i18n="step3MockReply">Terugpraten</span>
             </div>
           </article>
         </div>
@@ -310,16 +419,90 @@
     </section>
 
     <!-- What sets Hearable apart -->
-    <section id="onderscheidend" class="border-t th-border py-16 sm:py-20">
+    <section id="onderscheidend" class="deferred-section border-t th-border py-16 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
         <div class="max-w-2xl space-y-2">
           <p class="text-xs font-medium th-accent-text" data-i18n="diffKicker">Wat Hearable onderscheidt</p>
-          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="diffTitle">Gebouwd voor echte
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-balance" data-i18n="diffTitle">Gebouwd voor echte
             gesprekken, niet voor een enkele microfoon</h2>
           <p class="text-sm sm:text-base th-text-muted leading-relaxed" data-i18n="diffSub">
             Gewone ondertitelingsapps leggen een telefoon op tafel en mengen alle stemmen door elkaar. Hearable pakt dat
             anders aan.
           </p>
+        </div>
+
+        <!-- Visual Comparison Diagram: Shared Mic vs. Per-Speaker Mic -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="th-surface border th-border rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-md th-elevated th-text-muted" data-i18n="diagOldBadge">Standaard app</span>
+              <span class="text-xs th-text-muted" data-i18n="diagOldHint">1 gedeelde microfoon</span>
+            </div>
+            <div class="th-bg border th-border rounded-xl p-4 flex items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 280 120" class="w-full max-w-[280px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Overlapping chaotic waves -->
+                <circle cx="80" cy="60" r="34" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+                <circle cx="80" cy="60" r="20" stroke="var(--danger-text)" stroke-width="1.2" opacity="0.6"/>
+                <rect x="66" y="42" width="28" height="36" rx="4" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+                <circle cx="80" cy="60" r="4" fill="var(--text-muted)"/>
+                <!-- Noise labels -->
+                <text x="26" y="34" fill="var(--text-muted)" font-size="9">A + B + rumoer</text>
+                <text x="18" y="96" fill="var(--danger-text)" font-size="9" opacity="0.85">Achtergrondmuziek</text>
+                <!-- Arrow to messy text block -->
+                <path d="M126 60H148" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M144 56L149 60L144 64" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Single messy block -->
+                <rect x="158" y="26" width="104" height="68" rx="8" fill="var(--surface-elevated)" stroke="var(--border)" stroke-width="1"/>
+                <rect x="168" y="38" width="84" height="6" rx="3" fill="var(--text-muted)" opacity="0.6"/>
+                <rect x="168" y="50" width="72" height="6" rx="3" fill="var(--text-muted)" opacity="0.5"/>
+                <rect x="168" y="62" width="80" height="6" rx="3" fill="var(--text-muted)" opacity="0.6"/>
+                <rect x="168" y="74" width="54" height="6" rx="3" fill="var(--text-muted)" opacity="0.4"/>
+              </svg>
+            </div>
+            <p class="text-sm th-text-muted leading-relaxed" data-i18n="diagOldDesc">
+              Stemmen van tafelgenoten en omgevingsgeluid in een kroeg of zaal smelten samen tot een onduidelijk tekstblok.
+            </p>
+          </div>
+
+          <div class="th-surface border th-border-strong rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium px-2.5 py-1 rounded-md th-elevated th-accent-text" data-i18n="diagNewBadge">Hearable</span>
+              <span class="text-xs th-positive font-medium" data-i18n="diagNewHint">Eigen telefoon per spreker</span>
+            </div>
+            <div class="th-bg border th-border rounded-xl p-4 flex items-center justify-center" aria-hidden="true">
+              <svg viewBox="0 0 280 120" class="w-full max-w-[280px] h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Three distinct speaker nodes -->
+                <rect x="18" y="20" width="52" height="18" rx="5" fill="var(--surface-elevated)" stroke="var(--sp-0)" stroke-width="1.2"/>
+                <circle cx="28" cy="29" r="3" fill="var(--sp-0)"/>
+                <rect x="35" y="27" width="26" height="4" rx="2" fill="var(--sp-0)"/>
+
+                <rect x="18" y="51" width="52" height="18" rx="5" fill="var(--surface-elevated)" stroke="var(--sp-1)" stroke-width="1.2"/>
+                <circle cx="28" cy="60" r="3" fill="var(--sp-1)"/>
+                <rect x="35" y="58" width="26" height="4" rx="2" fill="var(--sp-1)"/>
+
+                <rect x="18" y="82" width="52" height="18" rx="5" fill="var(--surface-elevated)" stroke="var(--sp-2)" stroke-width="1.2"/>
+                <circle cx="28" cy="91" r="3" fill="var(--sp-2)"/>
+                <rect x="35" y="89" width="26" height="4" rx="2" fill="var(--sp-2)"/>
+
+                <!-- Clean parallel lines -->
+                <path d="M76 29C106 29 116 39 144 39" stroke="var(--sp-0)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M76 60H144" stroke="var(--sp-1)" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M76 91C106 91 116 81 144 81" stroke="var(--sp-2)" stroke-width="1.5" stroke-linecap="round"/>
+
+                <!-- Clean separated transcript -->
+                <rect x="150" y="20" width="112" height="80" rx="8" fill="var(--surface-elevated)" stroke="var(--border-strong)" stroke-width="1.2"/>
+                <rect x="160" y="31" width="3" height="14" rx="1.5" fill="var(--sp-0)"/>
+                <rect x="167" y="33" width="76" height="5" rx="2.5" fill="var(--text-secondary)"/>
+                <rect x="160" y="53" width="3" height="14" rx="1.5" fill="var(--sp-1)"/>
+                <rect x="167" y="55" width="64" height="5" rx="2.5" fill="var(--text-secondary)"/>
+                <rect x="160" y="75" width="3" height="14" rx="1.5" fill="var(--sp-2)"/>
+                <rect x="167" y="77" width="82" height="5" rx="2.5" fill="var(--text-secondary)"/>
+              </svg>
+            </div>
+            <p class="text-sm th-text-secondary leading-relaxed" data-i18n="diagNewDesc">
+              Iedereen spreekt dicht bij de eigen microfoon. Jij ziet direct wie wat zegt, zelfs in een rumoerige ruimte.
+            </p>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -407,10 +590,11 @@
         <!-- Compact comparison table -->
         <div class="th-surface border th-border rounded-2xl overflow-hidden">
           <div class="px-6 py-4 border-b th-border">
-            <h3 class="text-base font-medium" data-i18n="compTitle">Het verschil in een oogopslag</h3>
+            <h3 id="compTableTitle" class="text-base font-medium" data-i18n="compTitle">Het verschil in een oogopslag</h3>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+          <div tabindex="0" role="region" aria-labelledby="compTableTitle"
+            class="table-wrapper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
+            <table id="compTable" class="comp-table w-full text-left text-sm">
               <thead>
                 <tr class="border-b th-border th-elevated">
                   <th scope="col" class="px-6 py-3 font-medium th-text-secondary" data-i18n="compColFeature">Eigenschap
@@ -457,13 +641,13 @@
     </section>
 
     <!-- Target audience and real-world situations -->
-    <section id="situaties" class="border-t th-border th-surface py-16 sm:py-20">
+    <section id="situaties" class="deferred-section border-t th-border th-surface py-16 sm:py-20">
       <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div class="lg:col-span-5 space-y-5">
             <div class="space-y-3">
               <p class="text-xs font-medium th-accent-text" data-i18n="audKicker">Voor wie en wanneer</p>
-              <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight" data-i18n="audTitle">Voor slechthorenden en
+              <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-balance" data-i18n="audTitle">Voor slechthorenden en
                 iedereen die met hen praat</h2>
               <p class="text-sm sm:text-base th-text-secondary leading-relaxed" data-i18n="audBody">
                 Hearable is ontworpen voor mensen die slechthorend of doof zijn en zelf een gesprek willen leiden vanaf
@@ -491,6 +675,28 @@
             <article class="th-bg border th-border rounded-2xl p-6 space-y-2.5">
               <div class="flex items-center gap-2.5">
                 <span
+                  class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-accent-text flex-shrink-0"
+                  aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                    <path d="M17 11h1a3 3 0 0 1 0 6h-1" />
+                    <path d="M9 12v6" />
+                    <path d="M13 12v6" />
+                    <path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 3 11 3s2 .5 3 .5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z" />
+                    <path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8" />
+                  </svg>
+                </span>
+                <h3 class="font-medium text-base" data-i18n="sit1Title">In de kroeg of op een borrel</h3>
+              </div>
+              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit1Body">
+                Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon
+                praten, beleef je de gezelligheid en grappen gewoon weer mee.
+              </p>
+            </article>
+
+            <article class="th-bg border th-border rounded-2xl p-6 space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span
                   class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-text-secondary flex-shrink-0"
                   aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -500,11 +706,31 @@
                     <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
                   </svg>
                 </span>
-                <h3 class="font-medium text-base" data-i18n="sit1Title">Aan de eettafel</h3>
+                <h3 class="font-medium text-base" data-i18n="sit2Title">Aan de eettafel</h3>
               </div>
-              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit1Body">
-                In een druk restaurant of thuis met het gezin lopen stemmen door elkaar. Omdat iedereen zijn eigen naam
-                kiest, zie je direct wie het grapje maakt of een vraag stelt.
+              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit2Body">
+                Thuis met familie of in een druk restaurant lopen stemmen door elkaar. Iedereen kiest een eigen naam en
+                kleur, zodat je direct ziet wie het woord neemt.
+              </p>
+            </article>
+
+            <article class="th-bg border th-border rounded-2xl p-6 space-y-2.5">
+              <div class="flex items-center gap-2.5">
+                <span
+                  class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-text-secondary flex-shrink-0"
+                  aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                    <rect width="18" height="14" x="3" y="4" rx="2" />
+                    <line x1="8" y1="20" x2="16" y2="20" />
+                    <line x1="12" y1="18" x2="12" y2="20" />
+                  </svg>
+                </span>
+                <h3 class="font-medium text-base" data-i18n="sit3Title">Bijeenkomsten &amp; overleg</h3>
+              </div>
+              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit3Body">
+                Tijdens een verenigingsavond, studie of werkoverleg zonder ondertiteling scannen deelnemers snel de
+                QR-code. De kamer vergrendel je zodra iedereen binnen is.
               </p>
             </article>
 
@@ -521,51 +747,74 @@
                     <circle cx="20" cy="10" r="2" />
                   </svg>
                 </span>
-                <h3 class="font-medium text-base" data-i18n="sit2Title">Bij de arts of adviseur</h3>
+                <h3 class="font-medium text-base" data-i18n="sit4Title">Bij de arts of adviseur</h3>
               </div>
-              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit2Body">
-                Tijdens een medisch gesprek of adviesgesprek wil je geen detail missen. Start een privékamer, lees live
+              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit4Body">
+                Tijdens een medisch of persoonlijk gesprek wil je geen detail missen. Start een privékamer, lees live
                 mee en sla het verslag na afloop lokaal op je eigen apparaat op.
               </p>
             </article>
+          </div>
+        </div>
+      </div>
+    </section>
 
-            <article class="th-bg border th-border rounded-2xl p-6 space-y-2.5">
-              <div class="flex items-center gap-2.5">
-                <span
-                  class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-text-secondary flex-shrink-0"
-                  aria-hidden="true">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                    <rect width="18" height="14" x="3" y="4" rx="2" />
-                    <line x1="8" y1="20" x2="16" y2="20" />
-                    <line x1="12" y1="18" x2="12" y2="20" />
-                  </svg>
-                </span>
-                <h3 class="font-medium text-base" data-i18n="sit3Title">Overleg op werk of studie</h3>
-              </div>
-              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit3Body">
-                In een kleine vergadering zonder beamer of ondertiteling scannen collega's snel de QR-code. De kamer
-                vergrendel je zodra iedereen binnen is.
-              </p>
-            </article>
+    <!-- Open source community section -->
+    <section id="open-source" class="deferred-section border-t th-border py-16 sm:py-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <p class="text-xs font-medium th-accent-text" data-i18n="osKicker">Open source project</p>
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-balance" data-i18n="osTitle">
+              Samen bouwen aan toegankelijke gesprekken
+            </h2>
+            <p class="text-sm sm:text-base th-text-secondary leading-relaxed max-w-2xl" data-i18n="osBody">
+              Hearable is volledig open source. Iedereen kan meedenken en meebouwen: van slechthorenden en doven die
+              praktijkervaring delen tot ontwikkelaars en ontwerpers die de app nog sneller, duidelijker en
+              gebruiksvriendelijker maken.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 bg-sky-700 hover:bg-sky-600 text-white text-sm font-medium h-11 px-5 rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                </svg>
+                <span data-i18n="osBtnRepo">Bekijk op GitHub</span>
+              </a>
+              <a href="https://github.com/martijnbokma/hearable/issues" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 th-btn-secondary text-sm font-medium h-11 px-5 rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+                data-i18n="osBtnIssues">
+                Deel een idee of feedback
+              </a>
+            </div>
+          </div>
 
-            <article class="th-bg border th-border rounded-2xl p-6 space-y-2.5">
-              <div class="flex items-center gap-2.5">
-                <span
-                  class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-text-secondary flex-shrink-0"
-                  aria-hidden="true">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
-                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                  </svg>
-                </span>
-                <h3 class="font-medium text-base" data-i18n="sit4Title">Onderweg of aan de balie</h3>
+          <div class="lg:col-span-5 grid grid-cols-1 gap-3">
+            <div class="th-surface border th-border rounded-xl p-4 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-positive flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </span>
+              <div class="space-y-1">
+                <h3 class="text-sm font-medium th-text" data-i18n="osCard1Title">Controleerbaar &amp; zonder winstoogmerk</h3>
+                <p class="text-xs sm:text-sm th-text-muted leading-relaxed" data-i18n="osCard1Body">De broncode is openbaar. Iedereen kan zien dat er geen audio wordt opgeslagen en de app zelf hosten.</p>
               </div>
-              <p class="text-sm th-text-secondary leading-relaxed" data-i18n="sit4Body">
-                Even snel iets afstemmen met een begeleider of gesprekspartner in een rumoerige ruimte. Een link of code
-                is genoeg om meteen mee te lezen.
-              </p>
-            </article>
+            </div>
+            <div class="th-surface border th-border rounded-xl p-4 flex items-start gap-3">
+              <span class="w-8 h-8 rounded-lg th-elevated border th-border flex items-center justify-center th-accent-text flex-shrink-0" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <div class="space-y-1">
+                <h3 class="text-sm font-medium th-text" data-i18n="osCard2Title">Verbeterd vanuit de praktijk</h3>
+                <p class="text-xs sm:text-sm th-text-muted leading-relaxed" data-i18n="osCard2Body">Test je Hearable in de kroeg, tijdens een vergadering of aan tafel? Jouw feedback stuurt de volgende verbeteringen.</p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -574,14 +823,20 @@
 
   <footer class="border-t th-border py-6 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs th-text-muted">
-      <p data-i18n="footerNote">Hearable, geen audio-opslag op servers, standaard privé met code en pincode</p>
-      <div class="flex items-center gap-4">
-        <a href="#hoe-het-werkt" class="hover:text-sky-400 transition-colors duration-150" data-i18n="navHow">Hoe het
-          werkt</a>
-        <a href="#onderscheidend" class="hover:text-sky-400 transition-colors duration-150" data-i18n="navUnique">Waarom
-          Hearable</a>
-        <a href="#situaties" class="hover:text-sky-400 transition-colors duration-150"
+      <p data-i18n="footerNote">Hearable, open source, geen audio-opslag op servers, standaard privé met code en pincode</p>
+      <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+        <a href="#hoe-het-werkt"
+          class="py-1.5 hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
+          data-i18n="navHow">Hoe het werkt</a>
+        <a href="#onderscheidend"
+          class="py-1.5 hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
+          data-i18n="navUnique">Waarom Hearable</a>
+        <a href="#situaties"
+          class="py-1.5 hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
           data-i18n="navSituations">Situaties</a>
+        <a href="#open-source"
+          class="py-1.5 hover:text-sky-400 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded"
+          data-i18n="navOpenSource">Open source</a>
       </div>
     </div>
   </footer>
@@ -594,12 +849,13 @@
           navHow: "How it works",
           navUnique: "Why Hearable",
           navSituations: "Use cases",
+          navOpenSource: "Open source",
           navJoin: "Join",
           navStart: "New conversation",
           toggleTheme: "Switch light or dark theme",
           heroBadge: "No app install · Private PIN room",
           heroTitle: "Live captions for every table conversation",
-          heroSub: "Hearable turns spoken words from one or more people at the table into a large, readable transcript on your screen. Each speaker gets their own name and color, so you always know who said what.",
+          heroSub: "Hearable turns spoken words from one or more people at the table into a large, readable transcript on your screen. Follow group conversations effortlessly in a noisy pub or meeting, and actively join in.",
           startBtn: "Start new conversation",
           joinJumpBtn: "Join as a speaker",
           trust1: "No app or account",
@@ -607,13 +863,16 @@
           trust3: "No server audio storage",
           previewLive: "Live",
           previewPin: "PIN 4829",
-          previewFontGroup: "Preview text size",
+          previewFontGroup: "Preview controls",
+          demoPause: "Pause",
+          demoPlay: "Play",
+          previewSpeakersLabel: "At table:",
           fontSmaller: "Smaller text size",
           fontLarger: "Larger text size",
-          mockLine1: "Shall we share the starter first and see what everyone wants next?",
-          mockLine2: "Sounds good. I'll have the bread with aioli, and sparkling water for me.",
+          mockLine1: "Shall we catch up here despite the music? I already connected my phone.",
+          mockLine2: "Great! I'm speaking into my own phone, so the background chatter won't get in the way.",
           mockSpeaker3: "You",
-          mockLine3: "Great, I can follow everything right away…",
+          mockLine3: "Awesome, I can read every word clearly and speak right back!",
           previewFooterLeft: "3 speakers connected",
           previewFooterRight: "Saved locally",
           howKicker: "How it works",
@@ -627,13 +886,19 @@
           step2MockTalk: "Talk",
           step2MockStd: "Standard",
           step2MockAi: "Local AI",
-          step3Title: "Read every turn by speaker",
-          step3Body: "Every sentence appears live on your screen with the speaker's name and color. Adjust the text size with A+ or save the transcript locally.",
+          step3Title: "Read along and speak back",
+          step3Body: "Every sentence appears live on your screen with the speaker's name and color. Adjust text size with A+, speak back from the reading screen, or save locally.",
           step3Mock1: "What time should we meet?",
-          step3Mock2: "At two o'clock by the entrance",
+          step3MockReply: "Speak back",
           diffKicker: "What sets Hearable apart",
           diffTitle: "Built for multi-person conversations, not a single shared mic",
           diffSub: "Standard captioning apps put one phone in the middle of the table and merge every voice together. Hearable takes a different approach.",
+          diagOldBadge: "Standard app",
+          diagOldHint: "1 shared microphone",
+          diagOldDesc: "Voices from the table and background noise in a pub or hall merge into one tangled block of text.",
+          diagNewBadge: "Hearable",
+          diagNewHint: "Own phone per speaker",
+          diagNewDesc: "Everyone speaks close to their own mic. You immediately see who said what, even in a noisy room.",
           feat1Title: "Clear speaker attribution",
           feat1Body: "Each person uses their own phone as a microphone. Hearable knows exactly who is speaking and labels every turn with their name and color.",
           feat2Title: "Privacy without audio storage",
@@ -664,27 +929,37 @@
           role1Body: "Stay in control of text size, room lock, and locally saved conversation transcripts.",
           role2Title: "For people at the table (speakers)",
           role2Body: "Scan the QR code, type your name, and start speaking without installing anything.",
-          sit1Title: "Around the dinner table",
-          sit1Body: "In a busy restaurant or at home with family, voices overlap quickly. Because everyone speaks into their own phone, you immediately see who made the joke or asked a question.",
-          sit2Title: "Medical or advisory visits",
-          sit2Body: "During an appointment with a doctor or advisor, you do not want to miss details. Start a PIN-protected room, read along live, and save the transcript locally afterward.",
-          sit3Title: "Small work or study meetings",
-          sit3Body: "At a meeting table without live captioning, colleagues scan the QR code in seconds. Lock the room once everyone has joined.",
-          sit4Title: "Quick chats on the go",
-          sit4Body: "Need to coordinate with someone in a noisy space? A single link or code is enough to read every word clearly.",
-          footerNote: "Hearable, no server-side audio storage, private by default via room code and PIN"
+          sit1Title: "In a pub or at a party",
+          sit1Body: "With music and chatter around you, it's easy to miss half the conversation. Because friends speak close to their own phone, you can share the laughs and join right in.",
+          sit2Title: "Around the dinner table",
+          sit2Body: "In a busy restaurant or at home with family, voices overlap quickly. Because everyone picks their own name and color, you immediately see who made the joke or asked a question.",
+          sit3Title: "Meetings & group gatherings",
+          sit3Body: "At a club evening, study group, or meeting without live captioning, participants scan the QR code in seconds. Lock the room once everyone has joined.",
+          sit4Title: "Medical or advisory visits",
+          sit4Body: "During an appointment with a doctor or advisor, you do not want to miss details. Start a PIN-protected room, read along live, and save the transcript locally afterward.",
+          osKicker: "Open source project",
+          osTitle: "Building accessible conversations together",
+          osBody: "Hearable is completely open source. Anyone can contribute: from deaf and hard-of-hearing people sharing real-world feedback to developers and designers making the app faster, clearer, and easier to use.",
+          osBtnRepo: "View on GitHub",
+          osBtnIssues: "Share an idea or feedback",
+          osCard1Title: "Transparent & non-profit",
+          osCard1Body: "The source code is public. Anyone can verify that no audio is stored and even self-host the app.",
+          osCard2Title: "Improved from real-world use",
+          osCard2Body: "Testing Hearable in a pub, meeting, or around the table? Your feedback guides the next improvements.",
+          footerNote: "Hearable, open source, no server-side audio storage, private by default via room code and PIN"
         },
         nl: {
           skipLink: "Ga naar hoofdinhoud",
           navHow: "Hoe het werkt",
           navUnique: "Waarom Hearable",
           navSituations: "Situaties",
+          navOpenSource: "Open source",
           navJoin: "Deelnemen",
           navStart: "Nieuw gesprek",
           toggleTheme: "Wissel licht of donker thema",
           heroBadge: "Geen app nodig · Privékamer met pincode",
           heroTitle: "Live ondertiteling voor elk gesprek aan tafel",
-          heroSub: "Hearable zet gesproken woorden van een of meer tafelgenoten direct om in een groot, leesbaar transcript op jouw scherm. Iedere spreker krijgt een eigen naam en kleur, zodat je zonder inspanning volgt wie wat zegt.",
+          heroSub: "Hearable zet gesproken woorden van een of meer tafelgenoten direct om in een groot, leesbaar transcript op jouw scherm. Zo volg je groepsgesprekken moeiteloos in de kroeg of tijdens een bijeenkomst en praat je actief mee.",
           startBtn: "Nieuw gesprek starten",
           joinJumpBtn: "Deelnemen als spreker",
           trust1: "Geen app of account",
@@ -692,13 +967,16 @@
           trust3: "Geen audio-opslag op server",
           previewLive: "Live",
           previewPin: "PIN 4829",
-          previewFontGroup: "Voorbeeld tekstgrootte",
+          previewFontGroup: "Voorbeeld bediening",
+          demoPause: "Pauze",
+          demoPlay: "Speel af",
+          previewSpeakersLabel: "Aan tafel:",
           fontSmaller: "Tekstgrootte kleiner",
           fontLarger: "Tekstgrootte groter",
-          mockLine1: "Zullen we eerst het voorgerecht delen en daarna kijken wat iedereen wil?",
-          mockLine2: "Goed idee. Ik neem het brood met aioli, en voor mij een spa rood.",
+          mockLine1: "Zullen we ondanks de muziek hier binnen even bijpraten? Ik heb mijn telefoon al gekoppeld.",
+          mockLine2: "Top! Ik praat in mijn eigen telefoon, dus het geroezemoes stoort niet.",
           mockSpeaker3: "Jij",
-          mockLine3: "Fijn, ik kan zo alles meteen meelezen…",
+          mockLine3: "Heerlijk, ik lees alles moeiteloos mee en kan zo ook terugpraten!",
           previewFooterLeft: "3 sprekers verbonden",
           previewFooterRight: "Lokaal opgeslagen",
           howKicker: "Zo werkt het",
@@ -712,13 +990,19 @@
           step2MockTalk: "Praten",
           step2MockStd: "Standaard",
           step2MockAi: "Lokale AI",
-          step3Title: "Lees elk woord per spreker",
-          step3Body: "Alle zinnen verschijnen live op jouw scherm met naam en kleur per persoon. Vergroot de tekst met A+ of sla het gesprek lokaal op.",
+          step3Title: "Lees mee en praat terug",
+          step3Body: "Alle zinnen verschijnen live op jouw scherm met naam en kleur per persoon. Vergroot de tekst met A+, praat zelf terug vanaf het leesscherm of sla het gesprek op.",
           step3Mock1: "Hoe laat spreken we af?",
-          step3Mock2: "Om twee uur bij de ingang",
+          step3MockReply: "Terugpraten",
           diffKicker: "Wat Hearable onderscheidt",
           diffTitle: "Gebouwd voor echte gesprekken, niet voor een enkele microfoon",
           diffSub: "Gewone ondertitelingsapps leggen een telefoon op tafel en mengen alle stemmen door elkaar. Hearable pakt dat anders aan.",
+          diagOldBadge: "Standaard app",
+          diagOldHint: "1 gedeelde microfoon",
+          diagOldDesc: "Stemmen van tafelgenoten en omgevingsgeluid in een kroeg of zaal smelten samen tot een onduidelijk tekstblok.",
+          diagNewBadge: "Hearable",
+          diagNewHint: "Eigen telefoon per spreker",
+          diagNewDesc: "Iedereen spreekt dicht bij de eigen microfoon. Jij ziet direct wie wat zegt, zelfs in een rumoerige ruimte.",
           feat1Title: "Duidelijk wie er spreekt",
           feat1Body: "Elke deelnemer gebruikt de eigen telefoon als microfoon. Daardoor weet Hearable precies wie aan het woord is en krijgt elke beurt een vaste kleur en naam.",
           feat2Title: "Privacy zonder audio-opslag",
@@ -749,15 +1033,24 @@
           role1Body: "Houd regie over tekstgrootte, kamerslot en lokaal opgeslagen gespreksverslagen.",
           role2Title: "Voor tafelgenoten (sprekers)",
           role2Body: "Scan de QR-code, typ je naam en praat direct mee zonder iets te installeren.",
-          sit1Title: "Aan de eettafel",
-          sit1Body: "In een druk restaurant of thuis met het gezin lopen stemmen door elkaar. Omdat iedereen zijn eigen naam kiest, zie je direct wie het grapje maakt of een vraag stelt.",
-          sit2Title: "Bij de arts of adviseur",
-          sit2Body: "Tijdens een medisch gesprek of adviesgesprek wil je geen detail missen. Start een privékamer, lees live mee en sla het verslag na afloop lokaal op je eigen apparaat op.",
-          sit3Title: "Overleg op werk of studie",
-          sit3Body: "In een kleine vergadering zonder beamer of ondertiteling scannen collega's snel de QR-code. De kamer vergrendel je zodra iedereen binnen is.",
-          sit4Title: "Onderweg of aan de balie",
-          sit4Body: "Even snel iets afstemmen met een begeleider of gesprekspartner in een rumoerige ruimte. Een link of code is genoeg om meteen mee te lezen.",
-          footerNote: "Hearable, geen audio-opslag op servers, standaard privé met code en pincode"
+          sit1Title: "In de kroeg of op een borrel",
+          sit1Body: "Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon praten, beleef je de gezelligheid en grappen gewoon weer mee.",
+          sit2Title: "Aan de eettafel",
+          sit2Body: "Thuis met familie of in een druk restaurant lopen stemmen door elkaar. Iedereen kiest een eigen naam en kleur, zodat je direct ziet wie het woord neemt.",
+          sit3Title: "Bijeenkomsten & overleg",
+          sit3Body: "Tijdens een verenigingsavond, studie of werkoverleg zonder ondertiteling scannen deelnemers snel de QR-code. De kamer vergrendel je zodra iedereen binnen is.",
+          sit4Title: "Bij de arts of adviseur",
+          sit4Body: "Tijdens een medisch of persoonlijk gesprek wil je geen detail missen. Start een privékamer, lees live mee en sla het verslag na afloop lokaal op je eigen apparaat op.",
+          osKicker: "Open source project",
+          osTitle: "Samen bouwen aan toegankelijke gesprekken",
+          osBody: "Hearable is volledig open source. Iedereen kan meedenken en meebouwen: van slechthorenden en doven die praktijkervaring delen tot ontwikkelaars en ontwerpers die de app nog sneller, duidelijker en gebruiksvriendelijker maken.",
+          osBtnRepo: "Bekijk op GitHub",
+          osBtnIssues: "Deel een idee of feedback",
+          osCard1Title: "Controleerbaar & zonder winstoogmerk",
+          osCard1Body: "De broncode is openbaar. Iedereen kan zien dat er geen audio wordt opgeslagen en de app zelf hosten.",
+          osCard2Title: "Verbeterd vanuit de praktijk",
+          osCard2Body: "Test je Hearable in de kroeg, tijdens een vergadering of aan tafel? Jouw feedback stuurt de volgende verbeteringen.",
+          footerNote: "Hearable, open source, geen audio-opslag op servers, standaard privé met code en pincode"
         }
       };
 
@@ -793,6 +1086,122 @@
       });
 
       applyPreviewSize();
+
+      // Interactive animated turn highlight in the hero preview
+      var turns = Array.prototype.slice.call(previewEl.querySelectorAll("[data-turn]"));
+      var pills = [
+        document.getElementById("pill-sp-0"),
+        document.getElementById("pill-sp-1"),
+        document.getElementById("pill-sp-2")
+      ];
+      var demoToggleBtn = document.getElementById("demoToggle");
+      var prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var demoPlaying = !prefersReduced;
+      var activeTurn = 2;
+      var demoTimer = null;
+
+      function renderTurn(idx) {
+        turns.forEach(function (el, i) {
+          var visible = !demoPlaying || i <= idx;
+          el.style.opacity = visible ? (i === idx ? "1" : "0.78") : "0.22";
+          if (i === idx && demoPlaying) {
+            el.classList.remove("anim-turn-in");
+            void el.offsetWidth;
+            el.classList.add("anim-turn-in");
+          }
+        });
+        pills.forEach(function (pill, i) {
+          if (!pill) return;
+          if (i === idx) {
+            pill.style.borderColor = "var(--sp-" + i + ")";
+            pill.style.transform = demoPlaying ? "scale(1.04)" : "none";
+          } else {
+            pill.style.borderColor = "var(--border)";
+            pill.style.transform = "none";
+          }
+        });
+      }
+
+      function updateDemoButton() {
+        var lang = document.documentElement.lang === "en" ? "en" : "nl";
+        demoToggleBtn.textContent = demoPlaying ? I18N[lang].demoPause : I18N[lang].demoPlay;
+      }
+
+      var compTableEl = document.getElementById("compTable");
+      function syncTableLabels() {
+        if (!compTableEl) return;
+        var lang = document.documentElement.lang === "en" ? "en" : "nl";
+        compTableEl.style.setProperty("--comp-col-hearable", '"' + "Hearable" + '"');
+        compTableEl.style.setProperty("--comp-col-other", '"' + I18N[lang].compColOther + '"');
+      }
+
+      var previewInView = true;
+
+      function stopDemoLoop() {
+        if (demoTimer) {
+          clearInterval(demoTimer);
+          demoTimer = null;
+        }
+      }
+
+      function syncDemoLoop() {
+        if (demoPlaying && previewInView && !document.hidden) {
+          if (!demoTimer) {
+            demoTimer = setInterval(function () {
+              activeTurn = (activeTurn + 1) % turns.length;
+              renderTurn(activeTurn);
+            }, 2600);
+          }
+        } else {
+          stopDemoLoop();
+        }
+      }
+
+      if ("IntersectionObserver" in window) {
+        var previewObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            previewInView = entry.isIntersecting;
+            syncDemoLoop();
+          });
+        }, { rootMargin: "100px" });
+        previewObserver.observe(previewEl);
+      }
+
+      document.addEventListener("visibilitychange", syncDemoLoop);
+
+      demoToggleBtn.addEventListener("click", function () {
+        demoPlaying = !demoPlaying;
+        updateDemoButton();
+        if (demoPlaying) {
+          activeTurn = (activeTurn + 1) % turns.length;
+          renderTurn(activeTurn);
+          syncDemoLoop();
+        } else {
+          stopDemoLoop();
+          turns.forEach(function (el) { el.style.opacity = "1"; });
+          pills.forEach(function (pill) {
+            if (pill) {
+              pill.style.borderColor = "var(--border)";
+              pill.style.transform = "none";
+            }
+          });
+        }
+      });
+
+      var langToggleBtn = document.getElementById("langToggle");
+      if (langToggleBtn) {
+        langToggleBtn.addEventListener("click", function () {
+          setTimeout(function () {
+            updateDemoButton();
+            syncTableLabels();
+          }, 0);
+        });
+      }
+
+      renderTurn(activeTurn);
+      updateDemoButton();
+      syncTableLabels();
+      syncDemoLoop();
     })();
   </script>
 </body>
