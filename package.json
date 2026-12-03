@@ -5,7 +5,7 @@
   "main": "src/server.js",
   "description": "Hearable — live speech transcription relay for people who are hard of hearing.",
   "scripts": {
-    "dev": "NODE_ENV=development bun --watch src/server.js",
+    "dev": "bun scripts/stop-port.js && NODE_ENV=development bun --watch src/server.js",
     "start": "bun src/server.js",
     "build:css": "bunx @tailwindcss/cli -i src/styles.css -o public/styles.css --minify",
     "typecheck": "tsc --noEmit"
