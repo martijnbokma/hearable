@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" class="scroll-smooth motion-reduce:scroll-auto scroll-pt-20">
 
 <head>
   <meta charset="utf-8">
@@ -66,6 +66,7 @@
       font-family: var(--cnl-serif);
       font-weight: 400;
       letter-spacing: -0.024em;
+      text-wrap: balance;
     }
 
     .cnl-mono {
@@ -237,7 +238,6 @@
       border-radius: 50%;
       border: 1px solid var(--cnl-accent);
       opacity: 0;
-      animation: cnl-ping 2.6s var(--cnl-ease) infinite;
     }
 
     @keyframes cnl-ping {
@@ -370,23 +370,26 @@
       border-radius: 999px;
       background: currentColor;
       opacity: 0.45;
-      animation: cnl-dot 1.1s ease-in-out infinite;
     }
-
-    .cnl-dot-bounce:nth-child(2) { animation-delay: 0.16s; }
-    .cnl-dot-bounce:nth-child(3) { animation-delay: 0.32s; }
 
     @keyframes cnl-dot {
       0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
       40% { transform: translateY(-3px); opacity: 1; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .cnl-badge-dot::after,
-      .cnl-dot-bounce {
-        animation: none;
+    @media (prefers-reduced-motion: no-preference) {
+      .cnl-badge-dot::after {
+        animation: cnl-ping 2.6s var(--cnl-ease) infinite;
       }
 
+      .cnl-dot-bounce {
+        animation: cnl-dot 1.1s ease-in-out infinite;
+      }
+      .cnl-dot-bounce:nth-child(2) { animation-delay: 0.16s; }
+      .cnl-dot-bounce:nth-child(3) { animation-delay: 0.32s; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
       .cnl-roll>span,
       .cnl-roll::after {
         transition: none;
@@ -429,6 +432,8 @@
           data-i18n="navUnique">Waarom Hearable</a>
         <a href="#situaties" class="cnl-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
           data-i18n="navSituations">Situaties</a>
+        <a href="#open-source" class="cnl-link focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+          data-i18n="navOpenSource">Open source</a>
       </nav>
 
       <div class="flex items-center gap-2.5">
@@ -482,6 +487,7 @@
       <a href="#luister-mee" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navDemo">Live demo</a>
       <a href="#onderscheidend" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navUnique">Waarom Hearable</a>
       <a href="#situaties" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navSituations">Situaties</a>
+      <a href="#open-source" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navOpenSource">Open source</a>
     </nav>
     <div class="mt-auto flex flex-col gap-3">
       <a href="/new" class="cnl-pill is-lg" data-i18n="startBtn">Nieuw gesprek starten</a>
@@ -570,14 +576,14 @@
             </div>
 
             <div data-depth="1"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#141210]/85 text-[#f8f5f0] text-xs backdrop-blur-md border border-white/15"
+              class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#141210]/85 text-[#f8f5f0] text-xs backdrop-blur-md border border-white/15"
               role="group" aria-label="Voorbeeld tekstgrootte" data-i18n-aria="previewFontGroup">
               <button id="previewFontDown" type="button"
-                class="cursor-pointer h-8 min-w-8 px-2 rounded-full hover:bg-white/15 transition-colors font-medium disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="cursor-pointer h-10 min-w-10 sm:h-8 sm:min-w-8 px-2 rounded-full hover:bg-white/15 transition-colors font-medium disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 aria-label="Tekstgrootte kleiner" data-i18n-aria="fontSmaller">A-</button>
               <span id="previewSizeLabel" class="text-[11px] cnl-mono opacity-80 px-1">16px</span>
               <button id="previewFontUp" type="button"
-                class="cursor-pointer h-8 min-w-8 px-2 rounded-full hover:bg-white/15 transition-colors font-medium disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="cursor-pointer h-10 min-w-10 sm:h-8 sm:min-w-8 px-2 rounded-full hover:bg-white/15 transition-colors font-medium disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 aria-label="Tekstgrootte groter" data-i18n-aria="fontLarger">A+</button>
             </div>
           </div>
@@ -653,7 +659,7 @@
                 <span class="text-[11px] cnl-mono text-[#5c5751]" data-i18n="previewFooterLeft">Naam &amp; kleur per
                   telefoon</span>
                 <button id="simNextBtn" type="button"
-                  class="cursor-pointer min-h-[36px] px-3.5 rounded-full bg-[#141210] hover:bg-[#2c2824] text-white text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  class="cursor-pointer min-h-[44px] sm:min-h-[36px] px-4 sm:px-3.5 rounded-full bg-[#141210] hover:bg-[#2c2824] text-white text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
                   data-i18n="simNextBtn">+ Simuleer volgende spreker</button>
               </div>
             </div>
@@ -669,6 +675,8 @@
                 data-scenario="1" aria-pressed="false" data-i18n="scChip1">Bij de arts</button>
               <button type="button" class="cnl-chip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 data-scenario="2" aria-pressed="false" data-i18n="scChip2">Overleg</button>
+              <button type="button" class="cnl-chip cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                data-scenario="3" aria-pressed="false" data-i18n="scChip3">In de kroeg</button>
             </div>
             <span class="text-xs text-white/90 cnl-mono" data-i18n="trust3">Geen audio-opslag op server</span>
           </div>
@@ -688,7 +696,7 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div class="lg:col-span-5 space-y-3" role="tablist" aria-label="Stappen" data-i18n-aria="stepsLabel">
-          <button type="button" role="tab" aria-selected="true"
+          <button id="step-tab-0" type="button" role="tab" aria-selected="true" aria-controls="step-panel-0" tabindex="0"
             class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
             data-step-tab="0">
             <div class="flex items-center gap-3 mb-1.5">
@@ -702,7 +710,7 @@
             </p>
           </button>
 
-          <button type="button" role="tab" aria-selected="false"
+          <button id="step-tab-1" type="button" role="tab" aria-selected="false" aria-controls="step-panel-1" tabindex="-1"
             class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
             data-step-tab="1">
             <div class="flex items-center gap-3 mb-1.5">
@@ -716,7 +724,7 @@
             </p>
           </button>
 
-          <button type="button" role="tab" aria-selected="false"
+          <button id="step-tab-2" type="button" role="tab" aria-selected="false" aria-controls="step-panel-2" tabindex="-1"
             class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
             data-step-tab="2">
             <div class="flex items-center gap-3 mb-1.5">
@@ -739,14 +747,14 @@
               <path d="M0 520 L0 360 Q280 310 560 355 T900 330 L900 520 Z" fill="#8a5868" />
               <path d="M0 520 L0 440 Q320 410 640 440 T900 420 L900 520 Z" fill="#4f3646" />
             </svg>
-            <img class="cnl-img" alt=""
+            <img class="cnl-img" alt="" loading="lazy" decoding="async"
               src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&q=72&w=1800"
               onload="this.classList.add('is-loaded')">
           </div>
           <div class="cnl-vista-shade" aria-hidden="true"></div>
 
           <!-- Panel 0: Interactive Room Invite Card -->
-          <div data-step-panel="0" class="w-full max-w-md bg-white text-[#141210] rounded-2xl p-6 shadow-2xl space-y-4">
+          <div id="step-panel-0" role="tabpanel" aria-labelledby="step-tab-0" data-step-panel="0" class="w-full max-w-md bg-white text-[#141210] rounded-2xl p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between">
               <span class="cnl-mono text-xs uppercase tracking-wider text-[#5c5751]" data-i18n="step1MockTitle">Privékamer klaar</span>
               <span class="cnl-mono text-xs px-2.5 py-1 rounded-full bg-[#f1ece4] font-medium" data-i18n="previewPin">PIN 4829</span>
@@ -775,7 +783,7 @@
           </div>
 
           <!-- Panel 1: Interactive Speaker Dock Simulation -->
-          <div data-step-panel="1" class="hidden w-full max-w-md bg-[#141210] text-[#f8f5f0] rounded-2xl p-6 shadow-2xl space-y-4 border border-white/10">
+          <div id="step-panel-1" role="tabpanel" aria-labelledby="step-tab-1" data-step-panel="1" class="hidden w-full max-w-md bg-[#141210] text-[#f8f5f0] rounded-2xl p-6 shadow-2xl space-y-4 border border-white/10">
             <div class="flex items-center justify-between text-xs text-[#a89f96]">
               <span class="inline-flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-[#2dd4bf]" aria-hidden="true"></span>
@@ -803,7 +811,7 @@
           </div>
 
           <!-- Panel 2: Multi-Speaker Transcript -->
-          <div data-step-panel="2" class="hidden w-full max-w-md bg-white text-[#141210] rounded-2xl p-6 shadow-2xl space-y-3.5">
+          <div id="step-panel-2" role="tabpanel" aria-labelledby="step-tab-2" data-step-panel="2" class="hidden w-full max-w-md bg-white text-[#141210] rounded-2xl p-6 shadow-2xl space-y-3.5">
             <div class="flex items-center justify-between text-xs text-[#5c5751]">
               <span class="cnl-mono uppercase tracking-wider" data-i18n="previewLive">Live</span>
               <span class="cnl-mono">30px · A+</span>
@@ -839,7 +847,7 @@
               <path d="M0 620 L0 330 Q300 260 640 320 T1200 290 L1200 620 Z" fill="#b9767a" />
               <path d="M0 620 L0 440 Q360 390 760 440 T1200 410 L1200 620 Z" fill="#4f3646" />
             </svg>
-            <img class="cnl-img" alt=""
+            <img class="cnl-img" alt="" loading="lazy" decoding="async"
               src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=72&w=2000"
               onload="this.classList.add('is-loaded')">
           </div>
@@ -957,10 +965,11 @@
         <div data-reveal class="rounded-2xl overflow-hidden border"
           style="background: var(--cnl-card); border-color: var(--cnl-line);">
           <div class="px-6 py-4 border-b" style="border-color: var(--cnl-line);">
-            <h3 class="text-base font-semibold" data-i18n="compTitle">Het verschil in een oogopslag</h3>
+            <h3 id="compTableTitle" class="text-base font-semibold" data-i18n="compTitle">Het verschil in een oogopslag</h3>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
+          <div tabindex="0" role="region" aria-labelledby="compTableTitle"
+            class="table-wrapper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]">
+            <table id="compTable" class="comp-table w-full text-left text-sm">
               <thead>
                 <tr class="border-b" style="border-color: var(--cnl-line); background: var(--cnl-card-elev);">
                   <th scope="col" class="px-6 py-3.5 font-medium" style="color: var(--cnl-mute);"
@@ -1036,10 +1045,10 @@
           <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <article data-reveal class="rounded-2xl p-6 space-y-2.5 border"
               style="background: var(--cnl-card); border-color: var(--cnl-line);">
-              <h3 class="font-semibold text-base" data-i18n="sit1Title">Aan de eettafel</h3>
+              <h3 class="font-semibold text-base" data-i18n="sit1Title">In de kroeg of op een borrel</h3>
               <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit1Body">
-                In een druk restaurant of thuis met het gezin lopen stemmen door elkaar. Omdat iedereen zijn eigen naam
-                kiest, zie je direct wie het grapje maakt of een vraag stelt.
+                Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon
+                praten, beleef je de gezelligheid en grappen weer mee en praat je zelf terug.
               </p>
             </article>
 
@@ -1074,6 +1083,52 @@
       </div>
     </section>
 
+    <!-- Open Source Community Section -->
+    <section id="open-source" class="py-20 sm:py-28 border-t" style="border-color: var(--cnl-line);">
+      <div class="max-w-6xl mx-auto px-5 sm:px-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <p class="cnl-kicker" data-i18n="osKicker">Open source project</p>
+            <h2 class="cnl-serif text-4xl sm:text-5xl leading-[1.06]" data-scrub data-i18n="osTitle">
+              Samen bouwen aan toegankelijke gesprekken
+            </h2>
+            <p class="text-base leading-relaxed max-w-2xl" style="color: var(--cnl-mute);" data-i18n="osBody">
+              Hearable is volledig open source. Iedereen kan meedenken en bijdragen: van slechthorenden en doven die
+              praktijkervaring delen tot ontwikkelaars en ontwerpers die de app steeds gebruiksvriendelijker maken.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
+                class="cnl-pill is-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]">
+                <span class="cnl-roll" data-roll="osBtnRepo" data-t="Bekijk op GitHub"><span data-i18n="osBtnRepo">Bekijk op GitHub</span></span>
+              </a>
+              <a href="https://github.com/martijnbokma/hearable/issues" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center h-[46px] px-6 rounded-full border text-sm font-medium transition-colors hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                style="background: var(--cnl-soft); border-color: var(--cnl-line);" data-i18n="osBtnIssues">
+                Deel een idee of feedback
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3" data-reveal>
+            <div class="rounded-2xl p-6 space-y-1.5 border"
+              style="background: var(--cnl-card); border-color: var(--cnl-line);">
+              <h3 class="text-sm font-semibold" data-i18n="osCard1Title">Controleerbaar &amp; zonder winstoogmerk</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="osCard1Body">
+                De broncode is openbaar. Iedereen kan controleren dat er geen audio wordt opgeslagen en de app zelf hosten.
+              </p>
+            </div>
+            <div class="rounded-2xl p-6 space-y-1.5 border"
+              style="background: var(--cnl-card); border-color: var(--cnl-line);">
+              <h3 class="text-sm font-semibold" data-i18n="osCard2Title">Verbeterd vanuit de praktijk</h3>
+              <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="osCard2Body">
+                Test je Hearable in de kroeg, tijdens een bijeenkomst of aan tafel? Jouw feedback stuurt de volgende stap.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Night-Sky CTA Vista -->
     <section class="max-w-7xl mx-auto px-4 sm:px-7 pb-20 sm:pb-24">
       <div class="cnl-vista cnl-cta-vista px-6 py-20 sm:py-28 text-center text-[#f8f5f0]">
@@ -1087,7 +1142,7 @@
             <path d="M0 520 L0 360 Q260 300 540 350 T1200 325 L1200 520 Z" fill="#241c18" />
             <path d="M0 520 L0 430 Q340 390 680 430 T1200 405 L1200 520 Z" fill="#16110f" />
           </svg>
-          <img class="cnl-img" alt=""
+          <img class="cnl-img" alt="" loading="lazy" decoding="async"
             src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=72&w=2200"
             onload="this.classList.add('is-loaded')">
         </div>
@@ -1130,6 +1185,7 @@
         <a href="#luister-mee" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navDemo">Live demo</a>
         <a href="#onderscheidend" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navUnique">Waarom Hearable</a>
         <a href="#situaties" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navSituations">Situaties</a>
+        <a href="#open-source" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navOpenSource">Open source</a>
       </div>
     </div>
     <div class="max-w-6xl mx-auto mt-6 text-center overflow-hidden">
@@ -1146,6 +1202,7 @@
           navDemo: "Live demo",
           navUnique: "Why Hearable",
           navSituations: "Use cases",
+          navOpenSource: "Open source",
           navJoin: "Join",
           navStart: "New conversation",
           toggleTheme: "Switch light or dark theme",
@@ -1171,6 +1228,7 @@
           scChip0: "At the table",
           scChip1: "At the doctor",
           scChip2: "Meeting",
+          scChip3: "At the pub",
           simNextBtn: "+ Simulate next speaker",
           typingLabel: "is typing…",
           stepsLabel: "Steps",
@@ -1238,14 +1296,23 @@
           role1Body: "Stay in control of text size, room lock, and locally saved conversation transcripts.",
           role2Title: "For people at the table (speakers)",
           role2Body: "Scan the QR code, type your name, and start speaking without installing anything.",
-          sit1Title: "Around the dinner table",
-          sit1Body: "In a busy restaurant or at home with family, voices overlap quickly. Because everyone speaks into their own phone, you immediately see who made the joke or asked a question.",
+          sit1Title: "In a pub or at a party",
+          sit1Body: "With music and chatter around you, it's easy to miss half the conversation. Because friends speak close to their own phone, you share the laughs and speak right back.",
           sit2Title: "Medical or advisory visits",
           sit2Body: "During an appointment with a doctor or advisor, you do not want to miss details. Start a PIN-protected room, read along live, and save the transcript locally afterward.",
           sit3Title: "Small work or study meetings",
           sit3Body: "At a meeting table without live captioning, colleagues scan the QR code in seconds. Lock the room once everyone has joined.",
           sit4Title: "Quick chats on the go",
           sit4Body: "Need to coordinate with someone in a noisy space? A single link or code is enough to read every word clearly.",
+          osKicker: "Open source project",
+          osTitle: "Building accessible conversations together",
+          osBody: "Hearable is completely open source. Anyone can contribute: from deaf and hard-of-hearing people sharing real-world feedback to developers and designers making the app easier to use.",
+          osBtnRepo: "View on GitHub",
+          osBtnIssues: "Share an idea or feedback",
+          osCard1Title: "Transparent & non-profit",
+          osCard1Body: "The source code is public. Anyone can verify that no audio is stored and even self-host the app.",
+          osCard2Title: "Improved from real-world use",
+          osCard2Body: "Testing Hearable in a pub, meeting, or around the table? Your feedback guides the next step.",
           ctaKicker: "Start right away",
           ctaTitle: "Follow every conversation without strain",
           ctaBody: "Open a private reading room on your screen and let people at the table join in seconds via QR code.",
@@ -1257,6 +1324,7 @@
           navDemo: "Live demo",
           navUnique: "Waarom Hearable",
           navSituations: "Situaties",
+          navOpenSource: "Open source",
           navJoin: "Deelnemen",
           navStart: "Nieuw gesprek",
           toggleTheme: "Wissel licht of donker thema",
@@ -1282,6 +1350,7 @@
           scChip0: "Aan tafel",
           scChip1: "Bij de arts",
           scChip2: "Overleg",
+          scChip3: "In de kroeg",
           simNextBtn: "+ Simuleer volgende spreker",
           typingLabel: "is aan het typen…",
           stepsLabel: "Stappen",
@@ -1349,14 +1418,23 @@
           role1Body: "Houd regie over tekstgrootte, kamerslot en lokaal opgeslagen gespreksverslagen.",
           role2Title: "Voor tafelgenoten (sprekers)",
           role2Body: "Scan de QR-code, typ je naam en praat direct mee zonder iets te installeren.",
-          sit1Title: "Aan de eettafel",
-          sit1Body: "In een druk restaurant of thuis met het gezin lopen stemmen door elkaar. Omdat iedereen zijn eigen naam kiest, zie je direct wie het grapje maakt of een vraag stelt.",
+          sit1Title: "In de kroeg of op een borrel",
+          sit1Body: "Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon praten, beleef je de gezelligheid en grappen weer mee en praat je zelf terug.",
           sit2Title: "Bij de arts of adviseur",
           sit2Body: "Tijdens een medisch gesprek of adviesgesprek wil je geen detail missen. Start een privékamer, lees live mee en sla het verslag na afloop lokaal op je eigen apparaat op.",
           sit3Title: "Overleg op werk of studie",
           sit3Body: "In een kleine vergadering zonder beamer of ondertiteling scannen collega's snel de QR-code. De kamer vergrendel je zodra iedereen binnen is.",
           sit4Title: "Onderweg of aan de balie",
           sit4Body: "Even snel iets afstemmen met een begeleider of gesprekspartner in een rumoerige ruimte. Een link of code is genoeg om meteen mee te lezen.",
+          osKicker: "Open source project",
+          osTitle: "Samen bouwen aan toegankelijke gesprekken",
+          osBody: "Hearable is volledig open source. Iedereen kan meedenken en bijdragen: van slechthorenden en doven die praktijkervaring delen tot ontwikkelaars en ontwerpers die de app steeds gebruiksvriendelijker maken.",
+          osBtnRepo: "Bekijk op GitHub",
+          osBtnIssues: "Deel een idee of feedback",
+          osCard1Title: "Controleerbaar & zonder winstoogmerk",
+          osCard1Body: "De broncode is openbaar. Iedereen kan controleren dat er geen audio wordt opgeslagen en de app zelf hosten.",
+          osCard2Title: "Verbeterd vanuit de praktijk",
+          osCard2Body: "Test je Hearable in de kroeg, tijdens een bijeenkomst of aan tafel? Jouw feedback stuurt de volgende stap.",
           ctaKicker: "Direct starten",
           ctaTitle: "Volg elk gesprek zonder inspanning",
           ctaBody: "Open een privékamer op jouw scherm en laat tafelgenoten binnen enkele seconden meedoen via QR-code.",
@@ -1386,6 +1464,13 @@
             s1: "Bram", l1: "Als we het ontwerp vrijdag afronden, kan het team maandag testen.",
             s2: "Noor", l2: "Ik pak de mobiele weergave op, dan lopen we maandag alles door.",
             s4: "Koen", l4: "Top, ik laat de kamer open zodat Tessa ook kan aansluiten."
+          },
+          {
+            alert: "In een drukke kroeg met muziek om je heen praat iedereen dicht bij zijn eigen telefoon.",
+            voice: "\"Ik lees alles moeiteloos mee!\"",
+            s1: "Sanne", l1: "Wat willen jullie drinken? Ik loop zo even naar de bar.",
+            s2: "Jij", l2: "Doe mij maar een spa rood! Fijn dat ik zo gewoon mee kan praten.",
+            s4: "Mark", l4: "Ik loop wel met je mee, Sanne!"
           }
         ],
         en: [
@@ -1409,6 +1494,13 @@
             s1: "Bram", l1: "If we wrap up the design on Friday, the team can test on Monday.",
             s2: "Noor", l2: "I'll handle the mobile layout so we can review everything Monday.",
             s4: "Koen", l4: "Great, I'll leave the room unlocked so Tessa can still join."
+          },
+          {
+            alert: "In a noisy pub with music playing, everyone speaks close to their own phone.",
+            voice: "\"I can follow everything clearly!\"",
+            s1: "Sanne", l1: "What would everyone like to drink? I'm heading to the bar.",
+            s2: "You", l2: "Sparkling water for me! Great that I can join right in like this.",
+            s4: "Mark", l4: "I'll come help you carry them, Sanne!"
           }
         ]
       };
@@ -1571,12 +1663,46 @@
         renderCallLines();
       });
 
+      var compTableEl = document.getElementById("compTable");
+      function syncTableLabels() {
+        if (!compTableEl) return;
+        compTableEl.style.setProperty("--comp-col-hearable", '"Hearable"');
+        compTableEl.style.setProperty("--comp-col-other", '"' + currentDict.compColOther + '"');
+      }
+
+      var scrubTriggers = [];
+      function splitScrubWords() {
+        document.querySelectorAll("[data-scrub]").forEach(function (el) {
+          var words = (el.textContent || "").trim().split(/\s+/);
+          el.innerHTML = words.map(function (w) {
+            return '<span data-word style="display:inline-block;margin-right:0.24em">' + Hearable.escapeHtml(w) + "</span>";
+          }).join("");
+        });
+      }
+
+      function setupScrubTriggers() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        while (scrubTriggers.length) {
+          var st = scrubTriggers.pop();
+          if (st) st.kill();
+        }
+        document.querySelectorAll("[data-scrub]").forEach(function (h) {
+          var tw = gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
+          if (tw && tw.scrollTrigger) scrubTriggers.push(tw.scrollTrigger);
+        });
+        ScrollTrigger.refresh();
+      }
+
       Hearable.initTheme(document.getElementById("themeToggle"));
       var heroChatStarted = false;
       Hearable.initI18n(I18N, document.getElementById("langToggle"), function (lang, dict) {
         currentLang = lang;
         currentDict = dict;
         updateRolls();
+        syncTableLabels();
+        splitScrubWords();
+        setupScrubTriggers();
         renderScenario(true);
         renderCallLines();
         callPlayText.textContent = callPlaying ? currentDict.callPause : currentDict.callPlay;
@@ -1654,13 +1780,33 @@
       applyPreviewSize();
 
       // Interactive 3-step Canvas + Mini Speaker Demo
-      var stepTabs = document.querySelectorAll("[data-step-tab]");
+      var stepTabs = Array.prototype.slice.call(document.querySelectorAll("[data-step-tab]"));
       var stepPanels = document.querySelectorAll("[data-step-panel]");
-      stepTabs.forEach(function (tab) {
+      function activateStepTab(idx, focusTab) {
+        stepTabs.forEach(function (tBtn) {
+          var match = tBtn.getAttribute("data-step-tab") === idx;
+          tBtn.setAttribute("aria-selected", match ? "true" : "false");
+          tBtn.setAttribute("tabindex", match ? "0" : "-1");
+          if (match && focusTab) tBtn.focus();
+        });
+        stepPanels.forEach(function (panel) {
+          panel.classList.toggle("hidden", panel.getAttribute("data-step-panel") !== idx);
+        });
+      }
+      stepTabs.forEach(function (tab, i) {
         tab.addEventListener("click", function () {
-          var idx = tab.getAttribute("data-step-tab");
-          stepTabs.forEach(function (tBtn) { tBtn.setAttribute("aria-selected", tBtn.getAttribute("data-step-tab") === idx ? "true" : "false"); });
-          stepPanels.forEach(function (panel) { panel.classList.toggle("hidden", panel.getAttribute("data-step-panel") !== idx); });
+          activateStepTab(tab.getAttribute("data-step-tab"), false);
+        });
+        tab.addEventListener("keydown", function (ev) {
+          var nextIdx = null;
+          if (ev.key === "ArrowDown" || ev.key === "ArrowRight") nextIdx = (i + 1) % stepTabs.length;
+          else if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") nextIdx = (i - 1 + stepTabs.length) % stepTabs.length;
+          else if (ev.key === "Home") nextIdx = 0;
+          else if (ev.key === "End") nextIdx = stepTabs.length - 1;
+          if (nextIdx !== null) {
+            ev.preventDefault();
+            activateStepTab(stepTabs[nextIdx].getAttribute("data-step-tab"), true);
+          }
         });
       });
 
@@ -1725,23 +1871,53 @@
         lastY = y;
       }, { passive: true });
 
-      // Mobile drawer
+      // Mobile drawer with focus trap & background inert state
       var mobileSheet = document.getElementById("mobileSheet");
       var menuOpenBtn = document.getElementById("menuOpenBtn");
       var menuCloseBtn = document.getElementById("menuCloseBtn");
-      function openMenu() { mobileSheet.classList.remove("hidden"); menuOpenBtn.setAttribute("aria-expanded", "true"); menuCloseBtn.focus(); }
-      function closeMenu() { if (mobileSheet.classList.contains("hidden")) return; mobileSheet.classList.add("hidden"); menuOpenBtn.setAttribute("aria-expanded", "false"); menuOpenBtn.focus(); }
+      var mainContentEl = document.getElementById("main-content");
+      var footerEl = document.querySelector("footer");
+      function setBackgroundInert(on) {
+        [siteNav, mainContentEl, footerEl].forEach(function (el) {
+          if (el) el.inert = on;
+        });
+        document.body.style.overflow = on ? "hidden" : "";
+      }
+      function openMenu() {
+        mobileSheet.classList.remove("hidden");
+        menuOpenBtn.setAttribute("aria-expanded", "true");
+        setBackgroundInert(true);
+        menuCloseBtn.focus();
+      }
+      function closeMenu() {
+        if (mobileSheet.classList.contains("hidden")) return;
+        mobileSheet.classList.add("hidden");
+        menuOpenBtn.setAttribute("aria-expanded", "false");
+        setBackgroundInert(false);
+        menuOpenBtn.focus();
+      }
       menuOpenBtn.addEventListener("click", openMenu);
       menuCloseBtn.addEventListener("click", closeMenu);
       document.querySelectorAll(".mobile-nav-link").forEach(function (l) { l.addEventListener("click", closeMenu); });
-      document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && !mobileSheet.classList.contains("hidden")) closeMenu(); });
-
-      // Word-wrap helper for scroll-scrubbed headings
-      document.querySelectorAll("[data-scrub]").forEach(function (el) {
-        var words = (el.textContent || "").trim().split(/\s+/);
-        el.innerHTML = words.map(function (w) {
-          return '<span data-word style="display:inline-block;margin-right:0.24em">' + w + "</span>";
-        }).join("");
+      document.addEventListener("keydown", function (ev) {
+        if (mobileSheet.classList.contains("hidden")) return;
+        if (ev.key === "Escape") {
+          closeMenu();
+          return;
+        }
+        if (ev.key === "Tab") {
+          var focusables = Array.prototype.slice.call(mobileSheet.querySelectorAll("a[href], button:not([disabled])"));
+          if (!focusables.length) return;
+          var first = focusables[0];
+          var last = focusables[focusables.length - 1];
+          if (ev.shiftKey && document.activeElement === first) {
+            ev.preventDefault();
+            last.focus();
+          } else if (!ev.shiftKey && document.activeElement === last) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
       });
 
       // GSAP + ScrollTrigger (matching cairn-agents-landing)
@@ -1798,9 +1974,7 @@
             if (m) gsap.fromTo(m, { yPercent: -6 }, { yPercent: 6, ease: "none", scrollTrigger: { trigger: v, start: "top bottom", end: "bottom top", scrub: true } });
           });
 
-          document.querySelectorAll("[data-scrub]").forEach(function (h) {
-            gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
-          });
+          setupScrubTriggers();
 
           var reveals = document.querySelectorAll("[data-reveal]");
           gsap.set(reveals, { autoAlpha: 0, y: 24 });
