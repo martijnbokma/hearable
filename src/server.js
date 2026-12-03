@@ -193,6 +193,32 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const mediaMatch = url.pathname.match(/^\/media\/([a-z0-9._-]+)$/i);
+  if (mediaMatch) {
+    const fileName = mediaMatch[1];
+    const ext = path.extname(fileName).toLowerCase();
+    const mimeTypes = {
+      '.svg': 'image/svg+xml; charset=utf-8',
+      '.webp': 'image/webp',
+      '.avif': 'image/avif',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.jpeg': 'image/jpeg',
+      '.mp4': 'video/mp4',
+    };
+    const contentType = mimeTypes[ext];
+    if (contentType) {
+      const mediaPath = path.join(PUBLIC_DIR, 'media', fileName);
+      if (fs.existsSync(mediaPath)) {
+        res.writeHead(200, {
+          'Content-Type': contentType,
+          'Cache-Control': IS_DEV ? 'no-store' : 'public, max-age=86400',
+        }).end(fs.readFileSync(mediaPath));
+        return;
+      }
+    }
+  }
+
   const roomMatch = url.pathname.match(/^\/r\/([^/]+)$/);
   if (roomMatch) {
     const roomId = roomMatch[1];

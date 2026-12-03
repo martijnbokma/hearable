@@ -1,0 +1,89 @@
+{
+  "outDir": "public/media",
+  "style": "warm tungsten and natural evening light, rich espresso shadows (#100d0b), subtle amber and ember highlights (#d9480f), natural skin tones, editorial photography, unposed, real-world materials, no text, no logos, no watermark",
+  "slots": [
+    {
+      "id": "hero-vista",
+      "prompt": "Four friends having an animated conversation around a wooden restaurant table, viewed from the seat of a person reading captions on a tablet, warm evening bistro lighting, soft bokeh in background, 35mm, shallow depth of field",
+      "aspect": "16:9",
+      "file": "hero-vista.webp",
+      "video": {
+        "mode": "loop",
+        "motion": "subtle candlelight flicker and gentle natural movement of hands at the table",
+        "file": "hero-vista.mp4"
+      }
+    },
+    {
+      "id": "steps-vista",
+      "prompt": "Over-the-shoulder view of a person at a wooden cafe table holding a smartphone to scan a screen across the table, warm afternoon window light, calm editorial composition, negative space in center",
+      "aspect": "16:9",
+      "file": "steps-vista.webp",
+      "video": {
+        "mode": "once",
+        "motion": "gentle camera push-in toward the table as warm sunlight shifts across the wood",
+        "file": "steps-vista.mp4"
+      }
+    },
+    {
+      "id": "demo-vista",
+      "prompt": "Three people sitting around a small round table in a quiet sunlit living room, candid mid-conversation, warm neutral walls, soft depth of field, 50mm lens",
+      "aspect": "16:9",
+      "file": "demo-vista.webp"
+    },
+    {
+      "id": "cta-vista",
+      "prompt": "Two people having a calm evening conversation across a dimly lit wooden table, warm amber lamp glow against deep espresso shadows, plenty of dark negative space in the center for white typography",
+      "aspect": "16:9",
+      "file": "cta-vista.webp",
+      "video": {
+        "mode": "loop",
+        "motion": "slow drift of warm ambient light across the table surface",
+        "file": "cta-vista.mp4"
+      }
+    },
+    {
+      "id": "sit-pub",
+      "prompt": "Small group of friends smiling and talking in a cozy neighborhood pub, warm amber pendant lights, one person speaking comfortably near their phone, candid 35mm photography",
+      "aspect": "4:3",
+      "file": "sit-pub.webp",
+      "video": {
+        "mode": "hover",
+        "motion": "subtle ambient warmth and gentle movement in the background",
+        "file": "sit-pub.mp4"
+      }
+    },
+    {
+      "id": "sit-doctor",
+      "prompt": "Doctor and patient sitting calmly across a wooden desk in a bright modern consultation room, attentive conversation, soft daylight through blinds, warm neutral tones",
+      "aspect": "4:3",
+      "file": "sit-doctor.webp",
+      "video": {
+        "mode": "hover",
+        "motion": "soft natural daylight shifting gently across the desk",
+        "file": "sit-doctor.mp4"
+      }
+    },
+    {
+      "id": "sit-meeting",
+      "prompt": "Three colleagues around a compact wooden meeting table with notebooks and phones, engaged in a focused small-group discussion, soft natural office light",
+      "aspect": "4:3",
+      "file": "sit-meeting.webp",
+      "video": {
+        "mode": "hover",
+        "motion": "subtle parallax drift across the meeting table",
+        "file": "sit-meeting.mp4"
+      }
+    },
+    {
+      "id": "sit-onthego",
+      "prompt": "Two people having a clear conversation at a bright wooden coffee counter, holding a smartphone between them, warm morning light, shallow depth of field",
+      "aspect": "4:3",
+      "file": "sit-onthego.webp",
+      "video": {
+        "mode": "hover",
+        "motion": "gentle steam rising from a coffee cup on the counter",
+        "file": "sit-onthego.mp4"
+      }
+    }
+  ]
+}

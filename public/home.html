@@ -283,11 +283,17 @@
       height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 1s ease;
+      transition: opacity 0.65s var(--cnl-ease);
     }
 
     .cnl-img.is-loaded {
       opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cnl-img {
+        transition: none;
+      }
     }
 
     .cnl-vista-shade {
@@ -295,7 +301,7 @@
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(16, 13, 11, 0.14) 0%, rgba(16, 13, 11, 0.48) 100%);
+      background: linear-gradient(180deg, rgba(16, 13, 11, 0.22) 0%, rgba(16, 13, 11, 0.62) 100%);
     }
 
     /* Scenario Chips inside Vista */
@@ -558,9 +564,14 @@
                 <path d="M0 720 L0 510 Q360 465 760 515 T1440 480 L1440 720 Z" fill="#8a5868" />
                 <path d="M0 720 L0 595 Q420 560 880 600 T1440 575 L1440 720 Z" fill="#4f3646" />
               </svg>
-              <img class="cnl-img" alt=""
-                src="https://images.unsplash.com/photo-1500964757637-c85e8a162699?auto=format&fit=crop&q=72&w=2200"
+              <img id="heroBgImg" class="cnl-img" alt="Friends having a conversation around a dinner table"
+                data-media="hero-vista"
+                data-prompt="Four friends having an animated conversation around a wooden restaurant table, viewed from the seat of a person reading captions on a tablet, warm evening bistro lighting, soft bokeh in background, 35mm, shallow depth of field"
+                width="1600" height="900" fetchpriority="high" decoding="async"
+                src="/media/hero-vista.webp"
                 onload="this.classList.add('is-loaded')">
+              <img id="heroBgImgAlt" class="cnl-img" alt="" aria-hidden="true"
+                width="1600" height="900" decoding="async">
             </div>
           </div>
           <div class="cnl-vista-shade" aria-hidden="true"></div>
@@ -747,8 +758,11 @@
               <path d="M0 520 L0 360 Q280 310 560 355 T900 330 L900 520 Z" fill="#8a5868" />
               <path d="M0 520 L0 440 Q320 410 640 440 T900 420 L900 520 Z" fill="#4f3646" />
             </svg>
-            <img class="cnl-img" alt="" loading="lazy" decoding="async"
-              src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&q=72&w=1800"
+            <img class="cnl-img" alt="Scanning a QR code across a cafe table"
+              data-media="steps-vista"
+              data-prompt="Over-the-shoulder view of a person at a wooden cafe table holding a smartphone to scan a screen across the table, warm afternoon window light, calm editorial composition, negative space in center"
+              width="1280" height="720" loading="lazy" decoding="async"
+              src="/media/steps-vista.webp"
               onload="this.classList.add('is-loaded')">
           </div>
           <div class="cnl-vista-shade" aria-hidden="true"></div>
@@ -847,8 +861,11 @@
               <path d="M0 620 L0 330 Q300 260 640 320 T1200 290 L1200 620 Z" fill="#b9767a" />
               <path d="M0 620 L0 440 Q360 390 760 440 T1200 410 L1200 620 Z" fill="#4f3646" />
             </svg>
-            <img class="cnl-img" alt="" loading="lazy" decoding="async"
-              src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&q=72&w=2000"
+            <img class="cnl-img" alt="Three people talking around a round table"
+              data-media="demo-vista"
+              data-prompt="Three people sitting around a small round table in a quiet sunlit living room, candid mid-conversation, warm neutral walls, soft depth of field, 50mm lens"
+              width="1280" height="720" loading="lazy" decoding="async"
+              src="/media/demo-vista.webp"
               onload="this.classList.add('is-loaded')">
           </div>
           <div class="cnl-vista-shade" aria-hidden="true"></div>
@@ -1043,40 +1060,76 @@
           </div>
 
           <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <article data-reveal class="rounded-2xl p-6 space-y-2.5 border"
+            <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
               style="background: var(--cnl-card); border-color: var(--cnl-line);">
-              <h3 class="font-semibold text-base" data-i18n="sit1Title">In de kroeg of op een borrel</h3>
-              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit1Body">
-                Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon
-                praten, beleef je de gezelligheid en grappen weer mee en praat je zelf terug.
-              </p>
+              <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <img class="w-full h-full object-cover" alt="Friends smiling and talking in a cozy pub"
+                  data-media="sit-pub"
+                  data-prompt="Small group of friends smiling and talking in a cozy neighborhood pub, warm amber pendant lights, one person speaking comfortably near their phone, candid 35mm photography"
+                  width="800" height="600" loading="lazy" decoding="async"
+                  src="/media/sit-pub.webp">
+              </div>
+              <div class="p-6 space-y-2.5">
+                <h3 class="font-semibold text-base" data-i18n="sit1Title">In de kroeg of op een borrel</h3>
+                <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit1Body">
+                  Met muziek en geroezemoes om je heen mis je al snel de helft. Omdat vrienden dicht bij hun eigen telefoon
+                  praten, beleef je de gezelligheid en grappen weer mee en praat je zelf terug.
+                </p>
+              </div>
             </article>
 
-            <article data-reveal class="rounded-2xl p-6 space-y-2.5 border"
+            <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
               style="background: var(--cnl-card); border-color: var(--cnl-line);">
-              <h3 class="font-semibold text-base" data-i18n="sit2Title">Bij de arts of adviseur</h3>
-              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit2Body">
-                Tijdens een medisch gesprek of adviesgesprek wil je geen detail missen. Start een privékamer, lees live
-                mee en sla het verslag na afloop lokaal op je eigen apparaat op.
-              </p>
+              <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <img class="w-full h-full object-cover" alt="Doctor and patient talking across a consultation desk"
+                  data-media="sit-doctor"
+                  data-prompt="Doctor and patient sitting calmly across a wooden desk in a bright modern consultation room, attentive conversation, soft daylight through blinds, warm neutral tones"
+                  width="800" height="600" loading="lazy" decoding="async"
+                  src="/media/sit-doctor.webp">
+              </div>
+              <div class="p-6 space-y-2.5">
+                <h3 class="font-semibold text-base" data-i18n="sit2Title">Bij de arts of adviseur</h3>
+                <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit2Body">
+                  Tijdens een medisch gesprek of adviesgesprek wil je geen detail missen. Start een privékamer, lees live
+                  mee en sla het verslag na afloop lokaal op je eigen apparaat op.
+                </p>
+              </div>
             </article>
 
-            <article data-reveal class="rounded-2xl p-6 space-y-2.5 border"
+            <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
               style="background: var(--cnl-card); border-color: var(--cnl-line);">
-              <h3 class="font-semibold text-base" data-i18n="sit3Title">Overleg op werk of studie</h3>
-              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit3Body">
-                In een kleine vergadering zonder beamer of ondertiteling scannen collega's snel de QR-code. De kamer
-                vergrendel je zodra iedereen binnen is.
-              </p>
+              <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <img class="w-full h-full object-cover" alt="Three colleagues in a small meeting around a table"
+                  data-media="sit-meeting"
+                  data-prompt="Three colleagues around a compact wooden meeting table with notebooks and phones, engaged in a focused small-group discussion, soft natural office light"
+                  width="800" height="600" loading="lazy" decoding="async"
+                  src="/media/sit-meeting.webp">
+              </div>
+              <div class="p-6 space-y-2.5">
+                <h3 class="font-semibold text-base" data-i18n="sit3Title">Overleg op werk of studie</h3>
+                <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit3Body">
+                  In een kleine vergadering zonder beamer of ondertiteling scannen collega's snel de QR-code. De kamer
+                  vergrendel je zodra iedereen binnen is.
+                </p>
+              </div>
             </article>
 
-            <article data-reveal class="rounded-2xl p-6 space-y-2.5 border"
+            <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
               style="background: var(--cnl-card); border-color: var(--cnl-line);">
-              <h3 class="font-semibold text-base" data-i18n="sit4Title">Onderweg of aan de balie</h3>
-              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit4Body">
-                Even snel iets afstemmen met een begeleider of gesprekspartner in een rumoerige ruimte. Een link of code
-                is genoeg om meteen mee te lezen.
-              </p>
+              <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <img class="w-full h-full object-cover" alt="Two people talking at a coffee counter with a smartphone"
+                  data-media="sit-onthego"
+                  data-prompt="Two people having a clear conversation at a bright wooden coffee counter, holding a smartphone between them, warm morning light, shallow depth of field"
+                  width="800" height="600" loading="lazy" decoding="async"
+                  src="/media/sit-onthego.webp">
+              </div>
+              <div class="p-6 space-y-2.5">
+                <h3 class="font-semibold text-base" data-i18n="sit4Title">Onderweg of aan de balie</h3>
+                <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="sit4Body">
+                  Even snel iets afstemmen met een begeleider of gesprekspartner in een rumoerige ruimte. Een link of code
+                  is genoeg om meteen mee te lezen.
+                </p>
+              </div>
             </article>
           </div>
         </div>
@@ -1142,8 +1195,11 @@
             <path d="M0 520 L0 360 Q260 300 540 350 T1200 325 L1200 520 Z" fill="#241c18" />
             <path d="M0 520 L0 430 Q340 390 680 430 T1200 405 L1200 520 Z" fill="#16110f" />
           </svg>
-          <img class="cnl-img" alt="" loading="lazy" decoding="async"
-            src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=72&w=2200"
+          <img class="cnl-img" alt="Evening conversation across a warmly lit table"
+            data-media="cta-vista"
+            data-prompt="Two people having a calm evening conversation across a dimly lit wooden table, warm amber lamp glow against deep espresso shadows, plenty of dark negative space in the center for white typography"
+            width="1600" height="900" loading="lazy" decoding="async"
+            src="/media/cta-vista.webp"
             onload="this.classList.add('is-loaded')">
         </div>
         <div class="cnl-vista-shade" aria-hidden="true"></div>
@@ -1596,9 +1652,52 @@
         }, 4750));
       }
 
+      var SCENARIO_IMAGES = [
+        "/media/hero-vista.webp",
+        "/media/sit-doctor.webp",
+        "/media/sit-meeting.webp",
+        "/media/sit-pub.webp"
+      ];
+      var heroBgLayers = [
+        document.getElementById("heroBgImg"),
+        document.getElementById("heroBgImgAlt")
+      ];
+      var activeHeroBgLayer = 0;
+      var heroBgReqId = 0;
+
+      function crossfadeHeroBg(nextSrc) {
+        var currentImg = heroBgLayers[activeHeroBgLayer];
+        var nextLayerIdx = 1 - activeHeroBgLayer;
+        var nextImg = heroBgLayers[nextLayerIdx];
+        if (!currentImg || !nextImg) return;
+        if (currentImg.getAttribute("src") === nextSrc) return;
+
+        var reqId = ++heroBgReqId;
+        var finishSwap = function () {
+          if (reqId !== heroBgReqId) return;
+          nextImg.style.zIndex = "2";
+          currentImg.style.zIndex = "1";
+          nextImg.classList.add("is-loaded");
+          setTimeout(function () {
+            if (reqId === heroBgReqId) currentImg.classList.remove("is-loaded");
+          }, 680);
+          activeHeroBgLayer = nextLayerIdx;
+        };
+
+        nextImg.classList.remove("is-loaded");
+        nextImg.onload = finishSwap;
+        nextImg.setAttribute("src", nextSrc);
+        if (nextImg.complete && nextImg.naturalWidth > 0) {
+          finishSwap();
+        }
+      }
+
       function renderScenario(skipSequence) {
         var list = SCENARIOS[currentLang] || SCENARIOS.nl;
         var item = list[activeScenario] || list[0];
+        var nextSrc = SCENARIO_IMAGES[activeScenario] || SCENARIO_IMAGES[0];
+        crossfadeHeroBg(nextSrc);
+
         document.getElementById("scAlert").textContent = item.alert;
         document.getElementById("scVoice").textContent = item.voice;
         document.getElementById("scSpeaker1").textContent = item.s1;
@@ -1612,7 +1711,12 @@
         document.querySelectorAll("[data-scenario]").forEach(function (btn) {
           btn.setAttribute("aria-pressed", Number(btn.getAttribute("data-scenario")) === activeScenario ? "true" : "false");
         });
-        if (!skipSequence) playHeroChatSequence(false);
+        if (!skipSequence) {
+          if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            gsap.fromTo(["#scAlert", "#scVoice", "#scTurn1"], { autoAlpha: 0.35, y: 6 }, { autoAlpha: 1, y: 0, duration: 0.38, stagger: 0.04, ease: "power2.out", clearProps: "transform,opacity,visibility" });
+          }
+          playHeroChatSequence(false);
+        }
       }
 
       // Interactive Call Replay
