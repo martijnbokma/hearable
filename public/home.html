@@ -1547,7 +1547,7 @@
       function revealChatBlock(el) {
         el.classList.remove("hidden");
         if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          gsap.fromTo(el, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power2.out", clearProps: "transform,opacity,visibility" });
+          gsap.fromTo(el, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out", clearProps: "transform,opacity,visibility" });
         }
       }
 
@@ -1560,17 +1560,40 @@
         if (immediate || reduced) {
           scTypingPill.classList.add("hidden");
           scTurn2.classList.remove("hidden");
+          if (reduced) {
+            showExtraTurn = true;
+            scExtraWrap.classList.remove("hidden");
+            simNextBtn.disabled = true;
+          }
           return;
         }
+        showExtraTurn = false;
+        simNextBtn.disabled = false;
         scTurn2.classList.add("hidden");
+        scExtraWrap.classList.add("hidden");
         scTypingPill.classList.add("hidden");
+
+        // Turn 2: typing -> message
         chatTimers.push(setTimeout(function () {
+          scTypingName.textContent = item.s2;
           revealChatBlock(scTypingPill);
-        }, 350));
+        }, 550));
         chatTimers.push(setTimeout(function () {
           scTypingPill.classList.add("hidden");
           revealChatBlock(scTurn2);
-        }, 1650));
+        }, 2250));
+
+        // Turn 3: typing -> message
+        chatTimers.push(setTimeout(function () {
+          scTypingName.textContent = item.s4;
+          revealChatBlock(scTypingPill);
+        }, 3150));
+        chatTimers.push(setTimeout(function () {
+          scTypingPill.classList.add("hidden");
+          showExtraTurn = true;
+          simNextBtn.disabled = true;
+          revealChatBlock(scExtraWrap);
+        }, 4750));
       }
 
       function renderScenario(skipSequence) {
@@ -1717,16 +1740,33 @@
 
       // Start the hero chat typing -> message animation only when the user scrolls to it
       var chatStageEl = document.querySelector("[data-chat]");
+      var hasScrolledToChat = window.scrollY > 20;
+      var chatInView = false;
+
+      function maybeStartHeroChat() {
+        if (heroChatStarted || !chatInView || !hasScrolledToChat) return;
+        heroChatStarted = true;
+        if (chatObs) chatObs.disconnect();
+        window.removeEventListener("scroll", onChatScrollCheck);
+        playHeroChatSequence(false);
+      }
+
+      function onChatScrollCheck() {
+        if (window.scrollY > 20) {
+          hasScrolledToChat = true;
+          maybeStartHeroChat();
+        }
+      }
+
+      var chatObs = null;
       if (chatStageEl && "IntersectionObserver" in window) {
-        var chatObs = new IntersectionObserver(function (entries) {
+        window.addEventListener("scroll", onChatScrollCheck, { passive: true });
+        chatObs = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting && !heroChatStarted) {
-              heroChatStarted = true;
-              chatObs.disconnect();
-              playHeroChatSequence(false);
-            }
+            chatInView = entry.isIntersecting;
+            maybeStartHeroChat();
           });
-        }, { threshold: 0.35 });
+        }, { threshold: 0.45 });
         chatObs.observe(chatStageEl);
       } else {
         heroChatStarted = true;
