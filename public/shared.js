@@ -1275,4 +1275,4 @@
     connectRoom: connectRoom,
     keepScreenAwake: keepScreenAwake
   };
-})(window);
+})(typeof window !== 'undefined' ? window : globalThis);

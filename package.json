@@ -8,7 +8,8 @@
     "dev": "bun scripts/stop-port.js && NODE_ENV=development bun --watch src/server.js",
     "start": "bun src/server.js",
     "build:css": "bunx @tailwindcss/cli -i src/styles.css -o public/styles.css --minify",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
   },
   "engines": {
     "node": ">=20"
