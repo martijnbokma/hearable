@@ -114,6 +114,7 @@
     var speakerColors = {};
     var speakerOrder = [];
     var turns = [];
+    var activeInterims = {};
     var jumpBtnEl = options.jumpBtnEl || null;
 
     function colorFor(name) {
@@ -206,7 +207,7 @@
         containerEl.removeChild(containerEl.firstElementChild);
       }
 
-      var turn = { name: name, text: '', dotEl: dot, textEl: textEl, time: time };
+      var turn = { name: name, text: '', interimText: '', lastFinal: '', dotEl: dot, textEl: textEl, time: time };
       turns.push(turn);
       if (turns.length > MAX_RENDERED_TURNS) {
         turns.shift();
@@ -215,25 +216,98 @@
       return turn;
     }
 
-    function currentTurn(name) {
+    function clearInterimTimer(name) {
+      var entry = activeInterims[name];
+      if (entry && entry.timer) {
+        clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+    }
+
+    function ensureActiveTurn(name) {
+      var entry = activeInterims[name];
+      if (entry && entry.turn && turns.indexOf(entry.turn) !== -1) {
+        return entry.turn;
+      }
       var last = turns[turns.length - 1];
-      if (last && last.name === name) return last;
-      return renderNewTurn(name);
+      var turn = (last && last.name === name) ? last : renderNewTurn(name);
+      activeInterims[name] = { turn: turn, timer: null };
+      return turn;
+    }
+
+    function renderTurnText(turn) {
+      if (turn.interimText) {
+        turn.textEl.innerHTML = (turn.text ? escapeHtml(turn.text) + ' ' : '') +
+          '<span class="italic th-text-muted">' + escapeHtml(turn.interimText) + '</span>';
+      } else {
+        turn.textEl.textContent = turn.text;
+      }
+    }
+
+    function clearSpeakerState(name) {
+      var entry = activeInterims[name];
+      if (!entry) return;
+      clearInterimTimer(name);
+      var turn = entry.turn;
+      turn.interimText = '';
+      turn.dotEl.classList.remove('animate-pulse');
+      renderTurnText(turn);
+      delete activeInterims[name];
+    }
+
+    function setSpeaking(name, active) {
+      if (!name) return;
+      if (!active) {
+        clearSpeakerState(name);
+        return;
+      }
+      var turn = ensureActiveTurn(name);
+      if (!turn.interimText && !turn.text) {
+        turn.interimText = '…';
+        renderTurnText(turn);
+      }
+      turn.dotEl.classList.add('animate-pulse', 'motion-reduce:animate-none');
+      clearInterimTimer(name);
+      activeInterims[name].timer = setTimeout(function () {
+        clearSpeakerState(name);
+      }, 6000);
+      scrollDown();
     }
 
     function setInterim(name, text) {
-      var turn = currentTurn(name);
-      turn.textEl.innerHTML = (turn.text ? escapeHtml(turn.text) + ' ' : '') +
-        '<span class="italic th-text-muted">' + escapeHtml(text) + '</span>';
+      var clean = (text || '').trim();
+      if (!clean) return;
+      var turn = ensureActiveTurn(name);
+      turn.interimText = clean;
+      renderTurnText(turn);
       turn.dotEl.classList.add('animate-pulse', 'motion-reduce:animate-none');
+      clearInterimTimer(name);
+      activeInterims[name].timer = setTimeout(function () {
+        clearSpeakerState(name);
+      }, 4500);
       scrollDown();
     }
 
     function appendFinal(name, text, timeOverride) {
-      var last = turns[turns.length - 1];
-      var turn = (last && last.name === name) ? last : renderNewTurn(name, timeOverride);
       var clean = (text || '').trim();
       if (!clean) return;
+      var entry = activeInterims[name];
+      var last = turns[turns.length - 1];
+      var turn = (entry && entry.turn && turns.indexOf(entry.turn) !== -1)
+        ? entry.turn
+        : (last && last.name === name ? last : renderNewTurn(name, timeOverride));
+
+      clearInterimTimer(name);
+      delete activeInterims[name];
+      turn.interimText = '';
+      turn.dotEl.classList.remove('animate-pulse');
+
+      if (turn.lastFinal && turn.lastFinal.toLowerCase() === clean.toLowerCase()) {
+        renderTurnText(turn);
+        return;
+      }
+      turn.lastFinal = clean;
+
       if (turn.text) {
         if (/^[a-zàáâäèéêëìíîïòóôöùúûü]/.test(clean) && /\.$/.test(turn.text)) {
           turn.text = turn.text.slice(0, -1) + ', ' + clean;
@@ -243,8 +317,7 @@
       } else {
         turn.text = clean;
       }
-      turn.textEl.textContent = turn.text;
-      turn.dotEl.classList.remove('animate-pulse');
+      renderTurnText(turn);
       scrollDown();
     }
 
@@ -259,6 +332,8 @@
     }
 
     function clear() {
+      Object.keys(activeInterims).forEach(clearInterimTimer);
+      activeInterims = {};
       turns = [];
       containerEl.innerHTML = '';
       notifyChange();
@@ -271,6 +346,7 @@
     notifyChange();
 
     return {
+      setSpeaking: setSpeaking,
       setInterim: setInterim,
       appendFinal: appendFinal,
       applyHistory: applyHistory,
@@ -320,6 +396,8 @@
             handlers.onRoomState(msg);
           } else if (msg.type === 'result' && handlers.onResult) {
             handlers.onResult(msg);
+          } else if (msg.type === 'speaking' && handlers.onSpeaking) {
+            handlers.onSpeaking(msg);
           }
         } catch (e) {}
       };
@@ -469,6 +547,13 @@
           '<span class="text-white font-semibold text-xs leading-none" data-i18n="talk">Talk</span>' +
         '</button>' +
         '<p data-dock="status" role="status" aria-live="polite" class="th-text-muted text-xs min-h-4"></p>' +
+        '<form data-dock="quickForm" class="w-full max-w-sm flex items-center gap-2 pt-0.5">' +
+          '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
+          '<input id="dockQuickInput" data-dock="quickInput" type="text" enterkeyhint="send"' +
+            ' class="flex-1 min-w-0 th-input rounded-full px-4 py-2 text-sm outline-none hr-focus"' +
+            ' data-i18n-placeholder="quickPlaceholder">' +
+          '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 px-4 hr-btn-secondary text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="quickSend">Send</button>' +
+        '</form>' +
       '</div>' +
       '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-sm mx-auto py-1">' +
         '<span class="flex items-center gap-1 text-[#d9480f] flex-shrink-0" aria-hidden="true">' +
@@ -499,7 +584,9 @@
       talkBtn: /** @type {HTMLButtonElement} */ (q('talkBtn')),
       stopBtn: q('stopBtn'),
       statusEl: q('status'),
-      timerEl: q('timer')
+      timerEl: q('timer'),
+      quickForm: q('quickForm'),
+      quickInput: /** @type {HTMLInputElement} */ (q('quickInput'))
     };
   }
 
@@ -507,7 +594,7 @@
     var whisperWorker = null;
     var whisperReady = false;
     var whisperBusy = false;
-    var pendingChunk = null;
+    var chunkQueue = [];
     var mediaStream = null;
     var audioCtx = null;
     var scriptNode = null;
@@ -515,6 +602,9 @@
     var workletUrl = null;
     var sampleBuffer = [];
     var sampleCount = 0;
+    var hasVoiceInBuffer = false;
+    var silenceSamples = 0;
+    var lastSpeakingPing = 0;
 
     function ensureWorker() {
       if (whisperWorker) return whisperWorker;
@@ -534,14 +624,17 @@
           if (msg.text) {
             deps.sendResult(msg.text, true);
             if (deps.transcript) deps.transcript.appendFinal(deps.speakerName(), msg.text);
+          } else if (chunkQueue.length === 0 && !hasVoiceInBuffer) {
+            deps.sendSpeaking(false);
+            if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
           }
-          if (pendingChunk && deps.isListening()) {
-            var next = pendingChunk;
-            pendingChunk = null;
+          if (chunkQueue.length > 0 && deps.isListening()) {
+            var next = chunkQueue.shift();
             sendAudioToWorker(next);
           }
         } else if (msg.type === 'error') {
           whisperBusy = false;
+          chunkQueue = [];
           if (!whisperReady) {
             deps.setListening(false);
             stop();
@@ -574,7 +667,8 @@
     function sendAudioToWorker(pcm16k) {
       if (!pcm16k || !whisperWorker) return;
       if (whisperBusy) {
-        pendingChunk = pcm16k;
+        if (chunkQueue.length >= 3) chunkQueue.shift();
+        chunkQueue.push(pcm16k);
         return;
       }
       whisperBusy = true;
@@ -589,7 +683,15 @@
       var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount);
       sampleBuffer = [];
       sampleCount = 0;
+      hasVoiceInBuffer = false;
+      silenceSamples = 0;
       if (pcm) sendAudioToWorker(pcm);
+    }
+
+    function frameHasVoice(pcm16) {
+      var sumSq = 0;
+      for (var i = 0; i < pcm16.length; i++) sumSq += pcm16[i] * pcm16[i];
+      return Math.sqrt(sumSq / Math.max(1, pcm16.length)) > 0.012;
     }
 
     function start() {
@@ -617,14 +719,36 @@
         var source = audioCtx.createMediaStreamSource(mediaStream);
         sampleBuffer = [];
         sampleCount = 0;
+        hasVoiceInBuffer = false;
+        silenceSamples = 0;
+        chunkQueue = [];
 
-        var CHUNK_SAMPLES = 16000 * 3.5;
+        var MAX_CHUNK_SAMPLES = 16000 * 2.0;
+        var MIN_CHUNK_SAMPLES = 16000 * 0.6;
+        var SILENCE_FLUSH_SAMPLES = 16000 * 0.45;
         function pushAudioFrame(raw) {
           if (!deps.isListening() || !audioCtx) return;
           var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
           sampleBuffer.push(pcm16);
           sampleCount += pcm16.length;
-          if (sampleCount >= CHUNK_SAMPLES) flushSampleBuffer();
+
+          if (frameHasVoice(pcm16)) {
+            hasVoiceInBuffer = true;
+            silenceSamples = 0;
+            var now = Date.now();
+            if (now - lastSpeakingPing > 2000) {
+              lastSpeakingPing = now;
+              deps.sendSpeaking(true);
+              if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), true);
+            }
+          } else if (hasVoiceInBuffer) {
+            silenceSamples += pcm16.length;
+          }
+
+          if (sampleCount >= MAX_CHUNK_SAMPLES ||
+              (hasVoiceInBuffer && silenceSamples >= SILENCE_FLUSH_SAMPLES && sampleCount >= MIN_CHUNK_SAMPLES)) {
+            flushSampleBuffer();
+          }
         }
 
         function attachScriptProcessor() {
@@ -675,6 +799,8 @@
 
     function stop() {
       flushSampleBuffer();
+      deps.sendSpeaking(false);
+      if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
       if (workletNode) {
         try { workletNode.disconnect(); } catch (e) {}
         workletNode = null;
@@ -704,6 +830,36 @@
     var recognition = null;
     var shouldRestart = false;
     var restartTimer = null;
+    var interimTimer = null;
+    var pendingInterim = '';
+    var lastInterimSentAt = 0;
+
+    function clearInterimThrottle() {
+      if (interimTimer) {
+        clearTimeout(interimTimer);
+        interimTimer = null;
+      }
+    }
+
+    function sendInterimThrottled(text) {
+      pendingInterim = text;
+      var now = Date.now();
+      var elapsed = now - lastInterimSentAt;
+      if (elapsed >= 100) {
+        lastInterimSentAt = now;
+        clearInterimThrottle();
+        deps.sendResult(pendingInterim, false);
+        return;
+      }
+      if (!interimTimer) {
+        interimTimer = setTimeout(function () {
+          interimTimer = null;
+          if (!pendingInterim) return;
+          lastInterimSentAt = Date.now();
+          deps.sendResult(pendingInterim, false);
+        }, 100 - elapsed);
+      }
+    }
 
     function start() {
       var t = deps.getDict();
@@ -722,13 +878,15 @@
           var result = event.results[i];
           var rawText = result[0].transcript;
           if (result.isFinal) {
+            pendingInterim = '';
+            clearInterimThrottle();
             var formatted = formatSentence(rawText);
             if (formatted) {
               deps.sendResult(formatted, true);
               if (deps.transcript) deps.transcript.appendFinal(name, formatted);
             }
           } else {
-            deps.sendResult(rawText, false);
+            sendInterimThrottled(rawText);
             if (deps.transcript) deps.transcript.setInterim(name, rawText);
           }
         }
@@ -749,8 +907,13 @@
         if (!shouldRestart) return;
         restartTimer = setTimeout(function () {
           if (!shouldRestart) return;
-          try { recognition.start(); } catch (e) {}
-        }, 150);
+          try { recognition.start(); } catch (e) {
+            restartTimer = setTimeout(function () {
+              if (!shouldRestart) return;
+              try { recognition.start(); } catch (e2) {}
+            }, 350);
+          }
+        }, 200);
       };
       shouldRestart = true;
       try {
@@ -764,10 +927,21 @@
 
     function stop() {
       shouldRestart = false;
+      clearInterimThrottle();
       if (restartTimer) {
         clearTimeout(restartTimer);
         restartTimer = null;
       }
+      if (pendingInterim) {
+        var finalized = formatSentence(pendingInterim);
+        pendingInterim = '';
+        if (finalized) {
+          deps.sendResult(finalized, true);
+          if (deps.transcript) deps.transcript.appendFinal(deps.speakerName(), finalized);
+        }
+      }
+      deps.sendSpeaking(false);
+      if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
       if (recognition) {
         try { recognition.stop(); } catch (e) {}
       }
@@ -809,6 +983,8 @@
     var stopBtn = dom.stopBtn;
     var statusEl = dom.statusEl;
     var timerEl = dom.timerEl;
+    var quickForm = dom.quickForm;
+    var quickInput = dom.quickInput;
 
     try {
       var savedName = localStorage.getItem('hearable_name');
@@ -878,6 +1054,13 @@
       }
     }
 
+    function sendSpeaking(active) {
+      var conn = getConn();
+      if (conn) {
+        conn.send({ type: 'speaking', naam: speakerName(), speaking: !!active });
+      }
+    }
+
     function setListening(on) {
       listening = on;
       idleEl.classList.toggle('hidden', on);
@@ -906,7 +1089,8 @@
       isListening: function () { return listening; },
       setListening: setListening,
       speakerName: speakerName,
-      sendResult: sendResult
+      sendResult: sendResult,
+      sendSpeaking: sendSpeaking
     };
     var localWhisper = createLocalWhisperController(controllerDeps);
     var webSpeech = SpeechRecognition ? createWebSpeechController(SpeechRecognition, controllerDeps) : null;
@@ -930,6 +1114,26 @@
       setListening(true);
       webSpeech.start();
     });
+
+    if (quickForm && quickInput) {
+      quickForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        if (requireName && !nameInput.value.trim()) {
+          nameError.classList.remove('hidden');
+          nameInput.focus();
+          return;
+        }
+        nameError.classList.add('hidden');
+        var raw = quickInput.value.trim();
+        if (!raw) return;
+        var formatted = formatSentence(raw);
+        if (formatted) {
+          sendResult(formatted, true);
+          if (transcript) transcript.appendFinal(speakerName(), formatted);
+        }
+        quickInput.value = '';
+      });
+    }
 
     stopBtn.addEventListener('click', function () {
       var t = getDict();

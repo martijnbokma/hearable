@@ -372,7 +372,7 @@ wss.on('connection', (/** @type {RoomSocket} */ ws, _req, room) => {
       }
     }
 
-    if (parsed.type === 'result') {
+    if (parsed.type === 'result' || parsed.type === 'speaking') {
       broadcast(ws.roomId, ws, raw);
     }
   });
