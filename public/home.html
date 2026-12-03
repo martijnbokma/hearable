@@ -1674,9 +1674,16 @@
       function splitScrubWords() {
         document.querySelectorAll("[data-scrub]").forEach(function (el) {
           var words = (el.textContent || "").trim().split(/\s+/);
-          el.innerHTML = words.map(function (w) {
-            return '<span data-word style="display:inline-block;margin-right:0.24em">' + Hearable.escapeHtml(w) + "</span>";
-          }).join("");
+          el.textContent = "";
+          words.forEach(function (w) {
+            if (!w) return;
+            var span = document.createElement("span");
+            span.setAttribute("data-word", "");
+            span.style.display = "inline-block";
+            span.style.marginRight = "0.24em";
+            span.textContent = w;
+            el.appendChild(span);
+          });
         });
       }
 
