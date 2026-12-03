@@ -5,24 +5,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hearable | Deelnemen</title>
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#100d0b">
   <link rel="icon"
-    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%230369a1%22/></svg>">
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect width=%2224%22 height=%2224%22 rx=%226%22 fill=%22%23100d0b%22/><circle cx=%2212%22 cy=%228%22 r=%222.5%22 fill=%22%23d9480f%22/><rect x=%226%22 y=%2213%22 width=%2212%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22/><rect x=%224%22 y=%2218%22 width=%2216%22 height=%223%22 rx=%221.5%22 fill=%22%23f8f5f0%22 opacity=%220.6%22/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Work+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=2">
   <script src="/shared.js"></script>
   <style>
     body {
-      font-family: "Work Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
     }
 
     h1,
     h2 {
-      font-family: "Outfit", "Work Sans", ui-sans-serif, system-ui, sans-serif;
+      font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
     }
   </style>
 </head>
@@ -33,13 +33,13 @@
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
       <a href="/"
         class="flex items-center gap-2.5 flex-1 min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 rounded-lg">
-        <span class="w-2.5 h-2.5 rounded-full bg-sky-500 flex-shrink-0" aria-hidden="true"></span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#d9480f] flex-shrink-0" aria-hidden="true"></span>
         <span class="text-lg font-semibold tracking-tight">Hearable</span>
       </a>
 
       <div class="flex items-center gap-2">
         <a href="/"
-          class="text-sm th-text-secondary hover:text-sky-400 transition-colors duration-150 px-2 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
+          class="text-sm th-text-secondary hover:text-[var(--accent-text)] transition-colors duration-150 px-2 py-1 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
           data-i18n="navBack">Terug</a>
         <button id="themeToggle" type="button"
           class="cursor-pointer w-11 h-11 rounded-xl th-btn-secondary flex items-center justify-center active:scale-[0.98] transition-[transform,background-color,border-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
@@ -75,10 +75,10 @@
               class="w-full th-input rounded-xl px-4 py-3 text-base font-mono tabular-nums tracking-[0.35em] text-center outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
               data-i18n-placeholder="pinPlaceholder">
           </div>
-          <p id="joinError" role="alert" aria-live="polite" class="hidden text-rose-400 text-xs font-medium"
+          <p id="joinError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium"
             data-i18n="joinError">Vul een geldige kamercode en 4-cijferige pincode in</p>
           <button type="submit"
-            class="cursor-pointer w-full h-12 bg-sky-700 hover:bg-sky-600 text-white font-medium rounded-xl active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100"
+            class="cursor-pointer w-full h-12 bg-teal-700 hover:bg-teal-600 text-white font-medium rounded-xl active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100"
             data-i18n="joinBtn">
             Deelnemen
           </button>

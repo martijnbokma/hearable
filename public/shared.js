@@ -9,7 +9,7 @@
     var val = theme === 'light' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', val);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', val === 'light' ? '#f8fafc' : '#070b14');
+    if (meta) meta.setAttribute('content', val === 'light' ? '#f8f5f0' : '#100d0b');
     return val;
   }
 
@@ -440,26 +440,26 @@
             '<span data-dock="connLabel" data-i18n="connStatus">Connected</span>' +
           '</div>' +
           '<div class="inline-flex rounded-full th-elevated border th-border p-1 text-xs font-semibold">' +
-            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineWeb">Standard</button>' +
-            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400" data-i18n="engineLocal">Local AI</button>' +
+            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400" data-i18n="engineWeb">Standard</button>' +
+            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400" data-i18n="engineLocal">Local AI</button>' +
           '</div>' +
         '</div>' +
         '<p data-dock="engineHint" class="hidden text-xs th-text-muted -mt-1.5" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
         '<div class="w-full max-w-xs space-y-2">' +
           '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
           '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
-            ' class="w-full th-input rounded-xl px-4 py-2.5 text-center text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
+            ' class="w-full th-input rounded-xl px-4 py-2.5 text-center text-base font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"' +
             ' data-i18n-placeholder="namePlaceholder">' +
-          '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden text-rose-400 text-xs font-medium" data-i18n="nameError">Please type your name first.</p>' +
+          '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium" data-i18n="nameError">Please type your name first.</p>' +
           '<div data-dock="pinBox" class="hidden w-full flex gap-2">' +
             '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
             '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
-              ' class="flex-1 th-input rounded-xl px-4 py-2.5 text-center text-base font-mono tracking-[0.35em] outline-none focus-visible:ring-2 focus-visible:ring-sky-400"' +
+              ' class="flex-1 th-input rounded-xl px-4 py-2.5 text-center text-base font-mono tracking-[0.35em] outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"' +
               ' data-i18n-placeholder="pinPlaceholder">' +
-            '<button data-dock="pinBtn" type="button" class="min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-semibold active:scale-95 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+            '<button data-dock="pinBtn" type="button" class="min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-600 text-white text-sm font-semibold active:scale-95 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
           '</div>' +
         '</div>' +
-        '<button data-dock="talkBtn" type="button" class="w-28 h-28 rounded-full bg-sky-600 hover:bg-sky-500 border border-sky-400/30 disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1.5">' +
+        '<button data-dock="talkBtn" type="button" class="w-28 h-28 rounded-full bg-blue-700 hover:bg-blue-600 border border-blue-400/30 disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1.5">' +
           '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 flex-shrink-0" aria-hidden="true">' +
             '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>' +
             '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
@@ -476,7 +476,7 @@
         '</span>' +
         '<span class="flex-1 text-sm font-medium th-text-secondary text-left truncate" data-i18n="listening">Listening…</span>' +
         '<span data-dock="timer" class="text-xs font-mono tabular-nums th-text-muted">00:00</span>' +
-        '<button data-dock="stopBtn" type="button" class="h-11 bg-rose-600 hover:bg-rose-500 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
+        '<button data-dock="stopBtn" type="button" class="h-11 bg-rose-600 hover:bg-rose-500 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
       '</div>';
 
     function q(name) {
@@ -836,8 +836,8 @@
     function applyEngineUi() {
       var t = getDict();
       var isLocal = engine === 'local';
-      engineWebBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (!isLocal ? 'bg-sky-600 text-white' : 'th-text-muted');
-      engineLocalBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ' + (isLocal ? 'bg-sky-600 text-white' : 'th-text-muted');
+      engineWebBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ' + (!isLocal ? 'bg-blue-700 text-white' : 'th-text-muted');
+      engineLocalBtn.className = 'min-h-[36px] px-3.5 py-1 rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400 ' + (isLocal ? 'bg-blue-700 text-white' : 'th-text-muted');
       engineWebBtn.setAttribute('aria-pressed', isLocal ? 'false' : 'true');
       engineLocalBtn.setAttribute('aria-pressed', isLocal ? 'true' : 'false');
       engineHint.classList.toggle('hidden', !isLocal);
@@ -1022,6 +1022,8 @@
     function apply() {
       document.documentElement.style.setProperty('--size', size + 'px');
       if (badgeEl) badgeEl.textContent = size + 'px';
+      if (options.minusEl) options.minusEl.disabled = size <= min;
+      if (options.plusEl) options.plusEl.disabled = size >= max;
       try { localStorage.setItem(storageKey, String(size)); } catch (e) {}
     }
 
