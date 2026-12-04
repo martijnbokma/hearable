@@ -421,6 +421,9 @@
           try { ws.close(); } catch (e) {}
         }
         connect();
+      },
+      getConnectionInfo: function () {
+        return { roomId: roomId, params: params };
       }
     };
   }
@@ -529,7 +532,9 @@
           '<div class="inline-flex rounded-full th-elevated border th-border p-1 text-xs font-semibold">' +
             '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineWeb">Standard</button>' +
             '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineLocal">Local AI</button>' +
+            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineServer">Server AI</button>' +
           '</div>' +
+          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer min-h-[34px] px-3 py-1 rounded-full th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
         '</div>' +
         '<p data-dock="engineHint" class="hidden text-xs th-text-muted -mt-1.5" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
         '<div class="w-full max-w-xs space-y-2">' +
@@ -589,6 +594,8 @@
       pinBtn: q('pinBtn'),
       engineWebBtn: q('engineWeb'),
       engineLocalBtn: q('engineLocal'),
+      engineServerBtn: q('engineServer'),
+      noisyBtn: q('noisyBtn'),
       engineHint: q('engineHint'),
       talkBtn: /** @type {HTMLButtonElement} */ (q('talkBtn')),
       stopBtn: q('stopBtn'),
@@ -967,6 +974,181 @@
     return { start: start, stop: stop, restartForLang: restartForLang };
   }
 
+  function createServerSttController(deps) {
+    var ws = null;
+    var mediaStream = null;
+    var audioCtx = null;
+    var scriptNode = null;
+    var workletNode = null;
+    var workletUrl = null;
+    var pcmBuffer = [];
+    var pcmSamples = 0;
+
+    function buildSttUrl() {
+      var info = deps.getConnInfo ? deps.getConnInfo() : null;
+      if (!info || !info.roomId) return '';
+      var proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      var p = info.params || {};
+      var qs = 'room=' + encodeURIComponent(info.roomId) +
+        '&lang=' + encodeURIComponent(deps.getLang()) +
+        '&noisy=' + (deps.isNoisy() ? '1' : '0') +
+        '&name=' + encodeURIComponent(deps.speakerName());
+      if (p.role) qs += '&role=' + encodeURIComponent(p.role);
+      if (p.key) qs += '&key=' + encodeURIComponent(p.key);
+      if (p.pin) qs += '&pin=' + encodeURIComponent(p.pin);
+      return proto + '//' + location.host + '/ws-stt?' + qs;
+    }
+
+    function flushPcm() {
+      if (!ws || ws.readyState !== WebSocket.OPEN || pcmSamples === 0) return;
+      var out = new Int16Array(pcmSamples);
+      var offset = 0;
+      for (var i = 0; i < pcmBuffer.length; i++) {
+        var chunk = pcmBuffer[i];
+        for (var j = 0; j < chunk.length; j++) {
+          var s = Math.max(-1, Math.min(1, chunk[j]));
+          out[offset++] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+      }
+      pcmBuffer = [];
+      pcmSamples = 0;
+      ws.send(out.buffer);
+    }
+
+    function pushAudioFrame(raw) {
+      if (!deps.isListening() || !audioCtx) return;
+      var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
+      pcmBuffer.push(pcm16);
+      pcmSamples += pcm16.length;
+      // Send ~128ms chunks (2048 samples at 16 kHz)
+      if (pcmSamples >= 2048) flushPcm();
+    }
+
+    function start() {
+      var t = deps.getDict();
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      var url = buildSttUrl();
+      if (!url || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
+        deps.setListening(false);
+        deps.statusEl.textContent = t.micError || '';
+        return;
+      }
+
+      var audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: !deps.isNoisy()
+      };
+
+      deps.talkBtn.disabled = true;
+      navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).then(function (stream) {
+        deps.talkBtn.disabled = false;
+        mediaStream = stream;
+        ws = new WebSocket(url);
+        ws.onopen = function () {
+          try {
+            audioCtx = new AudioCtx({ sampleRate: 16000 });
+          } catch (e) {
+            audioCtx = new AudioCtx();
+          }
+          var source = audioCtx.createMediaStreamSource(mediaStream);
+          pcmBuffer = [];
+          pcmSamples = 0;
+
+          var finishStart = function () {
+            deps.statusEl.textContent = '';
+            deps.setListening(true);
+          };
+
+          if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
+            var procCode = 'class HearableSttCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-stt-capture",HearableSttCapture);';
+            workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
+            audioCtx.audioWorklet.addModule(workletUrl).then(function () {
+              if (!audioCtx) return;
+              workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-stt-capture');
+              workletNode.port.onmessage = function (ev) {
+                if (ev.data) pushAudioFrame(ev.data);
+              };
+              source.connect(workletNode);
+              workletNode.connect(audioCtx.destination);
+              finishStart();
+            }).catch(function () {
+              scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+              scriptNode.onaudioprocess = function (ev) {
+                pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
+              };
+              source.connect(scriptNode);
+              scriptNode.connect(audioCtx.destination);
+              finishStart();
+            });
+          } else {
+            scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+            scriptNode.onaudioprocess = function (ev) {
+              pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
+            };
+            source.connect(scriptNode);
+            scriptNode.connect(audioCtx.destination);
+            finishStart();
+          }
+        };
+        ws.onerror = function () {
+          deps.setListening(false);
+          stop();
+          deps.statusEl.textContent = t.networkError || '';
+        };
+      }).catch(function () {
+        deps.talkBtn.disabled = false;
+        deps.setListening(false);
+        stop();
+        deps.statusEl.textContent = t.micError || '';
+      });
+    }
+
+    function stop() {
+      flushPcm();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try { ws.send(JSON.stringify({ type: 'flush' })); } catch (e) {}
+      }
+      if (workletNode) {
+        try { workletNode.disconnect(); } catch (e) {}
+        workletNode = null;
+      }
+      if (workletUrl) {
+        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+        workletUrl = null;
+      }
+      if (scriptNode) {
+        try { scriptNode.disconnect(); } catch (e) {}
+        scriptNode = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
+        mediaStream = null;
+      }
+      if (ws) {
+        var closingWs = ws;
+        ws = null;
+        setTimeout(function () {
+          try { closingWs.close(); } catch (e) {}
+        }, 150);
+      }
+    }
+
+    function updateConfig() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({ type: 'config', lang: deps.getLang(), noisy: deps.isNoisy() }));
+        } catch (e) {}
+      }
+    }
+
+    return { start: start, stop: stop, updateConfig: updateConfig };
+  }
+
   function createTalkDock(containerEl, options) {
     options = options || {};
     var getLang = options.getLang || detectLang;
@@ -987,6 +1169,8 @@
     var pinBtn = dom.pinBtn;
     var engineWebBtn = dom.engineWebBtn;
     var engineLocalBtn = dom.engineLocalBtn;
+    var engineServerBtn = dom.engineServerBtn;
+    var noisyBtn = dom.noisyBtn;
     var engineHint = dom.engineHint;
     var talkBtn = dom.talkBtn;
     var stopBtn = dom.stopBtn;
@@ -1011,28 +1195,76 @@
     });
 
     var SpeechRecognition = global.SpeechRecognition || global.webkitSpeechRecognition;
+    var serverSttAvailable = false;
     var engine = 'web';
     try {
       var savedEngine = localStorage.getItem('hearable_engine');
-      if (savedEngine === 'local' || savedEngine === 'web') engine = savedEngine;
+      if (savedEngine === 'local' || savedEngine === 'web' || savedEngine === 'server') engine = savedEngine;
     } catch (e) {}
-    if (!SpeechRecognition) engine = 'local';
+    if (!SpeechRecognition && engine === 'web') engine = 'local';
+
+    var noisyMode = false;
+    try {
+      noisyMode = localStorage.getItem('hearable_noisy') === '1';
+    } catch (e) {}
+
+    function applyNoisyUi() {
+      if (!noisyBtn) return;
+      noisyBtn.classList.toggle('hidden', engine !== 'server');
+      noisyBtn.setAttribute('aria-pressed', noisyMode ? 'true' : 'false');
+      noisyBtn.className = (engine === 'server' ? '' : 'hidden ') +
+        'cursor-pointer min-h-[34px] px-3 py-1 rounded-full text-xs font-medium transition hr-focus ' +
+        (noisyMode ? 'bg-[#d9480f] text-white' : 'th-elevated border th-border th-text-muted');
+    }
 
     function applyEngineUi() {
       var t = getDict();
+      if (engine === 'server' && !serverSttAvailable) {
+        engine = SpeechRecognition ? 'web' : 'local';
+      }
+      var isWeb = engine === 'web';
       var isLocal = engine === 'local';
-      engineWebBtn.className = 'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (!isLocal ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+      var isServer = engine === 'server';
+      engineWebBtn.className = 'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isWeb ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
       engineLocalBtn.className = 'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isLocal ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
-      engineWebBtn.setAttribute('aria-pressed', isLocal ? 'false' : 'true');
+      if (engineServerBtn) {
+        engineServerBtn.className = (serverSttAvailable ? '' : 'hidden ') +
+          'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isServer ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+        engineServerBtn.setAttribute('aria-pressed', isServer ? 'true' : 'false');
+      }
+      engineWebBtn.setAttribute('aria-pressed', isWeb ? 'true' : 'false');
       engineLocalBtn.setAttribute('aria-pressed', isLocal ? 'true' : 'false');
-      engineHint.classList.toggle('hidden', !isLocal);
-      if (!SpeechRecognition && !isLocal) {
+
+      if (isLocal || isServer) {
+        engineHint.classList.remove('hidden');
+        engineHint.textContent = isServer
+          ? (t.engineServerHint || t.engineLocalHint || '')
+          : (t.engineLocalHint || '');
+      } else {
+        engineHint.classList.add('hidden');
+      }
+      applyNoisyUi();
+      if (!SpeechRecognition && isWeb) {
         statusEl.textContent = t.unsupportedBrowser || '';
       } else if (statusEl.textContent === t.unsupportedBrowser) {
         statusEl.textContent = '';
       }
     }
     applyEngineUi();
+
+    if (typeof fetch === 'function') {
+      fetch('/api/capabilities').then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (caps) {
+        if (caps && caps.serverStt) {
+          serverSttAvailable = true;
+          try {
+            if (localStorage.getItem('hearable_engine') === 'server') engine = 'server';
+          } catch (e) {}
+          applyEngineUi();
+        }
+      }).catch(function () {});
+    }
 
     engineWebBtn.addEventListener('click', function () {
       engine = 'web';
@@ -1044,6 +1276,21 @@
       try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
       applyEngineUi();
     });
+    if (engineServerBtn) {
+      engineServerBtn.addEventListener('click', function () {
+        engine = 'server';
+        try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
+        applyEngineUi();
+      });
+    }
+    if (noisyBtn) {
+      noisyBtn.addEventListener('click', function () {
+        noisyMode = !noisyMode;
+        try { localStorage.setItem('hearable_noisy', noisyMode ? '1' : '0'); } catch (e) {}
+        applyNoisyUi();
+        if (listening && engine === 'server' && serverStt) serverStt.updateConfig();
+      });
+    }
 
     var listening = false;
     var timerInterval = null;
@@ -1099,9 +1346,15 @@
       setListening: setListening,
       speakerName: speakerName,
       sendResult: sendResult,
-      sendSpeaking: sendSpeaking
+      sendSpeaking: sendSpeaking,
+      isNoisy: function () { return noisyMode; },
+      getConnInfo: function () {
+        var conn = getConn();
+        return conn && conn.getConnectionInfo ? conn.getConnectionInfo() : null;
+      }
     };
     var localWhisper = createLocalWhisperController(controllerDeps);
+    var serverStt = createServerSttController(controllerDeps);
     var webSpeech = SpeechRecognition ? createWebSpeechController(SpeechRecognition, controllerDeps) : null;
 
     talkBtn.addEventListener('click', function () {
@@ -1112,6 +1365,10 @@
       }
       nameError.classList.add('hidden');
       statusEl.textContent = '';
+      if (engine === 'server') {
+        serverStt.start();
+        return;
+      }
       if (engine === 'local') {
         localWhisper.start();
         return;
@@ -1147,7 +1404,10 @@
     stopBtn.addEventListener('click', function () {
       var t = getDict();
       setListening(false);
-      if (engine === 'local') {
+      if (engine === 'server') {
+        serverStt.stop();
+        statusEl.textContent = t.done || '';
+      } else if (engine === 'local') {
         localWhisper.stop();
         statusEl.textContent = t.done || '';
       } else if (webSpeech) {
@@ -1183,7 +1443,9 @@
         var conn = getConn();
         if (conn) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
         if (engine === 'web' && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser || '';
-        if (listening && engine === 'web' && webSpeech) {
+        if (listening && engine === 'server' && serverStt) {
+          serverStt.updateConfig();
+        } else if (listening && engine === 'web' && webSpeech) {
           webSpeech.restartForLang();
         }
       }
