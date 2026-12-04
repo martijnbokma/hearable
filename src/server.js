@@ -4,10 +4,11 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { WebSocketServer } = require('ws');
+const { WebSocket, WebSocketServer } = require('ws');
 const QRCode = require('qrcode');
 
 const PORT = process.env.PORT || 8080;
+const STT_WS_URL = (process.env.STT_WS_URL || '').trim();
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 const ROOM_ID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const HOST_KEY_RE = /^[A-Za-z0-9_-]{12,64}$/;
@@ -183,6 +184,14 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (url.pathname === '/api/capabilities') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    }).end(JSON.stringify({ serverStt: !!STT_WS_URL }));
+    return;
+  }
+
   if (url.pathname === '/new') {
     const roomId = generateRoomId();
     const hostKey = generateHostKey();
@@ -282,10 +291,102 @@ const server = http.createServer(async (req, res) => {
 });
 
 const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD_BYTES });
+const sttWss = new WebSocketServer({ noServer: true, maxPayload: 128 * 1024 });
+
+function authorizeRoomSocket(ws, roomId, role, key, pin) {
+  const room = rooms.get(roomId);
+  if (!room) {
+    ws.close(4004, 'ended');
+    return null;
+  }
+  if (role === 'host') {
+    if (key !== room.hostKey) {
+      ws.close(4001, 'unauthorized');
+      return null;
+    }
+  } else {
+    if (room.locked) {
+      ws.close(4003, 'locked');
+      return null;
+    }
+    if (pin !== room.pin) {
+      ws.close(4001, 'invalid_pin');
+      return null;
+    }
+  }
+  return room;
+}
+
+function attachSttProxy(ws, url) {
+  const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'nl';
+  const noisy = url.searchParams.get('noisy') === '1';
+  const speakerName = (url.searchParams.get('name') || 'Speaker').slice(0, 64);
+  const sep = STT_WS_URL.includes('?') ? '&' : '?';
+  const targetUrl = `${STT_WS_URL}${sep}lang=${lang}&noisy=${noisy ? '1' : '0'}`;
+
+  const upstream = new WebSocket(targetUrl);
+  /** @type {Array<{ data: any, isBinary: boolean }>} */
+  const pendingFrames = [];
+
+  upstream.on('open', () => {
+    while (pendingFrames.length > 0) {
+      const item = pendingFrames.shift();
+      if (item && upstream.readyState === WebSocket.OPEN) {
+        upstream.send(item.data, { binary: item.isBinary });
+      }
+    }
+  });
+
+  upstream.on('message', (data) => {
+    const activeRoom = rooms.get(ws.roomId);
+    if (!activeRoom) return;
+    activeRoom.lastActiveAt = Date.now();
+    const parsed = parseWsMessage(data.toString());
+    if (!parsed) return;
+    if (parsed.type === 'result' || parsed.type === 'speaking') {
+      const outbound = { ...parsed, naam: speakerName };
+      recordHistoryIfFinal(activeRoom, outbound);
+      broadcast(ws.roomId, null, JSON.stringify(outbound));
+    }
+  });
+
+  upstream.on('error', () => {
+    if (ws.readyState === WebSocket.OPEN) ws.close(1011, 'stt_error');
+  });
+
+  upstream.on('close', () => {
+    if (ws.readyState === WebSocket.OPEN) ws.close(1000, 'stt_closed');
+  });
+
+  ws.on('message', (data, isBinary) => {
+    const activeRoom = rooms.get(ws.roomId);
+    if (activeRoom) activeRoom.lastActiveAt = Date.now();
+    if (upstream.readyState === WebSocket.OPEN) {
+      upstream.send(data, { binary: isBinary });
+    } else if (upstream.readyState === WebSocket.CONNECTING && pendingFrames.length < 32) {
+      pendingFrames.push({ data, isBinary });
+    }
+  });
+
+  ws.on('close', () => {
+    leaveRoom(ws.roomId, ws);
+    if (upstream.readyState === WebSocket.OPEN || upstream.readyState === WebSocket.CONNECTING) {
+      upstream.close();
+    }
+  });
+}
 
 server.on('upgrade', (req, socket, head) => {
   const url = parseRequestUrl(req);
-  if (!url || url.pathname !== '/ws') {
+  const isRoomWs = url && url.pathname === '/ws';
+  const isSttWs = url && url.pathname === '/ws-stt';
+  if (!url || (!isRoomWs && !isSttWs)) {
+    socket.destroy();
+    return;
+  }
+
+  if (isSttWs && !STT_WS_URL) {
+    socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n');
     socket.destroy();
     return;
   }
@@ -301,33 +402,21 @@ server.on('upgrade', (req, socket, head) => {
   const key = url.searchParams.get('key') || '';
   const pin = url.searchParams.get('pin') || '';
 
-  wss.handleUpgrade(req, socket, head, (/** @type {RoomSocket} */ ws) => {
-    const room = rooms.get(roomId);
-    if (!room) {
-      ws.close(4004, 'ended');
-      return;
-    }
-
-    if (role === 'host') {
-      if (key !== room.hostKey) {
-        ws.close(4001, 'unauthorized');
-        return;
-      }
-    } else {
-      if (room.locked) {
-        ws.close(4003, 'locked');
-        return;
-      }
-      if (pin !== room.pin) {
-        ws.close(4001, 'invalid_pin');
-        return;
-      }
-    }
+  const targetWss = isSttWs ? sttWss : wss;
+  targetWss.handleUpgrade(req, socket, head, (/** @type {RoomSocket} */ ws) => {
+    const room = authorizeRoomSocket(ws, roomId, role, key, pin);
+    if (!room) return;
 
     ws.roomId = roomId;
     ws.role = role;
     room.lastActiveAt = Date.now();
     room.clients.add(ws);
+
+    if (isSttWs) {
+      attachSttProxy(ws, url);
+      return;
+    }
+
     wss.emit('connection', ws, req, room);
   });
 });

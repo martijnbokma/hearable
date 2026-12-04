@@ -1,0 +1,38 @@
+# Hearable Custom STT Service
+
+Zero-storage WebSocket Speech-to-Text microservice built on **Silero VAD v5 (ONNX)** and **faster-whisper (CTranslate2)**.
+
+## Features
+
+- Processes 16 kHz mono `int16` PCM frames strictly in memory (no disk writes).
+- Gates noise and clatter with Silero VAD v5 (`noisy=1` raises threshold to `0.65` and requires 5 voiced frames).
+- Disables cross-window conditioning (`condition_on_previous_text=False`) and enforces `no_speech_threshold=0.6` and `compression_ratio_threshold=2.4` to prevent Whisper hallucinations in babble noise.
+- Emits `speaking`, partial `result` (`isFinal: false`), and finalized `result` (`isFinal: true`) JSON messages.
+
+## Running on Hetzner CPU VPS
+
+```bash
+docker build -t hearable-stt ./stt-service
+docker run -d --name hearable-stt -p 127.0.0.1:8765:8765 \
+  -e STT_MODEL=small \
+  -e STT_DEVICE=cpu \
+  -e STT_COMPUTE_TYPE=int8 \
+  -e STT_THREADS=4 \
+  hearable-stt
+```
+
+Then configure Hearable's Node/Bun relay:
+
+```bash
+STT_WS_URL=ws://127.0.0.1:8765 bun run start
+```
+
+## Scaling Up to GPU
+
+When deploying on a GPU host, set:
+
+```bash
+STT_MODEL=large-v3-turbo
+STT_DEVICE=cuda
+STT_COMPUTE_TYPE=int8_float16
+```

@@ -1,7 +1,7 @@
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
-import WebSocket from 'ws';
+import WebSocket, { WebSocketServer } from 'ws';
 
 let port = 0;
 let baseUrl = '';
@@ -93,6 +93,9 @@ describe('Hearable HTTP & PWA routes', () => {
       const res = await fetch(`${baseUrl}${path}`);
       expect(res.status).toBe(200);
     }
+
+    const caps = await (await fetch(`${baseUrl}/api/capabilities`)).json();
+    expect(caps.serverStt).toBe(false);
   });
 
   test('/new redirects to room with valid host key and renders PIN', async () => {
@@ -167,5 +170,80 @@ describe('Hearable WebSocket relay', () => {
     hostReconnect.ws.send(JSON.stringify({ type: 'end_room' }));
     expect(await speakerClosePromise).toBe(4004);
     hostReconnect.ws.close();
+  });
+
+  test('/ws-stt proxies binary PCM frames to STT_WS_URL and broadcasts results', async () => {
+    const sttPort = await getFreePort();
+    const relayPort = await getFreePort();
+    const receivedUrls = [];
+    const receivedBinarySizes = [];
+
+    const mockStt = new WebSocketServer({ host: '127.0.0.1', port: sttPort });
+    mockStt.on('connection', (ws, req) => {
+      receivedUrls.push(req.url || '');
+      ws.on('message', (data, isBinary) => {
+        if (isBinary) {
+          receivedBinarySizes.push(Buffer.byteLength(data));
+          ws.send(JSON.stringify({ type: 'speaking', speaking: true }));
+          ws.send(JSON.stringify({ type: 'result', tekst: 'Test zin.', isFinal: true }));
+        }
+      });
+    });
+
+    const sttServerProc = spawn('bun', ['src/server.js'], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        PORT: String(relayPort),
+        NODE_ENV: 'development',
+        STT_WS_URL: `ws://127.0.0.1:${sttPort}`,
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    try {
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => reject(new Error('STT relay server failed to start')), 5000);
+        sttServerProc.stdout.on('data', (chunk) => {
+          if (chunk.toString().includes('listening')) {
+            clearTimeout(timeout);
+            resolve();
+          }
+        });
+      });
+
+      const relayBase = `http://127.0.0.1:${relayPort}`;
+      const relayWsBase = `ws://127.0.0.1:${relayPort}`;
+      const caps = await (await fetch(`${relayBase}/api/capabilities`)).json();
+      expect(caps.serverStt).toBe(true);
+
+      const newRes = await fetch(`${relayBase}/new`, { redirect: 'manual' });
+      const loc = new URL(`${relayBase}${newRes.headers.get('location')}`);
+      const roomId = loc.pathname.split('/')[2];
+      const hostKey = loc.searchParams.get('key') || '';
+      const roomHtml = await (await fetch(loc.toString())).text();
+      const pinMatch = roomHtml.match(/sender\?room=[^&]+&(?:amp;)?pin=(\d{4})/);
+      const pin = pinMatch ? pinMatch[1] : '';
+
+      const hostConn = await connectWs(`${relayWsBase}/ws?room=${roomId}&role=host&key=${hostKey}`);
+      const sttConn = await connectWs(
+        `${relayWsBase}/ws-stt?room=${roomId}&role=sender&pin=${pin}&lang=nl&noisy=1&name=Sanne`
+      );
+      expect(sttConn.closed).toBe(false);
+
+      sttConn.ws.send(Buffer.alloc(4096));
+      await waitFor(() => hostConn.messages.some((m) => m.type === 'result' && m.tekst === 'Test zin.'));
+
+      expect(receivedBinarySizes[0]).toBe(4096);
+      expect(receivedUrls[0]).toContain('lang=nl');
+      expect(receivedUrls[0]).toContain('noisy=1');
+      expect(hostConn.messages.some((m) => m.type === 'speaking' && m.naam === 'Sanne')).toBe(true);
+
+      sttConn.ws.close();
+      hostConn.ws.close();
+    } finally {
+      sttServerProc.kill();
+      mockStt.close();
+    }
   });
 });
