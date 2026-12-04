@@ -1,8 +1,8 @@
 'use strict';
 
-const CACHE_NAME = 'hearable-shell-v1';
+const CACHE_NAME = 'hearable-shell-v2';
 const SHELL_ASSETS = [
-  '/styles.css?v=6',
+  '/styles.css?v=7',
   '/shared.js',
   '/icon.svg',
   '/manifest.webmanifest',
@@ -44,18 +44,28 @@ sw.addEventListener('fetch', (/** @type {any} */ event) => {
     return;
   }
 
-  // Network-first for HTML pages, cache-first for static assets.
-  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname === '/join') {
+  // Network-first for HTML pages and core app code so updates apply immediately.
+  if (
+    req.mode === 'navigate' ||
+    url.pathname === '/' ||
+    url.pathname === '/join' ||
+    url.pathname === '/styles.css' ||
+    url.pathname === '/shared.js'
+  ) {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(req).then((res) => {
+        if (res && res.ok && (url.pathname === '/styles.css' || url.pathname === '/shared.js')) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
     );
     return;
   }
 
   if (
     url.pathname.startsWith('/media/') ||
-    url.pathname === '/styles.css' ||
-    url.pathname === '/shared.js' ||
     url.pathname === '/icon.svg' ||
     url.pathname === '/manifest.webmanifest'
   ) {
