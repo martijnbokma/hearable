@@ -104,6 +104,34 @@ describe('Hearable shared utilities', () => {
     expect(H.speechLocaleFor('nl')).toBe('nl-NL');
     expect(H.speechLocaleFor('en')).toBe('en-US');
   });
+
+  test('downsampleTo16k averages buckets to prevent aliasing', () => {
+    const H = globalThis.Hearable;
+    const same = new Float32Array([0.1, 0.2, 0.3]);
+    expect(H.downsampleTo16k(same, 16000)).toBe(same);
+
+    // 48kHz -> 16kHz (3:1): bucket average of [0, 0.3, 0.6] is 0.3, [0.9, 0.9, 0.9] is 0.9
+    const input48k = new Float32Array([0, 0.3, 0.6, 0.9, 0.9, 0.9]);
+    const out = H.downsampleTo16k(input48k, 48000);
+    expect(out.length).toBe(2);
+    expect(out[0]).toBeCloseTo(0.3, 5);
+    expect(out[1]).toBeCloseTo(0.9, 5);
+  });
+
+  test('dedupeOverlap trims repeated boundary words between chunks', () => {
+    const H = globalThis.Hearable;
+    expect(H.dedupeOverlap('Ik denk dat we morgen gaan.', 'Morgen gaan we naar huis.')).toBe('we naar huis.');
+    expect(H.dedupeOverlap('Hallo allemaal', 'allemaal welkom!')).toBe('welkom!');
+    expect(H.dedupeOverlap('Hallo wereld.', 'Andere zin.')).toBe('Andere zin.');
+    expect(H.dedupeOverlap('', 'Eerste zin.')).toBe('Eerste zin.');
+  });
+
+  test('takeTailSamples returns the trailing slice up to maxSamples', () => {
+    const H = globalThis.Hearable;
+    const pcm = new Float32Array([1, 2, 3, 4, 5]);
+    expect(Array.from(H.takeTailSamples(pcm, 3))).toEqual([3, 4, 5]);
+    expect(Array.from(H.takeTailSamples(pcm, 10))).toEqual([1, 2, 3, 4, 5]);
+  });
 });
 
 describe('createTranscript multi-speaker tracking', () => {

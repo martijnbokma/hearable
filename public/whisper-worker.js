@@ -1,6 +1,7 @@
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
 
-const MODEL_ID = 'onnx-community/whisper-tiny';
+const WEBGPU_MODEL_ID = 'onnx-community/whisper-base';
+const WASM_MODEL_ID = 'onnx-community/whisper-tiny';
 let transcriber = null;
 let loadingPromise = null;
 
@@ -32,7 +33,7 @@ async function loadModel() {
     const webgpu = await hasWebGpu();
     if (webgpu) {
       try {
-        transcriber = await pipeline('automatic-speech-recognition', MODEL_ID, {
+        transcriber = await pipeline('automatic-speech-recognition', WEBGPU_MODEL_ID, {
           device: 'webgpu',
           dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
           progress_callback
@@ -43,7 +44,7 @@ async function loadModel() {
       }
     }
 
-    transcriber = await pipeline('automatic-speech-recognition', MODEL_ID, {
+    transcriber = await pipeline('automatic-speech-recognition', WASM_MODEL_ID, {
       device: 'wasm',
       dtype: 'q8',
       progress_callback
@@ -58,18 +59,45 @@ async function loadModel() {
   }
 }
 
+function hasRepetitionLoop(text) {
+  const words = text.toLowerCase().replace(/[^\w\u00C0-\u024F\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (words.length < 6) return false;
+  for (let n = 1; n <= 3; n++) {
+    if (words.length < n * 3) continue;
+    for (let start = 0; start <= words.length - n * 3; start++) {
+      const gram = words.slice(start, start + n).join(' ');
+      let repeats = 1;
+      let pos = start + n;
+      while (pos + n <= words.length && words.slice(pos, pos + n).join(' ') === gram) {
+        repeats += 1;
+        pos += n;
+      }
+      if (repeats >= 3) return true;
+    }
+  }
+  return false;
+}
+
+const KNOWN_HALLUCINATIONS = new Set([
+  'thank you',
+  'thanks for watching',
+  'thank you for watching',
+  'bye',
+  'you',
+  'subtitles by',
+  'bedankt voor het kijken',
+  'dank u wel',
+  'abonneer je op ons kanaal',
+  'ondertiteling ingediend door de amara.org gemeenschap'
+]);
+
 function isNoiseOrHallucination(text) {
   const cleaned = text.trim();
   if (!cleaned) return true;
-  if (/^\[.*\]$/.test(cleaned) || /^\(.*\)$/.test(cleaned) || /^[.\s…♪♫]+$/.test(cleaned)) return true;
-  const lower = cleaned.toLowerCase();
-  return (
-    lower === 'thank you.' ||
-    lower === 'thank you' ||
-    lower === 'thanks for watching.' ||
-    lower === 'bedankt voor het kijken.' ||
-    lower === 'ondertiteling ingediend door de amara.org gemeenschap'
-  );
+  if (/^\[.*\]$/.test(cleaned) || /^\(.*\)$/.test(cleaned) || /^[.\s…♪♫!?,-]+$/.test(cleaned)) return true;
+  const normalized = cleaned.toLowerCase().replace(/[.!?]+$/g, '').trim();
+  if (KNOWN_HALLUCINATIONS.has(normalized)) return true;
+  return hasRepetitionLoop(cleaned);
 }
 
 self.addEventListener('message', async (event) => {
@@ -91,7 +119,8 @@ self.addEventListener('message', async (event) => {
       const pipe = await loadModel();
       const output = await pipe(msg.audio, {
         language: msg.language || 'dutch',
-        task: 'transcribe'
+        task: 'transcribe',
+        no_repeat_ngram_size: 3
       });
       const text = output && typeof output.text === 'string' ? output.text.trim() : '';
       if (!isNoiseOrHallucination(text)) {

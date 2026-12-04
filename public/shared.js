@@ -497,28 +497,83 @@
   }
 
   function downsampleTo16k(input, inputRate) {
-    if (inputRate === 16000) return input;
+    if (!inputRate || inputRate === 16000) return input;
     var ratio = inputRate / 16000;
+    if (ratio < 1) {
+      var upLen = Math.floor(input.length / ratio);
+      var up = new Float32Array(upLen);
+      for (var k = 0; k < upLen; k++) {
+        var pos = k * ratio;
+        var idx = Math.floor(pos);
+        var frac = pos - idx;
+        var s0 = input[idx];
+        var s1 = idx + 1 < input.length ? input[idx + 1] : s0;
+        up[k] = s0 + (s1 - s0) * frac;
+      }
+      return up;
+    }
     var outLength = Math.floor(input.length / ratio);
     var result = new Float32Array(outLength);
     for (var i = 0; i < outLength; i++) {
-      result[i] = input[Math.floor(i * ratio)];
+      var start = Math.floor(i * ratio);
+      var end = Math.min(input.length, Math.floor((i + 1) * ratio));
+      if (end <= start) end = Math.min(input.length, start + 1);
+      var sum = 0;
+      for (var j = start; j < end; j++) sum += input[j];
+      result[i] = sum / (end - start);
     }
     return result;
   }
 
-  function mergeAndCheckVoice(chunks, totalSamples) {
+  function mergeAudioChunks(chunks, totalSamples) {
     var merged = new Float32Array(totalSamples);
     var offset = 0;
-    var sumSq = 0;
     for (var i = 0; i < chunks.length; i++) {
-      var c = chunks[i];
-      merged.set(c, offset);
-      offset += c.length;
-      for (var j = 0; j < c.length; j++) sumSq += c[j] * c[j];
+      merged.set(chunks[i], offset);
+      offset += chunks[i].length;
     }
-    var rms = Math.sqrt(sumSq / totalSamples);
-    return rms > 0.008 ? merged : null;
+    return merged;
+  }
+
+  function mergeAndCheckVoice(chunks, totalSamples, minRms) {
+    var merged = mergeAudioChunks(chunks, totalSamples);
+    var sumSq = 0;
+    for (var j = 0; j < merged.length; j++) sumSq += merged[j] * merged[j];
+    var rms = Math.sqrt(sumSq / Math.max(1, totalSamples));
+    return rms > (minRms || 0.008) ? merged : null;
+  }
+
+  function takeTailSamples(pcm, maxSamples) {
+    if (!pcm || pcm.length === 0 || maxSamples <= 0) return new Float32Array(0);
+    if (pcm.length <= maxSamples) return pcm.slice();
+    return pcm.slice(pcm.length - maxSamples);
+  }
+
+  function normalizeWord(w) {
+    return String(w || '').toLowerCase().replace(/^[^\w\u00C0-\u024F]+|[^\w\u00C0-\u024F]+$/g, '');
+  }
+
+  function dedupeOverlap(prevText, nextText) {
+    var nextTrimmed = String(nextText || '').trim();
+    if (!prevText || !nextTrimmed) return nextTrimmed;
+    var prevWords = String(prevText).trim().split(/\s+/);
+    var nextWords = nextTrimmed.split(/\s+/);
+    var maxCheck = Math.min(4, prevWords.length, nextWords.length);
+    for (var overlap = maxCheck; overlap >= 1; overlap--) {
+      var matched = true;
+      for (var i = 0; i < overlap; i++) {
+        var pw = normalizeWord(prevWords[prevWords.length - overlap + i]);
+        var nw = normalizeWord(nextWords[i]);
+        if (!pw || pw !== nw) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) {
+        return nextWords.slice(overlap).join(' ').trim();
+      }
+    }
+    return nextTrimmed;
   }
 
   function renderTalkDockDom(containerEl) {
@@ -613,14 +668,19 @@
     var chunkQueue = [];
     var mediaStream = null;
     var audioCtx = null;
+    var silentGain = null;
     var scriptNode = null;
     var workletNode = null;
     var workletUrl = null;
     var sampleBuffer = [];
     var sampleCount = 0;
+    var preRollBuffer = new Float32Array(0);
     var hasVoiceInBuffer = false;
     var silenceSamples = 0;
     var lastSpeakingPing = 0;
+    var lastTranscriptTail = '';
+    var PRE_ROLL_SAMPLES = Math.floor(16000 * 0.32);
+    var MAX_QUEUE_SAMPLES = 16000 * 12;
 
     function ensureWorker() {
       if (whisperWorker) return whisperWorker;
@@ -638,8 +698,13 @@
         } else if (msg.type === 'result') {
           whisperBusy = false;
           if (msg.text) {
-            deps.sendResult(msg.text, true);
-            if (deps.transcript) deps.transcript.appendFinal(deps.speakerName(), msg.text);
+            var deduped = dedupeOverlap(lastTranscriptTail, msg.text);
+            if (deduped) {
+              var formatted = formatSentence(deduped);
+              lastTranscriptTail = formatted || deduped;
+              deps.sendResult(formatted, true);
+              if (deps.transcript) deps.transcript.appendFinal(deps.speakerName(), formatted);
+            }
           } else if (chunkQueue.length === 0 && !hasVoiceInBuffer) {
             deps.sendSpeaking(false);
             if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
@@ -683,7 +748,16 @@
     function sendAudioToWorker(pcm16k) {
       if (!pcm16k || !whisperWorker) return;
       if (whisperBusy) {
-        if (chunkQueue.length >= 3) chunkQueue.shift();
+        if (chunkQueue.length >= 2) {
+          var total = pcm16k.length;
+          for (var i = 0; i < chunkQueue.length; i++) total += chunkQueue[i].length;
+          var combined = mergeAudioChunks(chunkQueue.concat([pcm16k]), total);
+          if (combined.length > MAX_QUEUE_SAMPLES) {
+            combined = combined.slice(combined.length - MAX_QUEUE_SAMPLES);
+          }
+          chunkQueue = [combined];
+          return;
+        }
         chunkQueue.push(pcm16k);
         return;
       }
@@ -694,20 +768,29 @@
       );
     }
 
-    function flushSampleBuffer() {
+    function flushSampleBuffer(keepOverlap) {
       if (sampleCount === 0) return;
-      var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount);
+      var pcm = mergeAndCheckVoice(sampleBuffer, sampleCount, deps.isNoisy && deps.isNoisy() ? 0.012 : 0.008);
       sampleBuffer = [];
       sampleCount = 0;
       hasVoiceInBuffer = false;
       silenceSamples = 0;
-      if (pcm) sendAudioToWorker(pcm);
+      if (pcm) {
+        if (keepOverlap) {
+          var overlap = takeTailSamples(pcm, PRE_ROLL_SAMPLES);
+          sampleBuffer.push(overlap);
+          sampleCount = overlap.length;
+          hasVoiceInBuffer = true;
+        }
+        sendAudioToWorker(pcm);
+      }
     }
 
     function frameHasVoice(pcm16) {
       var sumSq = 0;
       for (var i = 0; i < pcm16.length; i++) sumSq += pcm16[i] * pcm16[i];
-      return Math.sqrt(sumSq / Math.max(1, pcm16.length)) > 0.012;
+      var threshold = deps.isNoisy && deps.isNoisy() ? 0.018 : 0.012;
+      return Math.sqrt(sumSq / Math.max(1, pcm16.length)) > threshold;
     }
 
     function start() {
@@ -721,9 +804,15 @@
       deps.statusEl.textContent = t.loadingModel || '';
       deps.talkBtn.disabled = true;
 
+      var audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: !(deps.isNoisy && deps.isNoisy())
+      };
+
       Promise.all([
         loadModel(),
-        navigator.mediaDevices.getUserMedia({ audio: true })
+        navigator.mediaDevices.getUserMedia({ audio: audioConstraints })
       ]).then(function (results) {
         deps.talkBtn.disabled = false;
         mediaStream = results[1];
@@ -733,23 +822,49 @@
           audioCtx = new AudioCtx();
         }
         var source = audioCtx.createMediaStreamSource(mediaStream);
+        silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+        silentGain.connect(audioCtx.destination);
         sampleBuffer = [];
         sampleCount = 0;
+        preRollBuffer = new Float32Array(0);
         hasVoiceInBuffer = false;
         silenceSamples = 0;
         chunkQueue = [];
+        lastTranscriptTail = '';
 
-        var MAX_CHUNK_SAMPLES = 16000 * 2.0;
+        var MAX_CHUNK_SAMPLES = 16000 * 5.0;
         var MIN_CHUNK_SAMPLES = 16000 * 0.6;
         var SILENCE_FLUSH_SAMPLES = 16000 * 0.45;
         function pushAudioFrame(raw) {
           if (!deps.isListening() || !audioCtx) return;
           var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
-          sampleBuffer.push(pcm16);
-          sampleCount += pcm16.length;
+          var voiced = frameHasVoice(pcm16);
 
-          if (frameHasVoice(pcm16)) {
-            hasVoiceInBuffer = true;
+          if (!hasVoiceInBuffer) {
+            if (voiced) {
+              if (preRollBuffer.length > 0) {
+                sampleBuffer.push(preRollBuffer);
+                sampleCount += preRollBuffer.length;
+                preRollBuffer = new Float32Array(0);
+              }
+              sampleBuffer.push(pcm16);
+              sampleCount += pcm16.length;
+              hasVoiceInBuffer = true;
+              silenceSamples = 0;
+            } else {
+              var combinedPre = new Float32Array(preRollBuffer.length + pcm16.length);
+              combinedPre.set(preRollBuffer, 0);
+              combinedPre.set(pcm16, preRollBuffer.length);
+              preRollBuffer = takeTailSamples(combinedPre, PRE_ROLL_SAMPLES);
+              return;
+            }
+          } else {
+            sampleBuffer.push(pcm16);
+            sampleCount += pcm16.length;
+          }
+
+          if (voiced) {
             silenceSamples = 0;
             var now = Date.now();
             if (now - lastSpeakingPing > 2000) {
@@ -757,13 +872,14 @@
               deps.sendSpeaking(true);
               if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), true);
             }
-          } else if (hasVoiceInBuffer) {
+          } else {
             silenceSamples += pcm16.length;
           }
 
-          if (sampleCount >= MAX_CHUNK_SAMPLES ||
-              (hasVoiceInBuffer && silenceSamples >= SILENCE_FLUSH_SAMPLES && sampleCount >= MIN_CHUNK_SAMPLES)) {
-            flushSampleBuffer();
+          if (sampleCount >= MAX_CHUNK_SAMPLES) {
+            flushSampleBuffer(true);
+          } else if (hasVoiceInBuffer && silenceSamples >= SILENCE_FLUSH_SAMPLES && sampleCount >= MIN_CHUNK_SAMPLES) {
+            flushSampleBuffer(false);
           }
         }
 
@@ -773,7 +889,7 @@
             pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
           };
           source.connect(scriptNode);
-          scriptNode.connect(audioCtx.destination);
+          scriptNode.connect(silentGain);
         }
 
         var finishStart = function () {
@@ -791,7 +907,7 @@
               if (ev.data) pushAudioFrame(ev.data);
             };
             source.connect(workletNode);
-            workletNode.connect(audioCtx.destination);
+            workletNode.connect(silentGain);
             finishStart();
           }).catch(function () {
             if (workletUrl) {
@@ -814,7 +930,9 @@
     }
 
     function stop() {
-      flushSampleBuffer();
+      flushSampleBuffer(false);
+      preRollBuffer = new Float32Array(0);
+      lastTranscriptTail = '';
       deps.sendSpeaking(false);
       if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
       if (workletNode) {
@@ -828,6 +946,10 @@
       if (scriptNode) {
         try { scriptNode.disconnect(); } catch (e) {}
         scriptNode = null;
+      }
+      if (silentGain) {
+        try { silentGain.disconnect(); } catch (e) {}
+        silentGain = null;
       }
       if (audioCtx) {
         try { audioCtx.close(); } catch (e) {}
@@ -1210,9 +1332,10 @@
 
     function applyNoisyUi() {
       if (!noisyBtn) return;
-      noisyBtn.classList.toggle('hidden', engine !== 'server');
+      var showNoisy = engine === 'server' || engine === 'local';
+      noisyBtn.classList.toggle('hidden', !showNoisy);
       noisyBtn.setAttribute('aria-pressed', noisyMode ? 'true' : 'false');
-      noisyBtn.className = (engine === 'server' ? '' : 'hidden ') +
+      noisyBtn.className = (showNoisy ? '' : 'hidden ') +
         'cursor-pointer h-9 px-3 rounded-lg text-xs font-medium transition-colors hr-focus ' +
         (noisyMode ? 'bg-[#d9480f] text-white' : 'th-elevated border th-border th-text-muted');
     }
@@ -1541,6 +1664,9 @@
     formatDuration: formatDuration,
     speechLocaleFor: speechLocaleFor,
     formatSentence: formatSentence,
+    downsampleTo16k: downsampleTo16k,
+    dedupeOverlap: dedupeOverlap,
+    takeTailSamples: takeTailSamples,
     createTranscript: createTranscript,
     createTalkDock: createTalkDock,
     connectRoom: connectRoom,

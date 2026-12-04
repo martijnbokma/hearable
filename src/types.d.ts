@@ -23,6 +23,9 @@ interface Window {
     };
     speechLocaleFor: (l: string) => string;
     formatSentence: (text: string) => string;
+    downsampleTo16k: (input: Float32Array, inputRate: number) => Float32Array;
+    dedupeOverlap: (prevText: string, nextText: string) => string;
+    takeTailSamples: (pcm: Float32Array, maxSamples: number) => Float32Array;
     createTranscript: (containerEl: HTMLElement, emptyEl?: HTMLElement | null, options?: Record<string, unknown>) => unknown;
     createTalkDock: (containerEl: HTMLElement, options?: Record<string, unknown>) => {
       onConnOpen: () => void;
