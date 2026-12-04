@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Hearable | Talk</title>
   <meta name="theme-color" content="#100d0b">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -29,18 +29,20 @@
     isn't valid. Ask for a new one.</p>
 
   <div id="app" class="flex-1 flex flex-col min-h-screen">
-    <header class="sticky top-0 z-10 th-header backdrop-blur-xl border-b th-border">
-      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 sm:gap-3">
-        <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg px-1 py-1 hover:opacity-90 hr-focus" aria-label="Hearable">
+    <header class="sticky top-0 z-10 th-header backdrop-blur-xl border-b th-border pt-[env(safe-area-inset-top)]">
+      <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 flex items-center gap-2 sm:gap-3">
+        <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg p-1.5 hover:opacity-90 hr-focus" aria-label="Hearable">
           <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
             <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
             <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
             <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
           </svg>
         </a>
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
-          <h1 class="text-sm sm:text-base font-medium tracking-tight truncate" data-i18n="title">Live Transcript</h1>
+        <div class="inline-flex items-center gap-2 min-w-0">
+          <span id="dot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
+          <h1 class="text-sm font-medium tracking-tight truncate" data-i18n="title">Live Transcript</h1>
+          <span class="hidden sm:inline th-text-muted text-xs" aria-hidden="true">·</span>
+          <span id="connStatusText" class="hidden sm:inline text-xs th-text-muted hr-mono flex-shrink-0" data-i18n="connStatus">Room live</span>
         </div>
         <div class="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l th-border">
           <a href="/"
@@ -95,7 +97,7 @@
     </div>
 
     <footer class="sticky bottom-0 th-surface border-t th-border">
-      <div id="talkDock" class="max-w-4xl mx-auto px-4 py-3"></div>
+      <div id="talkDock" class="max-w-4xl mx-auto px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"></div>
     </footer>
   </div>
 
@@ -219,6 +221,8 @@
       var roomConn = null;
       var talkDock = Hearable.createTalkDock(document.getElementById("talkDock"), {
         transcript: transcript,
+        connDotEl: dotEl,
+        connLabelEl: document.getElementById("connStatusText"),
         getLang: function () { return lang; },
         getDict: function () { return t; },
         getConn: function () { return roomConn; },
