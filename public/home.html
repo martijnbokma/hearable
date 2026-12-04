@@ -37,7 +37,7 @@
           <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
           <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
         </svg>
-        <span class="text-[19px] font-semibold tracking-[-0.03em]">Hearable</span>
+        <span class="text-lg font-medium tracking-tight">Hearable</span>
       </a>
 
       <nav id="navLinksWrap" class="hidden md:flex cnl-links ml-8 mr-auto" aria-label="Primary">
@@ -118,21 +118,17 @@
   <main id="main-content" class="flex-1">
     <!-- Above-the-Fold Split Hero: Problem -> Solution -->
     <section id="top" class="relative overflow-hidden pt-6 sm:pt-10 lg:pt-12 pb-6">
-      <!-- Subtle ambient glows -->
-      <div class="pointer-events-none absolute -top-32 -left-32 w-[420px] h-[420px] hero-ambient-ember" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute -bottom-32 -right-24 w-[460px] h-[460px] hero-ambient-teal" aria-hidden="true"></div>
-
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-7">
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:min-h-[calc(100vh-148px)]">
 
           <!-- LEFT: Copy, Problem vs Solution, CTAs -->
           <div class="lg:col-span-5 cnl-hero-copy flex flex-col justify-center">
             <a href="#hoe-het-werkt" data-intro
-              class="inline-flex items-center gap-2 self-start h-7 px-3 rounded-full text-[10.5px] font-medium uppercase tracking-[0.06em] cnl-mono border transition-colors mb-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+              class="inline-flex items-center gap-2 self-start h-8 px-3 rounded-lg text-xs font-medium cnl-mono border transition-colors mb-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
               style="background: var(--accent-soft); border-color: rgba(45, 212, 191, 0.25); color: var(--accent-text);">
               <span class="cnl-badge-dot" aria-hidden="true"></span>
               <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
-              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5"
+              <svg viewBox="0 0 16 16" class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 3l5 5-5 5" />
               </svg>
@@ -226,18 +222,18 @@
 
           <!-- RIGHT: Take 2 Interactive Showcase Stage -->
           <div class="lg:col-span-7 flex flex-col justify-center">
-            <!-- Environment Switcher Pills -->
+            <!-- Environment Switcher -->
             <div class="flex flex-wrap items-center gap-2 mb-3">
-              <span class="hidden sm:inline text-[10px] cnl-mono uppercase tracking-[0.14em] mr-1" style="color: var(--cnl-faint);" data-i18n="heroEnvPrompt">Situatie</span>
-              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rumoerige situaties" data-i18n-aria="heroEnvGroup">
+              <span class="hidden sm:inline text-xs cnl-mono mr-1" style="color: var(--cnl-faint);" data-i18n="heroEnvPrompt">Situatie</span>
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Rumoerige situaties" data-i18n-aria="heroEnvGroup">
                 <button type="button" data-hero-env="0" aria-pressed="true"
-                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
                   data-i18n="heroEnv0">Druk café</button>
                 <button type="button" data-hero-env="1" aria-pressed="false"
-                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
                   data-i18n="heroEnv1">Drukke straat</button>
                 <button type="button" data-hero-env="2" aria-pressed="false"
-                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
                   data-i18n="heroEnv2">Vergaderruimte</button>
               </div>
             </div>
@@ -253,20 +249,20 @@
                   <div class="flex items-start justify-between gap-4">
                     <div>
                       <div class="flex flex-wrap items-center gap-2">
-                        <span class="cnl-mono uppercase tracking-[0.12em] rounded-md border border-[#d9480f]/35 bg-[#d9480f]/15 px-2 py-0.5 text-[9px] text-[#fb923c]" data-i18n="heroNoiseTag">In het rumoer</span>
-                        <span id="heroSceneLabel" class="cnl-mono uppercase tracking-[0.08em] text-[9.5px] text-[#a89f96]">Café Kato · 4 sprekers</span>
+                        <span class="cnl-mono rounded-md border border-[#d9480f]/35 bg-[#d9480f]/15 px-2 py-0.5 text-xs text-[#fb923c]" data-i18n="heroNoiseTag">In het rumoer</span>
+                        <span id="heroSceneLabel" class="cnl-mono text-xs text-[#a89f96]">Café Kato · 4 sprekers</span>
                       </div>
                       <div class="mt-2 flex items-end gap-2">
                         <span id="heroDbValue" class="cnl-serif text-[36px] leading-none text-[#f3eee8] tabular-nums">82</span>
-                        <span class="cnl-mono uppercase mb-1 text-[10px] text-[#a89f96]">dB</span>
-                        <span class="mb-1 ml-1 rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] font-medium text-[#a89f96]" data-i18n="heroDbNote">onverstaanbaar</span>
+                        <span class="cnl-mono mb-1 text-xs text-[#a89f96]">dB</span>
+                        <span class="mb-1 ml-1 rounded-md border border-white/10 px-2 py-0.5 text-xs font-medium text-[#a89f96]" data-i18n="heroDbNote">onverstaanbaar</span>
                       </div>
                     </div>
 
-                    <div class="flex flex-col items-end gap-1.5">
-                      <div class="flex items-center gap-1.5">
+                    <div class="flex flex-col items-end gap-2">
+                      <div class="flex items-center gap-2">
                         <span class="h-1.5 w-1.5 rounded-full bg-[#d9480f]" aria-hidden="true"></span>
-                        <span class="cnl-mono uppercase tracking-[0.08em] text-[9px] text-[#a89f96]" data-i18n="heroSpeechBuried">Spraak verdrinkt</span>
+                        <span class="cnl-mono text-xs text-[#a89f96]" data-i18n="heroSpeechBuried">Spraak verdrinkt</span>
                       </div>
                       <div id="heroEq" class="hero-eq" aria-hidden="true"></div>
                     </div>
@@ -287,9 +283,9 @@
               <!-- 2. RELAY FLOW (3 speaker phone badges) -->
               <div>
                 <div class="mb-2 flex items-center gap-2 px-1">
-                  <span class="cnl-mono uppercase tracking-[0.12em] text-[9px] text-[#a89f96]" data-i18n="heroRelayTag">Eigen telefoon</span>
-                  <div class="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent"></div>
-                  <span class="cnl-mono uppercase tracking-[0.1em] text-[9px] text-[#2dd4bf]" data-i18n="heroRelayCount">3 sprekers live</span>
+                  <span class="cnl-mono text-xs text-[#a89f96]" data-i18n="heroRelayTag">Eigen telefoon</span>
+                  <div class="h-px flex-1 bg-white/10"></div>
+                  <span class="cnl-mono text-xs text-[#2dd4bf]" data-i18n="heroRelayCount">3 sprekers live</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
@@ -354,13 +350,13 @@
                 <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#231c17]/12">
                   <div class="flex items-center gap-2">
                     <span class="hero-live-dot" aria-hidden="true"></span>
-                    <span class="cnl-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#d9480f]" data-i18n="previewLive">Live</span>
+                    <span class="cnl-mono text-xs font-medium text-[#d9480f]" data-i18n="previewLive">Live</span>
                     <span class="h-3 w-px bg-[#231c17]/15"></span>
-                    <span class="hero-pin-chip cnl-mono rounded-md px-2 py-0.5 text-[10px] font-bold" data-i18n="previewPin">PIN 4829</span>
+                    <span class="hero-pin-chip cnl-mono rounded-md px-2 py-0.5 text-xs font-medium" data-i18n="previewPin">PIN 4829</span>
                   </div>
 
-                  <div class="flex items-center gap-1.5" role="group" aria-label="Tekstgrootte" data-i18n-aria="previewFontGroup">
-                    <span class="cnl-mono mr-1 hidden text-[9px] uppercase tracking-[0.1em] text-[#231c17]/55 sm:inline" data-i18n="heroTextSizeLabel">Tekst</span>
+                  <div class="flex items-center gap-2" role="group" aria-label="Tekstgrootte" data-i18n-aria="previewFontGroup">
+                    <span class="cnl-mono mr-1 hidden text-xs text-[#231c17]/60 sm:inline" data-i18n="heroTextSizeLabel">Tekst</span>
                     <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[11px] font-semibold" data-hero-size="12px" aria-pressed="false">A-</button>
                     <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[12.5px] font-semibold" data-hero-size="13.5px" aria-pressed="true">A</button>
                     <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[14px] font-semibold" data-hero-size="15.5px" aria-pressed="false">A+</button>
@@ -378,21 +374,21 @@
                 </div>
 
                 <!-- Paper footer -->
-                <div class="relative mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#231c17]/12 pt-2.5">
-                  <div class="flex items-center gap-1.5">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#231c17" stroke-width="2" opacity="0.55" aria-hidden="true">
+                <div class="relative mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#231c17]/12 pt-3">
+                  <div class="flex items-center gap-2">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#231c17" stroke-width="1.75" opacity="0.55" aria-hidden="true">
                       <rect x="4" y="10" width="16" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
                     </svg>
-                    <span class="cnl-mono text-[9px] uppercase tracking-[0.08em] text-[#231c17]/60" data-i18n="heroPaperPrivacy">Geen audio-opslag op server</span>
+                    <span class="cnl-mono text-xs text-[#231c17]/60" data-i18n="heroPaperPrivacy">Geen audio-opslag op server</span>
                   </div>
-                  <span class="cnl-mono text-[9px] font-bold uppercase tracking-[0.08em] text-[#0f7c6e]" data-i18n="heroAfterStats">Naam &amp; kleur per spreker</span>
+                  <span class="cnl-mono text-xs font-medium text-[#0f7c6e]" data-i18n="heroAfterStats">Naam &amp; kleur per spreker</span>
                 </div>
               </div>
 
             </div>
 
             <div class="mt-3 flex items-center justify-between gap-3 px-1">
-              <span class="text-[11px] cnl-mono uppercase tracking-wider" style="color: var(--cnl-faint);" data-i18n="heroCompareCaption">
+              <span class="text-xs cnl-mono" style="color: var(--cnl-faint);" data-i18n="heroCompareCaption">
                 ↑ Wat er in het rumoer gebeurt · ↓ Weer samen in gesprek
               </span>
               <a href="#hoe-het-werkt"
@@ -1227,11 +1223,8 @@
 
   <footer id="footer" class="relative w-full overflow-hidden border-t" style="border-color: var(--border-strong); background: var(--cnl-bg);">
     <!-- Ambient glows -->
-    <div class="cnl-foot-glow-teal w-[420px] h-[420px] -top-[120px] -left-[100px]" aria-hidden="true"></div>
-    <div class="cnl-foot-glow-ember w-[520px] h-[520px] -bottom-[220px] -right-[140px]" aria-hidden="true"></div>
-
     <!-- Mono status ticker strip -->
-    <div class="border-b cnl-mono text-[10px] leading-[1.1] tracking-[0.06em] py-2.5 overflow-hidden whitespace-nowrap"
+    <div class="border-b cnl-mono text-xs py-2 overflow-hidden whitespace-nowrap"
       style="border-color: var(--cnl-line); color: var(--cnl-faint);" aria-hidden="true">
       <div class="max-w-7xl mx-auto px-5 sm:px-7 truncate" data-i18n="footerTicker">
         // HEARABLE RELAY · GEEN AUDIO-OPSLAG · PRIVÉKAMER MET PINCODE · STANDAARD &amp; LOKALE AI · NL &amp; EN · OPEN SOURCE
@@ -1262,30 +1255,27 @@
             Een directe spraak-naar-tekst-verbinding voor slechthorenden en iedereen aan tafel. Elke stem verschijnt per naam en kleur op jouw eigen scherm.
           </p>
 
-          <!-- Privacy pills -->
+          <!-- Privacy badges -->
           <div class="mt-7 flex flex-wrap gap-3">
-            <div class="relative inline-flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-full border"
+            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border"
               style="border-color: var(--border-strong); background: color-mix(in oklab, var(--accent-text) 6%, transparent);">
-              <span class="relative flex items-center justify-center w-2.5 h-2.5" aria-hidden="true">
-                <span class="cnl-foot-pulse-ring absolute inset-0 rounded-full" style="background: color-mix(in oklab, var(--accent-text) 30%, transparent);"></span>
-                <span class="cnl-status-dot"></span>
-              </span>
-              <span class="cnl-mono text-[11px] tracking-wider uppercase" data-i18n="footerPillAudio">Geen audio-opslag</span>
+              <span class="cnl-status-dot" aria-hidden="true"></span>
+              <span class="cnl-mono text-xs" data-i18n="footerPillAudio">Geen audio-opslag</span>
             </div>
 
-            <div class="inline-flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-full border"
+            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border"
               style="border-color: var(--border-strong); background: color-mix(in oklab, var(--ember) 6%, transparent);">
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                 <path d="M6 1.2 L10 2.8 V6 C10 8.6 6 10.8 6 10.8 C6 10.8 2 8.6 2 6 V2.8 Z" stroke="#d9480f" stroke-width="1.1" stroke-linejoin="round" />
               </svg>
-              <span class="cnl-mono text-[11px] tracking-wider uppercase" data-i18n="footerPillPrivate">Standaard privé</span>
+              <span class="cnl-mono text-xs" data-i18n="footerPillPrivate">Standaard privé</span>
             </div>
           </div>
         </div>
 
         <!-- Product column -->
         <div>
-          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
+          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
           <ul class="space-y-3">
             <li>
               <a href="/new" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
@@ -1327,7 +1317,7 @@
 
         <!-- Resources column -->
         <div>
-          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
+          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
           <ul class="space-y-3">
             <li>
               <a href="#situaties" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
@@ -1362,7 +1352,7 @@
 
         <!-- Open source column -->
         <div class="cnl-foot-col-wide">
-          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColCommunity">Open source</h2>
+          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColCommunity">Open source</h2>
           <ul class="space-y-3">
             <li>
               <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
@@ -1383,7 +1373,7 @@
           </ul>
 
           <div class="mt-7 pt-5 border-t" style="border-color: var(--cnl-line);">
-            <div class="flex items-center gap-2 cnl-mono text-[10px] tracking-wider uppercase" style="color: var(--cnl-faint);">
+            <div class="flex items-center gap-2 cnl-mono text-xs" style="color: var(--cnl-faint);">
               <span class="cnl-status-dot !w-[5px] !h-[5px]" aria-hidden="true"></span>
               <span data-i18n="footerRelayStatus">Privékamer · Code &amp; PIN</span>
             </div>
@@ -1401,14 +1391,14 @@
         </div>
 
         <button id="backTopBtn" type="button"
-          class="cnl-back-top cursor-pointer group inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+          class="cnl-back-top cursor-pointer group inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
           style="border-color: var(--border-strong); background: var(--cnl-soft);">
-          <span class="cnl-bt-ring flex items-center justify-center w-8 h-8 rounded-full border" style="border-color: var(--border-strong);">
-            <svg class="cnl-bt-icon w-3.5 h-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <span class="cnl-bt-ring flex items-center justify-center w-8 h-8 rounded-md border" style="border-color: var(--border-strong);">
+            <svg class="cnl-bt-icon w-4 h-4" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M7 11 V3 M3 7 L7 3 L11 7" />
             </svg>
           </span>
-          <span class="cnl-bt-label cnl-mono text-[11px] tracking-[0.16em] uppercase" style="color: var(--cnl-mute);" data-i18n="footerBackTop">Terug naar boven</span>
+          <span class="cnl-bt-label cnl-mono text-xs" style="color: var(--cnl-mute);" data-i18n="footerBackTop">Terug naar boven</span>
         </button>
       </div>
     </div>
@@ -1420,7 +1410,7 @@
 
     <!-- Final hairline strip -->
     <div class="border-t" style="border-color: var(--border-strong);">
-      <div class="max-w-7xl mx-auto px-5 sm:px-7 py-3.5 flex items-center justify-between cnl-mono text-[10px] tracking-[0.18em] uppercase"
+      <div class="max-w-7xl mx-auto px-5 sm:px-7 py-3 flex items-center justify-between cnl-mono text-xs"
         style="color: var(--cnl-faint);">
         <span data-i18n="footerBottomLeft">GEEN APP · GEEN ACCOUNT</span>
         <span data-i18n="footerBottomMid">SPREEK · LEES · BEWAAR LOKAAL</span>

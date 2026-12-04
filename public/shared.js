@@ -523,59 +523,65 @@
 
   function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
-      '<div data-dock="idle" class="flex flex-col items-center gap-3.5 w-full max-w-md mx-auto text-center">' +
-        '<div class="flex flex-wrap items-center justify-center gap-2.5 w-full">' +
-          '<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full th-elevated border th-border text-xs font-medium th-text-secondary">' +
-            '<span data-dock="connDot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>' +
-            '<span data-dock="connLabel" data-i18n="connStatus">Connected</span>' +
+      '<div data-dock="idle" class="flex flex-col gap-3 w-full max-w-4xl mx-auto">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<div class="inline-flex items-center gap-2 px-3 h-8 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary">' +
+              '<span data-dock="connDot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>' +
+              '<span data-dock="connLabel" data-i18n="connStatus">Connected</span>' +
+            '</div>' +
+            '<div class="inline-flex rounded-xl th-elevated border th-border p-1 text-xs font-medium">' +
+              '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
+              '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
+              '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
+            '</div>' +
+            '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-8 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
           '</div>' +
-          '<div class="inline-flex rounded-full th-elevated border th-border p-1 text-xs font-semibold">' +
-            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineWeb">Standard</button>' +
-            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineLocal">Local AI</button>' +
-            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus" data-i18n="engineServer">Server AI</button>' +
-          '</div>' +
-          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer min-h-[34px] px-3 py-1 rounded-full th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
-        '</div>' +
-        '<p data-dock="engineHint" class="hidden text-xs th-text-muted -mt-1.5" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
-        '<div class="w-full max-w-xs space-y-2">' +
-          '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
-          '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
-            ' class="w-full th-input rounded-xl px-4 py-2.5 text-center text-base font-medium outline-none hr-focus"' +
-            ' data-i18n-placeholder="namePlaceholder">' +
-          '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium" data-i18n="nameError">Please type your name first.</p>' +
-          '<div data-dock="pinBox" class="hidden w-full flex gap-2">' +
-            '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
-            '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
-              ' class="flex-1 th-input rounded-xl px-4 py-2.5 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
-              ' data-i18n-placeholder="pinPlaceholder">' +
-            '<button data-dock="pinBtn" type="button" class="cursor-pointer min-h-[44px] min-w-[44px] px-4 py-2.5 rounded-full bg-[#0f7c6e] hover:bg-[#149685] text-white text-sm font-semibold active:scale-95 transition hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+          '<div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-36">' +
+            '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
+            '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
+              ' class="w-full sm:w-44 th-input rounded-lg px-3 h-8 text-xs sm:text-sm font-medium outline-none hr-focus"' +
+              ' data-i18n-placeholder="namePlaceholder">' +
           '</div>' +
         '</div>' +
-        '<button data-dock="talkBtn" type="button" class="cursor-pointer w-24 h-24 rounded-full bg-[#0f7c6e] hover:bg-[#149685] border border-white/15 shadow-lg disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex flex-col items-center justify-center gap-1.5">' +
-          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 flex-shrink-0" aria-hidden="true">' +
-            '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>' +
-            '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
-            '<line x1="12" y1="19" x2="12" y2="23"/>' +
-            '<line x1="8" y1="23" x2="16" y2="23"/>' +
-          '</svg>' +
-          '<span class="text-white font-semibold text-xs leading-none" data-i18n="talk">Talk</span>' +
-        '</button>' +
-        '<p data-dock="status" role="status" aria-live="polite" class="th-text-muted text-xs min-h-4"></p>' +
-        '<form data-dock="quickForm" class="w-full max-w-sm flex items-center gap-2 pt-0.5">' +
-          '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
-          '<input id="dockQuickInput" data-dock="quickInput" type="text" enterkeyhint="send"' +
-            ' class="flex-1 min-w-0 th-input rounded-full px-4 py-2 text-sm outline-none hr-focus"' +
-            ' data-i18n-placeholder="quickPlaceholder">' +
-          '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 px-4 hr-btn-secondary text-xs font-semibold active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="quickSend">Send</button>' +
-        '</form>' +
+        '<div data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
+          '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
+          '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
+            ' class="flex-1 th-input rounded-lg px-4 py-2 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
+            ' data-i18n-placeholder="pinPlaceholder">' +
+          '<button data-dock="pinBtn" type="button" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-lg bg-[#0f7c6e] hover:bg-[#149685] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+        '</div>' +
+        '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">' +
+          '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 px-5 rounded-xl bg-[#0f7c6e] hover:bg-[#149685] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2 flex-shrink-0">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 flex-shrink-0" aria-hidden="true">' +
+              '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>' +
+              '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
+              '<line x1="12" y1="19" x2="12" y2="23"/>' +
+              '<line x1="8" y1="23" x2="16" y2="23"/>' +
+            '</svg>' +
+            '<span class="text-white font-medium text-sm leading-none" data-i18n="talk">Talk</span>' +
+          '</button>' +
+          '<form data-dock="quickForm" class="flex-1 flex items-center gap-2 h-12 rounded-xl th-elevated border th-border focus-within:border-[#0f7c6e] p-1.5 pl-4 transition-colors">' +
+            '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
+            '<input id="dockQuickInput" data-dock="quickInput" type="text" enterkeyhint="send"' +
+              ' class="flex-1 min-w-0 bg-transparent text-sm th-text placeholder:th-text-muted outline-none"' +
+              ' data-i18n-placeholder="quickPlaceholder">' +
+            '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 px-4 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-4 empty:hidden">' +
+          '<p data-dock="engineHint" class="hidden th-text-muted" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
+          '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden th-danger-text font-medium" data-i18n="nameError">Please type your name first.</p>' +
+          '<p data-dock="status" role="status" aria-live="polite" class="th-text-muted ml-auto"></p>' +
+        '</div>' +
       '</div>' +
-      '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-sm mx-auto py-1">' +
+      '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-2">' +
         '<span class="flex items-center gap-1 text-[#d9480f] flex-shrink-0" aria-hidden="true">' +
           '<span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>' +
         '</span>' +
         '<span class="flex-1 text-sm font-medium th-text-secondary text-left truncate" data-i18n="listening">Listening…</span>' +
         '<span data-dock="timer" class="text-xs hr-mono tabular-nums th-text-muted">00:00</span>' +
-        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-11 bg-[#d9480f] hover:bg-[#c2410c] text-white rounded-full px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
+        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-11 bg-[#d9480f] hover:bg-[#c2410c] text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
       '</div>';
 
     function q(name) {
@@ -1213,7 +1219,7 @@
       noisyBtn.classList.toggle('hidden', engine !== 'server');
       noisyBtn.setAttribute('aria-pressed', noisyMode ? 'true' : 'false');
       noisyBtn.className = (engine === 'server' ? '' : 'hidden ') +
-        'cursor-pointer min-h-[34px] px-3 py-1 rounded-full text-xs font-medium transition hr-focus ' +
+        'cursor-pointer h-8 px-3 rounded-lg text-xs font-medium transition-colors hr-focus ' +
         (noisyMode ? 'bg-[#d9480f] text-white' : 'th-elevated border th-border th-text-muted');
     }
 
@@ -1225,11 +1231,11 @@
       var isWeb = engine === 'web';
       var isLocal = engine === 'local';
       var isServer = engine === 'server';
-      engineWebBtn.className = 'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isWeb ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
-      engineLocalBtn.className = 'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isLocal ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+      engineWebBtn.className = 'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isWeb ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+      engineLocalBtn.className = 'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isLocal ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
       if (engineServerBtn) {
         engineServerBtn.className = (serverSttAvailable ? '' : 'hidden ') +
-          'cursor-pointer min-h-[36px] px-3.5 py-1 rounded-full transition hr-focus ' + (isServer ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+          'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isServer ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
         engineServerBtn.setAttribute('aria-pressed', isServer ? 'true' : 'false');
       }
       engineWebBtn.setAttribute('aria-pressed', isWeb ? 'true' : 'false');
@@ -1455,6 +1461,7 @@
   function createTwoTapConfirm(btnEl, options) {
     if (!btnEl) return;
     options = options || {};
+    var labelEl = options.labelEl || btnEl;
     var timeoutMs = options.timeoutMs || 2500;
     var armed = false;
     var timer = null;
@@ -1465,13 +1472,13 @@
         clearTimeout(timer);
         timer = null;
       }
-      if (options.getIdleText) btnEl.textContent = options.getIdleText();
+      if (options.getIdleText) labelEl.textContent = options.getIdleText();
     }
 
     btnEl.addEventListener('click', function () {
       if (!armed) {
         armed = true;
-        if (options.getConfirmText) btnEl.textContent = options.getConfirmText();
+        if (options.getConfirmText) labelEl.textContent = options.getConfirmText();
         timer = setTimeout(reset, timeoutMs);
         return;
       }

@@ -29,42 +29,50 @@
     isn't valid. Ask for a new one.</p>
 
   <div id="app" class="flex-1 flex flex-col min-h-screen">
-    <header class="sticky top-0 z-10 th-header backdrop-blur border-b th-border px-4 py-2.5 flex items-center gap-2.5">
-      <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg hr-focus" aria-label="Hearable">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
-          <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
-          <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
-          <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
-        </svg>
-      </a>
-      <span id="dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
-      <h1 class="text-base sm:text-lg font-semibold tracking-tight flex-1 truncate" data-i18n="title">Live Transcript
-      </h1>
-      <div class="flex items-center gap-1.5">
-        <button id="aMinus" type="button"
-          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-          aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
-        <span id="sizeBadge"
-          class="hidden sm:inline-block text-xs hr-mono tabular-nums th-text-muted px-1.5 min-w-12 text-center"
-          aria-hidden="true">24px</span>
-        <button id="aPlus" type="button"
-          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-[0.98] text-sm font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-          aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
-        <button id="themeToggle" type="button"
-          class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-          aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
-        <button id="langToggle" type="button"
-          class="cursor-pointer h-10 min-w-10 px-3 hr-btn-secondary text-xs font-medium hr-mono active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+    <header class="sticky top-0 z-10 th-header backdrop-blur-xl border-b th-border">
+      <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 sm:gap-3">
+        <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg px-1 py-1 hover:opacity-90 hr-focus" aria-label="Hearable">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
+            <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+            <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+            <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+          </svg>
+        </a>
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="dot" class="w-2.5 h-2.5 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
+          <h1 class="text-sm sm:text-base font-medium tracking-tight truncate" data-i18n="title">Live Transcript</h1>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 ml-2 pl-3 border-l th-border">
+          <a href="/"
+            class="inline-flex items-center gap-2 h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hover:th-text transition-colors hr-focus">
+            <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
+            </svg>
+            <span data-i18n="navHome">Home</span>
+          </a>
+          <span class="inline-flex items-center h-9 px-3 rounded-lg th-surface border th-border text-xs font-medium th-text-muted" data-i18n="navSpeaker">Speaker mode</span>
+        </div>
+        <div class="flex-1"></div>
+        <div class="flex items-center gap-2">
+          <div class="inline-flex items-center rounded-xl th-elevated border th-border p-1">
+            <button id="aMinus" type="button"
+              class="cursor-pointer w-7 h-7 rounded-lg hover:th-surface active:scale-[0.98] text-xs font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+              aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
+            <span id="sizeBadge"
+              class="hidden sm:inline-block text-xs hr-mono tabular-nums th-text-muted px-2 min-w-10 text-center"
+              aria-hidden="true">24px</span>
+            <button id="aPlus" type="button"
+              class="cursor-pointer w-7 h-7 rounded-lg hover:th-surface active:scale-[0.98] text-xs font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+              aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
+          </div>
+          <button id="themeToggle" type="button"
+            class="cursor-pointer w-9 h-9 rounded-lg hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+            aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
+          <button id="langToggle" type="button"
+            class="cursor-pointer h-9 min-w-9 px-2 rounded-lg hr-btn-secondary text-xs font-medium hr-mono active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+        </div>
       </div>
     </header>
-
-    <nav class="px-4 py-2 border-b th-border th-surface flex items-center gap-2 text-xs th-text-muted">
-      <a href="/"
-        class="underline hover:opacity-80 hr-focus rounded"
-        data-i18n="navHome">Home</a>
-      <span aria-hidden="true">·</span>
-      <span class="th-text font-medium" data-i18n="navSpeaker">Speaker mode</span>
-    </nav>
 
     <div class="relative flex-1 flex flex-col min-h-0">
       <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text"
@@ -87,7 +95,7 @@
     </div>
 
     <footer class="sticky bottom-0 th-surface border-t th-border">
-      <div id="talkDock" class="max-w-4xl mx-auto px-5 pt-3.5 pb-5"></div>
+      <div id="talkDock" class="max-w-4xl mx-auto px-4 py-3"></div>
     </footer>
   </div>
 
