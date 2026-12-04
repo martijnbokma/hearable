@@ -523,44 +523,46 @@
 
   function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
-      '<div data-dock="idle" class="flex flex-col gap-3 w-full max-w-4xl mx-auto">' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-          '<div class="flex items-center">' +
-            '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
-            '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
-              ' class="w-40 sm:w-44 th-input rounded-lg px-3 h-9 text-xs sm:text-sm font-medium outline-none hr-focus"' +
-              ' data-i18n-placeholder="namePlaceholder">' +
-          '</div>' +
-          '<div class="inline-flex items-center h-9 rounded-xl th-elevated border th-border p-1 text-xs font-medium">' +
-            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
-            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
-            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
-          '</div>' +
-          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
-        '</div>' +
+      '<div data-dock="idle" class="flex flex-col gap-2.5 w-full">' +
         '<div data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
           '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
           '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
-            ' class="flex-1 th-input rounded-lg px-4 py-2 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
+            ' class="flex-1 th-input rounded-xl px-4 py-2 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
             ' data-i18n-placeholder="pinPlaceholder">' +
-          '<button data-dock="pinBtn" type="button" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-lg bg-[#0f7c6e] hover:bg-[#149685] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+          '<button data-dock="pinBtn" type="button" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
         '</div>' +
-        '<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">' +
-          '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 px-5 rounded-xl bg-[#0f7c6e] hover:bg-[#149685] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] disabled:opacity-50 active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2 flex-shrink-0">' +
-            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 flex-shrink-0" aria-hidden="true">' +
-              '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>' +
-              '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
-              '<line x1="12" y1="19" x2="12" y2="23"/>' +
-              '<line x1="8" y1="23" x2="16" y2="23"/>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<div class="flex items-center flex-1 sm:flex-none min-w-[116px] h-11 px-3 rounded-xl th-elevated border th-border focus-within:border-[var(--accent-text)] transition-colors">' +
+            '<svg class="w-4 h-4 mr-2 th-accent-text flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+            '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
+            '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
+              ' class="w-full sm:w-36 bg-transparent text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
+              ' data-i18n-placeholder="namePlaceholder">' +
+          '</div>' +
+          '<div class="inline-flex items-center flex-none h-11 rounded-xl th-elevated border th-border p-1 text-xs font-semibold gap-0.5">' +
+            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
+            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
+            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
+          '</div>' +
+          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-11 px-3.5 rounded-xl th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
+          '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true">' +
+              '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
+              '<path d="M5 10v1a7 7 0 0 0 14 0v-1"/>' +
+              '<path d="M12 18v4"/>' +
             '</svg>' +
-            '<span class="text-white font-medium text-sm leading-none" data-i18n="talk">Talk</span>' +
+            '<span class="text-white font-semibold text-[15px] leading-none" data-i18n="talk">Talk</span>' +
           '</button>' +
-          '<form data-dock="quickForm" class="flex-1 flex items-center gap-2 h-12 rounded-xl th-elevated border th-border focus-within:border-[#0f7c6e] p-1.5 pl-4 transition-colors">' +
-            '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
-            '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
-              ' class="flex-1 min-w-0 bg-transparent text-sm th-text placeholder:th-text-muted outline-none"' +
-              ' data-i18n-placeholder="quickPlaceholder">' +
-            '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 px-4 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
+          '<form data-dock="quickForm" class="flex-1 min-w-[240px] flex items-center gap-2">' +
+            '<div class="flex-1 flex items-center gap-2.5 h-12 sm:h-[52px] rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-4 transition-colors">' +
+              '<svg class="w-4 h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+              '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
+              '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
+                ' class="flex-1 min-w-0 bg-transparent text-[15px] th-text placeholder:th-text-muted outline-none"' +
+                ' data-i18n-placeholder="quickPlaceholder">' +
+              '<span class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border th-border text-[10.5px] hr-mono th-text-muted" aria-hidden="true">↵</span>' +
+            '</div>' +
+            '<button data-dock="quickSend" type="submit" class="cursor-pointer h-12 sm:h-[52px] px-5 rounded-[14px] th-elevated border th-border-strong th-text hover:bg-[var(--accent)] hover:text-white hover:border-transparent text-sm font-semibold active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
           '</form>' +
         '</div>' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-4 empty:hidden">' +
@@ -570,12 +572,12 @@
         '</div>' +
       '</div>' +
       '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-2">' +
-        '<span class="flex items-center gap-1 text-[#d9480f] flex-shrink-0" aria-hidden="true">' +
+        '<span class="flex items-center gap-1 text-[var(--ember)] flex-shrink-0" aria-hidden="true">' +
           '<span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>' +
         '</span>' +
         '<span class="flex-1 text-sm font-medium th-text-secondary text-left truncate" data-i18n="listening">Listening…</span>' +
         '<span data-dock="timer" class="text-xs hr-mono tabular-nums th-text-muted">00:00</span>' +
-        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-11 bg-[#d9480f] hover:bg-[#c2410c] text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
+        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-11 bg-[var(--ember)] hover:opacity-90 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
       '</div>';
 
     function q(name) {
@@ -1225,11 +1227,11 @@
       var isWeb = engine === 'web';
       var isLocal = engine === 'local';
       var isServer = engine === 'server';
-      engineWebBtn.className = 'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isWeb ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
-      engineLocalBtn.className = 'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isLocal ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+      engineWebBtn.className = 'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isWeb ? 'th-surface th-text shadow-sm' : 'th-text-muted');
+      engineLocalBtn.className = 'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isLocal ? 'th-surface th-text shadow-sm' : 'th-text-muted');
       if (engineServerBtn) {
         engineServerBtn.className = (serverSttAvailable ? '' : 'hidden ') +
-          'cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus ' + (isServer ? 'bg-[#0f7c6e] text-white' : 'th-text-muted');
+          'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isServer ? 'th-surface th-text shadow-sm' : 'th-text-muted');
         engineServerBtn.setAttribute('aria-pressed', isServer ? 'true' : 'false');
       }
       engineWebBtn.setAttribute('aria-pressed', isWeb ? 'true' : 'false');

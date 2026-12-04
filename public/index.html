@@ -13,14 +13,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=7">
   <script src="/shared.js"></script>
   <style>
-    #transcript .turn p.text {
-      font-size: var(--size, 30px);
-      line-height: 1.45;
-    }
-
     .qr-wrap svg {
       width: 100%;
       height: 100%;
@@ -29,279 +24,381 @@
   </style>
 </head>
 
-<body class="th-bg th-text min-h-screen flex flex-col">
+<body class="th-bg th-text min-h-screen">
 
-<p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
+  <p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
 
-<div id="app" class="flex-1 flex flex-col min-h-screen">
-  <header class="sticky top-0 z-10 th-header backdrop-blur-xl border-b th-border pt-[env(safe-area-inset-top)]">
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 flex items-center gap-2 lg:gap-4">
-      <!-- Brand + Status -->
-      <a href="/" class="inline-flex items-center gap-2 flex-shrink-0 rounded-lg p-1.5 hover:opacity-90 hr-focus" aria-label="Hearable">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 flex-shrink-0" fill="none" aria-hidden="true">
-          <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
-          <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
-          <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
-        </svg>
-      </a>
-      <div class="inline-flex items-center gap-2 min-w-0">
-        <span id="dot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0" aria-hidden="true"></span>
-        <h1 class="text-sm font-medium tracking-tight truncate" data-i18n="title">Live Transcript</h1>
-        <span class="hidden sm:inline th-text-muted text-xs" aria-hidden="true">·</span>
-        <span id="connStatusText" class="hidden sm:inline text-xs th-text-muted hr-mono flex-shrink-0" data-i18n="connStatus">Room live</span>
-      </div>
+  <div id="app" class="hr-room-page">
+    <div class="hr-room-shell">
 
-      <!-- Fast Navigation (Desktop lg+) -->
-      <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-1.5">
-        <a href="/"
-          class="inline-flex items-center gap-2 h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hover:th-text transition-colors hr-focus">
-          <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
-          </svg>
-          <span data-i18n="navHome">Home</span>
-        </a>
-        <a href="/new"
-          class="inline-flex items-center gap-2 h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hover:th-text transition-colors hr-focus">
-          <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span data-i18n="navNew">New conversation</span>
-        </a>
-      </nav>
-
-      <div class="flex-1"></div>
-
-      <!-- Host Room Actions (Desktop lg+) -->
-      <div id="hostNavActions" class="hidden lg:flex items-center gap-2">
-        <button id="inviteBtn" type="button" aria-expanded="false"
-          class="cursor-pointer inline-flex items-center gap-2 h-9 px-3 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">
-          <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-            <circle cx="9" cy="7" r="4" />
-            <path d="M19 8v6M22 11h-6" />
-          </svg>
-          <span data-i18n="invite">Invite</span>
-        </button>
-        <button id="lockBtn" type="button"
-          class="cursor-pointer inline-flex items-center gap-2 h-9 px-3 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">
-          <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2" />
-            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-          </svg>
-          <span id="lockLabel" data-i18n="lock">Lock</span>
-        </button>
-        <button id="endBtn" type="button"
-          class="cursor-pointer inline-flex items-center gap-2 h-9 px-3 rounded-lg hr-btn-danger text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">
-          <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18.36 6.64a9 9 0 1 1-12.73 0" />
-            <line x1="12" y1="2" x2="12" y2="12" />
-          </svg>
-          <span id="endLabel" data-i18n="end">End</span>
-        </button>
-      </div>
-
-      <!-- Reading & Display Controls -->
-      <div class="flex items-center gap-2">
-        <div class="inline-flex items-center rounded-xl th-elevated border th-border p-1">
-          <button id="aMinus" type="button"
-            class="cursor-pointer w-7 h-7 rounded-lg hover:th-surface active:scale-[0.98] text-xs font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
-          <span id="sizeBadge"
-            class="hidden sm:inline-block text-xs hr-mono tabular-nums th-text-muted px-2 min-w-10 text-center"
-            aria-hidden="true">30px</span>
-          <button id="aPlus" type="button"
-            class="cursor-pointer w-7 h-7 rounded-lg hover:th-surface active:scale-[0.98] text-xs font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
-        </div>
-        <button id="meetingsBtn" type="button"
-          class="cursor-pointer h-9 px-3 rounded-lg hr-btn-secondary active:scale-95 inline-flex items-center gap-2 text-xs font-medium hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-          aria-label="Saved meetings" data-i18n-aria="savedMeetings">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
-            stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 flex-shrink-0 th-text-muted" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="4" rx="1" />
-            <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8" />
-            <line x1="10" y1="12" x2="14" y2="12" />
-          </svg>
-          <span class="hidden lg:inline" data-i18n="savedBtn">Saved</span>
-        </button>
-        <button id="themeToggle" type="button"
-          class="cursor-pointer w-9 h-9 rounded-lg hr-btn-secondary active:scale-95 flex items-center justify-center hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-          aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
-        <button id="langToggle" type="button"
-          class="cursor-pointer h-9 min-w-9 px-2 rounded-lg hr-btn-secondary text-xs font-medium hr-mono active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
-      </div>
-    </div>
-
-    <!-- Mobile & Tablet Quick Nav & Host Actions -->
-    <div class="lg:hidden px-3 sm:px-4 pb-2 flex flex-wrap items-center justify-between gap-2 border-t th-border/60 pt-2">
-      <div class="flex items-center gap-2">
-        <a href="/"
-          class="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hr-focus">
-          <svg class="w-4 h-4 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
-          </svg>
-          <span data-i18n="navHome">Home</span>
-        </a>
-        <a href="/new"
-          class="inline-flex items-center gap-1.5 min-h-11 sm:min-h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hr-focus">
-          <svg class="w-4 h-4 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span data-i18n="navNewShort">New</span>
-        </a>
-      </div>
-      <div id="hostMobileActions" class="flex items-center gap-2">
-        <button id="inviteBtnMobile" type="button" aria-expanded="false"
-          class="cursor-pointer min-h-11 sm:min-h-9 px-3 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus" data-i18n="invite">Invite</button>
-        <button id="lockBtnMobile" type="button"
-          class="cursor-pointer min-h-11 sm:min-h-9 px-3 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus" data-i18n="lock">Lock</button>
-        <button id="endBtnMobile" type="button"
-          class="cursor-pointer min-h-11 sm:min-h-9 px-3 rounded-lg hr-btn-danger text-xs font-medium active:scale-95 hr-focus" data-i18n="end">End</button>
-      </div>
-    </div>
-  </header>
-
-  <section id="inviteSection" class="hidden px-4 py-4 border-b th-border th-surface">
-    <div
-      class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-      <div class="bg-white rounded-xl p-2 w-24 h-24 flex-shrink-0 shadow-sm">
-        <div class="qr-wrap w-full h-full">__QR_SVG__</div>
-      </div>
-      <div class="text-sm min-w-0 flex-1 space-y-2">
-        <p class="font-semibold text-base" data-i18n="scanHint">Scan to join as a speaker</p>
-        <div class="flex flex-wrap items-center gap-4 text-xs font-mono py-1">
-          <span>
-            <span class="th-text-muted" data-i18n="codeLabel">Code</span>: <strong class="th-text">__ROOM_ID__</strong>
-          </span>
-          <span>
-            <span class="th-text-muted" data-i18n="pinLabel">PIN</span>: <strong class="th-text">__PIN__</strong>
-          </span>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 pt-1">
-          <a href="__SENDER_URL__" target="_blank" rel="noopener"
-            class="text-xs break-all th-accent-text underline hover:opacity-80 hr-focus rounded">__SENDER_URL__</a>
-          <button id="copyInviteBtn" type="button"
-            class="cursor-pointer min-h-10 px-4 py-2 rounded-lg hr-btn-primary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            data-i18n="copyLink">Copy link</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="relative flex-1 flex flex-col min-h-0">
-    <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text"
-      class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 space-y-5 overflow-y-auto"></main>
-
-    <div id="empty"
-      class="flex-1 flex items-center justify-center px-4 py-6">
-      <div class="w-full max-w-lg th-elevated border th-border rounded-2xl p-6 sm:p-8 text-center space-y-6">
-        <div class="space-y-2">
-          <div class="inline-flex items-center gap-2 text-xs font-medium th-text-muted">
-            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-            <span data-i18n="emptyBadge">Room ready</span>
-          </div>
-          <h2 class="hr-serif text-3xl sm:text-4xl leading-tight th-text" data-i18n="emptyTitle">Nothing here yet</h2>
-          <p class="text-sm th-text-muted leading-relaxed max-w-sm mx-auto" data-i18n="emptyHint">Tap Talk below to speak, or invite others via Invite.</p>
-        </div>
-        <div id="emptyHostCard" class="space-y-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-left border-y th-border py-4">
-            <div class="min-w-0">
-              <div class="text-xs th-text-muted hr-mono" data-i18n="codeLabel">Code</div>
-              <div class="text-base sm:text-lg font-medium hr-mono tabular-nums th-text tracking-normal sm:tracking-wider mt-1 break-all">__ROOM_ID__</div>
-            </div>
-            <div class="min-w-0 sm:border-s sm:th-border sm:ps-4">
-              <div class="text-xs th-text-muted hr-mono" data-i18n="pinLabel">PIN</div>
-              <div class="text-base sm:text-lg font-medium hr-mono tabular-nums th-text tracking-widest mt-1">__PIN__</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <button id="emptyCopyBtn" type="button"
-              class="cursor-pointer inline-flex items-center gap-2 h-10 px-4 rounded-lg hr-btn-primary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              <span data-copy-label data-i18n="copyLink">Copy link</span>
-            </button>
-            <button id="emptyQrBtn" type="button"
-              class="cursor-pointer inline-flex items-center gap-2 h-10 px-4 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">
-              <svg class="w-4 h-4 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="7" height="7" />
-                <rect x="14" y="3" width="7" height="7" />
-                <rect x="3" y="14" width="7" height="7" />
-                <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6" />
-              </svg>
-              <span data-i18n="showQr">Show QR code</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <button id="jumpLatestBtn" type="button"
-      class="cursor-pointer hidden absolute bottom-4 right-4 sm:right-6 z-10 h-11 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-      data-i18n="jumpLatest">Jump to latest ↓</button>
-  </div>
-
-  <footer class="sticky bottom-0 th-surface border-t th-border">
-    <div class="max-w-4xl mx-auto">
-      <div id="transcriptActions" class="hidden border-b th-border/60 px-4 py-2 flex items-center justify-between gap-3">
-        <span id="transcriptCount" class="text-xs hr-mono tabular-nums th-text-muted"></span>
-        <div class="flex items-center gap-2">
-          <button id="copyBtn" type="button"
-            class="cursor-pointer w-11 h-11 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Copy" title="Copy" data-i18n-aria="copy">
-            <svg data-icon="idle" class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      <!-- ================= TOP BAR ================= -->
+      <header class="hr-room-topbar">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <a href="/" class="hr-brand-mark hr-focus" aria-label="Hearable">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 12a8 8 0 0 1 16 0v5a3 3 0 0 1-3 3h-1"></path>
+              <path d="M4 12v4a2 2 0 0 0 2 2h1"></path>
+              <path d="M18 12v3a2 2 0 0 1-2 2h-1"></path>
             </svg>
-            <svg data-icon="done" class="hidden w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
+          </a>
+          <span class="hr-serif text-[22px] sm:text-[23px] leading-none th-text">Hearable</span>
+          <span class="hidden 2xl:inline-block w-px h-5 th-border border-l mx-0.5" aria-hidden="true"></span>
+          <span id="roomHeaderCode" class="hidden 2xl:inline text-xs hr-mono th-text-muted truncate max-w-[140px]">__ROOM_ID__</span>
+        </div>
+
+        <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-0.5 th-elevated border th-border rounded-xl p-1">
+          <a href="/"
+            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium th-text-muted hover:th-text transition-colors hr-focus">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
             </svg>
+            <span data-i18n="navHome">Home</span>
+          </a>
+          <a href="/new"
+            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium th-surface th-text shadow-sm transition-colors hr-focus">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span data-i18n="navNewShort">New room</span>
+          </a>
+        </nav>
+
+        <div id="statusBadge" class="hr-room-status is-offline" role="status">
+          <span id="dot" class="hr-pulse" aria-hidden="true"></span>
+          <span id="connStatusText" data-i18n="disconnStatus">Connecting…</span>
+        </div>
+
+        <div class="flex-1"></div>
+
+        <!-- Host Room Actions (Desktop lg+) -->
+        <div id="hostNavActions" class="hidden lg:flex items-center gap-2">
+          <button id="inviteBtn" type="button" aria-expanded="false"
+            class="hr-room-btn hr-room-btn-teal hr-focus">
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="M19 8v6M22 11h-6" />
+            </svg>
+            <span data-i18n="invite">Invite</span>
           </button>
-          <button id="saveBtn" type="button"
-            class="cursor-pointer w-11 h-11 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Save" title="Save" data-i18n-aria="save">
-            <svg class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="15" x2="12" y2="3" />
+          <button id="lockBtn" type="button" aria-pressed="false"
+            class="hr-room-btn hr-focus">
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
+            <span id="lockLabel" data-i18n="lock">Lock</span>
           </button>
-          <button id="keepBtn" type="button"
-            class="cursor-pointer w-11 h-11 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Keep" title="Keep" data-i18n-aria="keep">
-            <svg data-icon="idle" class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button id="endBtn" type="button"
+            class="hr-room-btn hr-room-btn-danger hr-focus">
+            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <path d="M9 9l6 6M15 9l-6 6" />
+            </svg>
+            <span id="endLabel" data-i18n="end">End</span>
+          </button>
+        </div>
+
+        <div class="hidden 2xl:block w-px h-6 th-border border-l flex-none" aria-hidden="true"></div>
+
+        <!-- Reading & Display Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="inline-flex items-center gap-0.5 h-9 px-1 rounded-[11px] th-elevated border th-border" role="group" aria-label="Transcript text size">
+            <button id="aMinus" type="button"
+              class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
+              aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
+            <span id="sizeBadge"
+              class="hidden sm:inline-block min-w-[44px] text-center hr-mono text-[11.5px] tabular-nums th-text"
+              aria-hidden="true">30px</span>
+            <button id="aPlus" type="button"
+              class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
+              aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
+          </div>
+
+          <button id="meetingsBtn" type="button"
+            class="hr-room-btn hr-focus"
+            aria-label="Saved meetings" data-i18n-aria="savedMeetings">
+            <svg class="w-4 h-4 flex-shrink-0 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
             </svg>
-            <svg data-icon="done" class="hidden w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <span class="hidden sm:inline 2xl:hidden" data-i18n="savedShort">Saved</span>
+            <span class="hidden 2xl:inline" data-i18n="savedBtn">Saved meetings</span>
           </button>
-          <button id="clearBtn" type="button"
-            class="cursor-pointer min-w-11 h-11 px-3 rounded-lg hr-btn-danger flex items-center justify-center gap-1.5 active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
-            aria-label="Clear" title="Clear" data-i18n-aria="clear">
-            <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="3 6 5 6 21 6" />
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-            </svg>
-            <span id="clearConfirmLabel" class="hidden text-xs font-medium"></span>
-          </button>
-        </div>
-      </div>
-      <div id="talkDock" class="px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"></div>
-    </div>
-  </footer>
 
+          <button id="themeToggle" type="button"
+            class="hr-room-btn w-9 !px-0 hr-focus"
+            aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
+
+          <div class="inline-flex th-elevated border th-border rounded-[11px] p-[3px] gap-0.5 h-9" role="group" aria-label="Interface language">
+            <button id="langEnBtn" type="button" data-lang-choice="en"
+              class="cursor-pointer px-2.5 rounded-lg text-xs font-semibold tracking-wider transition-colors hr-focus">EN</button>
+            <button id="langNlBtn" type="button" data-lang-choice="nl"
+              class="cursor-pointer px-2.5 rounded-lg text-xs font-semibold tracking-wider transition-colors hr-focus">NL</button>
+          </div>
+        </div>
+
+        <!-- Mobile & Tablet Quick Nav & Host Actions -->
+        <div class="lg:hidden w-full flex flex-wrap items-center justify-between gap-2 pt-2 border-t th-border">
+          <div class="flex items-center gap-1.5">
+            <a href="/"
+              class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hr-focus">
+              <span data-i18n="navHome">Home</span>
+            </a>
+            <a href="/new"
+              class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary hr-focus">
+              <span data-i18n="navNewShort">New room</span>
+            </a>
+          </div>
+          <div id="hostMobileActions" class="flex items-center gap-1.5">
+            <button id="inviteBtnMobile" type="button" aria-expanded="false"
+              class="hr-room-btn hr-room-btn-teal !h-9 text-xs hr-focus" data-i18n="invite">Invite</button>
+            <button id="lockBtnMobile" type="button"
+              class="hr-room-btn !h-9 text-xs hr-focus" data-i18n="lock">Lock</button>
+            <button id="endBtnMobile" type="button"
+              class="hr-room-btn hr-room-btn-danger !h-9 text-xs hr-focus" data-i18n="end">End</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= INVITE QR DRAWER ================= -->
+      <section id="inviteSection" class="hidden px-4 sm:px-7 py-4 border-b th-border th-surface">
+        <div class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div class="bg-white rounded-xl p-2 w-24 h-24 flex-shrink-0 shadow-sm">
+            <div class="qr-wrap w-full h-full">__QR_SVG__</div>
+          </div>
+          <div class="text-sm min-w-0 flex-1 space-y-2">
+            <p class="font-semibold text-base" data-i18n="scanHint">Scan to join as a speaker</p>
+            <div class="flex flex-wrap items-center gap-4 text-xs hr-mono py-0.5">
+              <span>
+                <span class="th-text-muted" data-i18n="codeLabel">Room code</span>: <strong class="th-text">__ROOM_ID__</strong>
+              </span>
+              <span>
+                <span class="th-text-muted" data-i18n="pinLabel">Guest PIN</span>: <strong class="th-text">__PIN__</strong>
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="__SENDER_URL__" target="_blank" rel="noopener"
+                class="text-xs break-all th-accent-text underline hover:opacity-80 hr-focus rounded">__SENDER_URL__</a>
+              <button id="copyInviteBtn" type="button"
+                class="cursor-pointer h-9 px-4 rounded-xl hr-btn-primary text-xs font-medium active:scale-95 hr-focus"
+                data-i18n="copyLink">Copy link</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STAGE ================= -->
+      <section class="flex-1 flex flex-col min-h-0 relative">
+        <div class="flex items-end justify-between gap-3 px-4 sm:px-7 pt-3.5 sm:pt-4 pb-2.5 sm:pb-3 flex-wrap">
+          <div>
+            <h1 class="hr-serif text-[24px] sm:text-[30px] leading-[1.05] th-text" data-i18n="title">Live transcript</h1>
+            <p class="hidden sm:block mt-1 text-[13.5px] th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-flex items-center gap-2 h-8 px-3 rounded-full th-elevated border th-border text-xs th-text-muted font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)]" aria-hidden="true"></span>
+              <span data-i18n="codeLabel">Room code</span>
+              <strong class="hr-mono th-text tracking-wider">__ROOM_ID__</strong>
+            </span>
+            <span class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full th-elevated border th-border text-xs th-text-muted hr-mono tabular-nums">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              <span id="elapsedChip">00:00</span>
+            </span>
+
+            <!-- Transcript Actions (visible when turns exist) -->
+            <div id="transcriptActions" class="hidden flex items-center gap-1.5">
+              <span id="transcriptCount" class="hidden md:inline-flex items-center h-8 px-2.5 rounded-full th-elevated border th-border text-xs hr-mono tabular-nums th-text-muted"></span>
+              <button id="copyBtn" type="button"
+                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
+                aria-label="Copy" title="Copy" data-i18n-aria="copy">
+                <svg data-icon="idle" class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <svg data-icon="done" class="hidden w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </button>
+              <button id="saveBtn" type="button"
+                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
+                aria-label="Save" title="Save" data-i18n-aria="save">
+                <svg class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+              </button>
+              <button id="keepBtn" type="button"
+                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
+                aria-label="Keep" title="Keep" data-i18n-aria="keep">
+                <svg data-icon="idle" class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+                <svg data-icon="done" class="hidden w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </button>
+              <button id="clearBtn" type="button"
+                class="cursor-pointer min-w-8 h-8 px-2.5 rounded-lg hr-btn-danger flex items-center justify-center gap-1.5 active:scale-95 hr-focus"
+                aria-label="Clear" title="Clear" data-i18n-aria="clear">
+                <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6" />
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                </svg>
+                <span id="clearConfirmLabel" class="hidden text-xs font-medium"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth">
+          <!-- EMPTY STATE -->
+          <div id="empty" class="hr-room-empty">
+            <h2 class="hr-serif text-[26px] sm:text-[38px] leading-[1.05] mb-2 th-text" data-i18n="emptyTitle">You're the first one here.</h2>
+            <p class="text-[14px] sm:text-[15px] th-text-muted leading-relaxed max-w-[56ch]" data-i18n="emptyHint">
+              Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.
+            </p>
+
+            <div id="emptyHostCard">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.95fr_1.35fr] gap-2.5 mt-4 sm:mt-5 mb-4">
+                <div class="min-w-0 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="codeLabel">Room code</div>
+                    <div class="hr-mono text-base sm:text-lg font-semibold tracking-wider mt-0.5 th-text truncate">__ROOM_ID__</div>
+                  </div>
+                  <button type="button" data-copy-value="__ROOM_ID__" aria-label="Copy room code"
+                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="min-w-0 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="pinLabel">Guest PIN</div>
+                    <div class="hr-mono text-base sm:text-lg font-semibold tracking-widest mt-0.5 th-text">__PIN__</div>
+                  </div>
+                  <button type="button" data-copy-value="__PIN__" aria-label="Copy PIN"
+                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="min-w-0 sm:col-span-2 lg:col-span-1 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold" data-i18n="inviteLinkLabel">Invite link</div>
+                    <div class="hr-mono text-xs sm:text-sm font-medium mt-1 th-text truncate">__SENDER_URL__</div>
+                  </div>
+                  <button type="button" data-copy-value="__SENDER_URL__" aria-label="Copy invite link"
+                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 items-center">
+                <button id="emptyCopyBtn" type="button"
+                  class="hr-room-btn hr-room-btn-teal !h-10 sm:!h-11 !px-4 sm:!px-5 !rounded-[13px] text-sm font-medium hr-focus">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span data-copy-label data-i18n="copyLink">Copy link</span>
+                </button>
+                <button id="emptyQrBtn" type="button"
+                  class="hr-room-btn !h-10 sm:!h-11 !px-4 sm:!px-5 !rounded-[13px] text-sm font-medium hr-focus">
+                  <svg class="w-4 h-4 th-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                    <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6" />
+                  </svg>
+                  <span data-i18n="showQr">Show QR code</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-5 pt-4 border-t th-border">
+              <div class="flex gap-2.5 items-start">
+                <span class="w-6 h-6 rounded-lg flex-none grid place-items-center bg-[var(--accent-soft)] th-accent-text" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                </span>
+                <div class="text-xs leading-relaxed th-text-muted">
+                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip1Title">Speak naturally</strong>
+                  <span data-i18n="tip1Body">No need to slow down. Local AI smooths filler words and punctuation.</span>
+                </div>
+              </div>
+              <div class="flex gap-2.5 items-start">
+                <span class="w-6 h-6 rounded-lg flex-none grid place-items-center bg-[var(--accent-soft)] th-accent-text" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                </span>
+                <div class="text-xs leading-relaxed th-text-muted">
+                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip2Title">Read at your size</strong>
+                  <span data-i18n="tip2Body">Use A− / A+ in the header to scale captions up to 64px.</span>
+                </div>
+              </div>
+              <div class="flex gap-2.5 items-start">
+                <span class="w-6 h-6 rounded-lg flex-none grid place-items-center bg-[var(--accent-soft)] th-accent-text" aria-hidden="true">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <div class="text-xs leading-relaxed th-text-muted">
+                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip3Title">Nothing is lost</strong>
+                  <span data-i18n="tip3Body">Save any conversation to this browser to search or export later.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TRANSCRIPT LOG -->
+          <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text"></main>
+        </div>
+
+        <button id="jumpLatestBtn" type="button"
+          class="cursor-pointer hidden absolute bottom-4 right-5 z-10 h-10 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus"
+          data-i18n="jumpLatest">Jump to latest ↓</button>
+      </section>
+
+      <!-- ================= DOCK ================= -->
+      <footer class="hr-room-dock">
+        <div id="talkDock"></div>
+      </footer>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-2.5 text-xs th-text-muted relative z-[1]">
+      <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)] opacity-80" aria-hidden="true"></span>
+      <span data-i18n="pageCaption">Hearable. Live speech transcription designed for hard-of-hearing conversations.</span>
+      <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)] opacity-80" aria-hidden="true"></span>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="hr-toast" role="status" aria-live="polite">
+    <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)]" aria-hidden="true"></span>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- ================= SAVED MEETINGS OVERLAY ================= -->
   <div id="meetingsOverlay" role="dialog" aria-modal="true" aria-labelledby="meetingsTitle"
-    class="hidden fixed inset-0 z-20 th-bg flex flex-col">
+    class="hidden fixed inset-0 z-30 th-bg flex flex-col">
     <header class="sticky top-0 th-header backdrop-blur border-b th-border px-4 py-3 flex items-center gap-3">
       <button id="meetingsBack" type="button"
-        class="cursor-pointer hidden w-10 h-10 hr-btn-secondary active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer hidden w-10 h-10 hr-btn-secondary active:scale-95 hr-focus"
         aria-label="Back" data-i18n-aria="back">←</button>
       <h2 id="meetingsTitle" class="hr-serif text-2xl sm:text-3xl flex-1" data-i18n="savedMeetings">Saved meetings</h2>
       <button id="meetingsClose" type="button"
-        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+        class="cursor-pointer w-10 h-10 hr-btn-secondary active:scale-95 hr-focus"
         aria-label="Close" data-i18n-aria="close">✕</button>
     </header>
     <div id="meetingsSearchWrap" class="px-4 pt-3 pb-1 max-w-3xl w-full mx-auto">
@@ -320,13 +417,14 @@
 (function () {
   var I18N = {
     en: {
-      title: "Live Transcript",
+      title: "Live transcript",
+      stageSubtitle: "Large, high-contrast captions, updated as people speak.",
       scanHint: "Scan to join as a speaker",
-      emptyTitle: "Nothing here yet",
-      emptyHint: "Tap Talk below to speak, or invite others via Invite.",
+      emptyTitle: "You're the first one here.",
+      emptyHint: "Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.",
       copy: "Copy", save: "Save", keep: "Keep", clear: "Clear",
       clearConfirm: "Tap again to clear",
-      talk: "Talk", stop: "Stop",
+      talk: "Hold to talk", stop: "Stop",
       listening: "Listening…",
       done: "",
       namePlaceholder: "Your name",
@@ -342,7 +440,7 @@
       noisyRoom: "Noisy room",
       loadingModel: "Loading Local AI…",
       modelError: "Could not load Local AI.",
-      connStatus: "Room live",
+      connStatus: "Live",
       disconnStatus: "Reconnecting…",
       pinPlaceholder: "4-digit PIN",
       pinConnect: "OK",
@@ -350,7 +448,8 @@
       roomLocked: "This conversation is locked.",
       roomEnded: "This conversation has ended.",
       savedMeetings: "Saved meetings",
-      savedBtn: "Saved",
+      savedBtn: "Saved meetings",
+      savedShort: "Saved",
       noMeetings: "No saved meetings yet.",
       noMatches: "No matching conversations.",
       searchPlaceholder: "Search conversations or speakers…",
@@ -369,29 +468,38 @@
       largerText: "Increase text size",
       navHome: "Home",
       navNew: "New conversation",
-      navNewShort: "New",
+      navNewShort: "New room",
       invalidLink: "This link isn't valid. Ask for a new one.",
       invite: "Invite",
       lock: "Lock",
-      unlock: "Locked (unlock)",
+      unlock: "Locked",
       end: "End",
-      endConfirm: "End room?",
-      codeLabel: "Code",
-      pinLabel: "PIN",
+      endConfirm: "Confirm end",
+      codeLabel: "Room code",
+      pinLabel: "Guest PIN",
+      inviteLinkLabel: "Invite link",
       jumpLatest: "Jump to latest ↓",
       toggleTheme: "Switch light or dark theme",
-      quickPlaceholder: "Or type a quick line…",
-      quickSend: "Send"
+      quickPlaceholder: "Type instead of speaking…",
+      quickSend: "Send",
+      tip1Title: "Speak naturally",
+      tip1Body: "No need to slow down. Local AI smooths filler words and punctuation.",
+      tip2Title: "Read at your size",
+      tip2Body: "Use A− / A+ in the header to scale captions up to 64px.",
+      tip3Title: "Nothing is lost",
+      tip3Body: "Save any conversation to this browser to search or export later.",
+      pageCaption: "Hearable. Live speech transcription designed for hard-of-hearing conversations."
     },
     nl: {
       title: "Live transcript",
+      stageSubtitle: "Grote, contrastrijke ondertiteling, direct bijgewerkt tijdens het spreken.",
       scanHint: "Scan om mee te praten",
-      emptyTitle: "Hier staat nog niets",
-      emptyHint: "Tik hieronder op Praten of nodig anderen uit via Uitnodigen.",
+      emptyTitle: "Je bent de eerste in de kamer.",
+      emptyHint: "Deel de kamercode of link hieronder. Zodra iemand spreekt, verschijnen de woorden hier als grote, leesbare ondertiteling met kleurcodes per spreker.",
       copy: "Kopiëren", save: "Opslaan", keep: "Bewaar", clear: "Wissen",
       clearConfirm: "Tik nogmaals om te wissen",
-      talk: "Praten", stop: "Stop",
-      listening: "Aan het luisteren…",
+      talk: "Spreek", stop: "Stop",
+      listening: "Luistert…",
       done: "",
       namePlaceholder: "Je naam",
       nameError: "Typ eerst je naam.",
@@ -406,15 +514,16 @@
       noisyRoom: "Rumoerige ruimte",
       loadingModel: "Lokale AI laden…",
       modelError: "Kon Lokale AI niet laden.",
-      connStatus: "Kamer actief",
+      connStatus: "Live",
       disconnStatus: "Opnieuw verbinden…",
       pinPlaceholder: "4-cijferige pincode",
       pinConnect: "OK",
       invalidPin: "Ongeldige of ontbrekende pincode.",
       roomLocked: "Dit gesprek is vergrendeld.",
       roomEnded: "Dit gesprek is beëindigd.",
-      savedMeetings: "Opgeslagen gesprekken",
-      savedBtn: "Bewaard",
+      savedMeetings: "Opgeslagen sessies",
+      savedBtn: "Opgeslagen sessies",
+      savedShort: "Bewaard",
       noMeetings: "Nog geen opgeslagen gesprekken.",
       noMatches: "Geen overeenkomende gesprekken.",
       searchPlaceholder: "Zoek op woord of spreker…",
@@ -433,25 +542,33 @@
       largerText: "Tekst vergroten",
       navHome: "Start",
       navNew: "Nieuw gesprek",
-      navNewShort: "Nieuw",
+      navNewShort: "Nieuwe kamer",
       invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
       invite: "Uitnodigen",
-      lock: "Op slot",
-      unlock: "Op slot (openen)",
+      lock: "Vergrendel",
+      unlock: "Vergrendeld",
       end: "Beëindigen",
-      endConfirm: "Gesprek stoppen?",
-      codeLabel: "Code",
-      pinLabel: "Pincode",
+      endConfirm: "Zeker?",
+      codeLabel: "Kamercode",
+      pinLabel: "Gast-PIN",
+      inviteLinkLabel: "Uitnodigingslink",
       jumpLatest: "Naar nieuwste ↓",
       toggleTheme: "Wissel licht of donker thema",
-      quickPlaceholder: "Of typ snel een zin…",
-      quickSend: "Stuur"
+      quickPlaceholder: "Typen in plaats van spreken…",
+      quickSend: "Verstuur",
+      tip1Title: "Spreek natuurlijk",
+      tip1Body: "Je hoeft niet langzamer te praten. Lokale AI ruimt interpunctie op.",
+      tip2Title: "Lees op jouw formaat",
+      tip2Body: "Gebruik A− / A+ in de header om ondertiteling tot 64px te vergroten.",
+      tip3Title: "Niets gaat verloren",
+      tip3Body: "Bewaar elk gesprek in deze browser om later te zoeken of exporteren.",
+      pageCaption: "Hearable. Live spraaktranscriptie ontworpen voor gesprekken met slechthorenden."
     }
   };
 
-      var lang = Hearable.detectLang();
-      var t = I18N[lang];
-      Hearable.initTheme(document.getElementById("themeToggle"));
+  var lang = Hearable.detectLang();
+  var t = I18N[lang];
+  Hearable.initTheme(document.getElementById("themeToggle"));
 
   var HOST_KEY = "__HOST_KEY__";
   var IS_HOST = !!HOST_KEY;
@@ -459,15 +576,34 @@
   var ROOM_ID = IS_HOST ? "__ROOM_ID__" : (params.get("room") || "");
   var roomPin = IS_HOST ? "" : (params.get("pin") || "");
 
+  var toastEl = document.getElementById("toast");
+  var toastTextEl = document.getElementById("toastText");
+  var toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl || !toastTextEl) return;
+    toastTextEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2200);
+  }
+
   if (!ROOM_ID) {
     document.getElementById("app").classList.add("hidden");
     document.getElementById("invalidMsg").classList.remove("hidden");
-    Hearable.initI18n(I18N, document.getElementById("langToggle"));
+    Hearable.initI18n(I18N, null);
     return;
+  }
+
+  var roomHeaderCode = document.getElementById("roomHeaderCode");
+  if (roomHeaderCode && !IS_HOST) {
+    roomHeaderCode.textContent = ROOM_ID;
   }
 
   var actionsEl = document.getElementById("transcriptActions");
   var transcriptCountEl = document.getElementById("transcriptCount");
+  var statusBadgeEl = document.getElementById("statusBadge");
   var dotEl = document.getElementById("dot");
   var hostNavActions = document.getElementById("hostNavActions");
   var hostMobileActions = document.getElementById("hostMobileActions");
@@ -490,432 +626,451 @@
     }
   }
 
-      var transcript = Hearable.createTranscript(
-        document.getElementById("transcript"),
-        document.getElementById("empty"),
-        {
-          showTime: true,
-          jumpBtnEl: document.getElementById("jumpLatestBtn"),
-          wrapClass: "turn flex gap-3 pl-3.5 border-l-2",
-          dotClass: "w-2.5 h-2.5 rounded-full flex-shrink-0",
-          headClass: "font-medium text-sm",
-          textClass: "text",
-          defaultSpeaker: "Speaker",
-          onTurnsChange: ensureActions
+  var transcript = Hearable.createTranscript(
+    document.getElementById("transcript"),
+    document.getElementById("empty"),
+    {
+      showTime: true,
+      jumpBtnEl: document.getElementById("jumpLatestBtn"),
+      wrapClass: "turn",
+      dotClass: "w-2.5 h-2.5 rounded-full flex-shrink-0",
+      headClass: "font-semibold text-[13.5px]",
+      textClass: "text",
+      defaultSpeaker: "Speaker",
+      onTurnsChange: ensureActions
+    }
+  );
+
+  // Text size (18-64px, default 30)
+  Hearable.initFontSize({
+    storageKey: "hearable_size",
+    min: 18,
+    max: 64,
+    step: 2,
+    defaultSize: 30,
+    minusEl: document.getElementById("aMinus"),
+    plusEl: document.getElementById("aPlus"),
+    badgeEl: document.getElementById("sizeBadge")
+  });
+
+  // Elapsed room timer
+  var elapsedChip = document.getElementById("elapsedChip");
+  var roomSecs = 0;
+  setInterval(function () {
+    roomSecs++;
+    if (elapsedChip) elapsedChip.textContent = Hearable.formatDuration(roomSecs);
+  }, 1000);
+
+  // Copy buttons inside empty state cards
+  document.querySelectorAll("[data-copy-value]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var val = btn.getAttribute("data-copy-value") || "";
+      if (!val || !navigator.clipboard) return;
+      navigator.clipboard.writeText(val).then(function () {
+        showToast(t.copied + " · " + val);
+      }).catch(function () {});
+    });
+  });
+
+  // Footer / stage actions
+  function formatTurnsText(turnsList) {
+    return (turnsList || []).map(function (tn) { return tn.name + " (" + tn.time + "): " + tn.text; }).join("\n");
+  }
+  function plainText() {
+    return formatTurnsText(transcript.getTurns());
+  }
+  function showIconFeedback(btnEl) {
+    var idleIcon = btnEl.querySelector('[data-icon="idle"]');
+    var doneIcon = btnEl.querySelector('[data-icon="done"]');
+    if (idleIcon && doneIcon) {
+      idleIcon.classList.add("hidden");
+      doneIcon.classList.remove("hidden");
+      setTimeout(function () {
+        doneIcon.classList.add("hidden");
+        idleIcon.classList.remove("hidden");
+      }, 1500);
+      return true;
+    }
+    return false;
+  }
+
+  function copyWithFeedback(btnEl, text, getIdleLabel) {
+    if (!navigator.clipboard || !btnEl) return;
+    var target = btnEl.querySelector("[data-copy-label]") || btnEl;
+    navigator.clipboard.writeText(text).then(function () {
+      showToast(t.copied);
+      if (showIconFeedback(btnEl)) {
+        btnEl.setAttribute("aria-label", t.copied);
+        setTimeout(function () { btnEl.setAttribute("aria-label", getIdleLabel()); }, 1500);
+        return;
+      }
+      target.textContent = t.copied;
+      setTimeout(function () { target.textContent = getIdleLabel(); }, 1500);
+    }).catch(function () {});
+  }
+  function downloadText(text, filename) {
+    var blob = new Blob([text], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function () {
+    copyWithFeedback(copyBtn, plainText(), function () { return t.copy; });
+  });
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    downloadText(plainText(), "hearable-transcript.txt");
+  });
+
+  var clearBtn = document.getElementById("clearBtn");
+  var clearConfirmLabel = document.getElementById("clearConfirmLabel");
+  Hearable.createTwoTapConfirm(clearBtn, {
+    labelEl: clearConfirmLabel,
+    getIdleText: function () {
+      clearConfirmLabel.classList.add("hidden");
+      clearBtn.setAttribute("aria-label", t.clear);
+      return "";
+    },
+    getConfirmText: function () {
+      clearConfirmLabel.classList.remove("hidden");
+      clearBtn.setAttribute("aria-label", t.clearConfirm);
+      return t.clearConfirm;
+    },
+    onConfirm: function () { transcript.clear(); }
+  });
+
+  // Saved meetings, kept only in this browser's IndexedDB
+  var STOPWORDS = new Set([
+    "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "be", "been", "to", "of", "in", "on", "at",
+    "for", "with", "as", "by", "that", "this", "it", "its", "i", "you", "he", "she", "we", "they", "not", "have",
+    "has", "had", "will", "would", "can", "could", "do", "does", "did", "so", "if", "than", "then", "there",
+    "here", "what", "which", "who", "when", "where", "how", "just", "also", "very", "my", "your", "our", "their",
+    "de", "het", "een", "en", "of", "maar", "zijn", "was", "waren", "wordt", "worden", "te", "van", "aan", "voor",
+    "met", "als", "door", "dat", "dit", "ik", "jij", "je", "hij", "zij", "we", "wij", "ze", "niet", "hebben", "heeft",
+    "had", "zal", "zou", "kan", "kunnen", "kon", "doe", "doet", "deed", "dus", "dan", "er", "daar", "hier", "wat",
+    "welke", "wie", "wanneer", "waar", "hoe", "gewoon", "ook", "heel", "mijn", "jouw", "onze", "hun", "die", "deze"
+  ]);
+
+  function summarize(fullText, maxSentences) {
+    maxSentences = maxSentences || 5;
+    var sentences = (fullText.match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
+    if (sentences.length <= maxSentences) return sentences.join(" ");
+
+    var wordsOf = function (s) { return s.toLowerCase().match(/[a-z0-9àáâäèéêëìíîïòóôöùúûüý']+/g) || []; };
+    var freq = {};
+    sentences.forEach(function (s) {
+      wordsOf(s).forEach(function (w) {
+        if (!STOPWORDS.has(w) && w.length > 2) freq[w] = (freq[w] || 0) + 1;
+      });
+    });
+
+    var scored = sentences.map(function (s, idx) {
+      var words = wordsOf(s);
+      var score = 0;
+      words.forEach(function (w) { score += freq[w] || 0; });
+      return { idx: idx, text: s, score: score / Math.max(words.length, 1) };
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    var top = scored.slice(0, maxSentences);
+    top.sort(function (a, b) { return a.idx - b.idx; });
+    return top.map(function (tn) { return tn.text; }).join(" ");
+  }
+
+  var MEETINGS_DB = "hearable-meetings", MEETINGS_STORE = "meetings";
+  var meetingsDbPromise = null;
+  function openMeetingsDb() {
+    if (meetingsDbPromise) return meetingsDbPromise;
+    meetingsDbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(MEETINGS_DB, 1);
+      req.onupgradeneeded = function () {
+        req.result.createObjectStore(MEETINGS_STORE, { keyPath: "id" });
+      };
+      req.onsuccess = function () {
+        var db = req.result;
+        db.onclose = function () { meetingsDbPromise = null; };
+        resolve(db);
+      };
+      req.onerror = function () {
+        meetingsDbPromise = null;
+        reject(req.error);
+      };
+    });
+    return meetingsDbPromise;
+  }
+  function saveMeeting(meeting) {
+    return openMeetingsDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(MEETINGS_STORE, "readwrite");
+        tx.objectStore(MEETINGS_STORE).put(meeting);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+  function listMeetings() {
+    return openMeetingsDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var req = db.transaction(MEETINGS_STORE, "readonly").objectStore(MEETINGS_STORE).getAll();
+        req.onsuccess = function () { resolve(req.result || []); };
+        req.onerror = function () { reject(req.error); };
+      });
+    });
+  }
+  function deleteMeeting(id) {
+    return openMeetingsDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(MEETINGS_STORE, "readwrite");
+        tx.objectStore(MEETINGS_STORE).delete(id);
+        tx.oncomplete = function () { resolve(); };
+        tx.onerror = function () { reject(tx.error); };
+      });
+    });
+  }
+
+  var keepBtn = document.getElementById("keepBtn");
+  keepBtn.addEventListener("click", function () {
+    var currentTurns = transcript.getTurns();
+    if (currentTurns.length === 0) return;
+    var fullText = plainText();
+    var meeting = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2),
+      roomId: ROOM_ID,
+      savedAt: new Date().toISOString(),
+      turns: currentTurns.map(function (tn) { return { name: tn.name, text: tn.text, time: tn.time }; }),
+      summary: summarize(fullText)
+    };
+    saveMeeting(meeting).then(function () {
+      showToast(t.kept);
+      if (showIconFeedback(keepBtn)) {
+        keepBtn.setAttribute("aria-label", t.kept);
+        setTimeout(function () { keepBtn.setAttribute("aria-label", t.keep); }, 1500);
+      }
+    });
+  });
+
+  // Saved-meetings overlay
+  var meetingsOverlay = document.getElementById("meetingsOverlay");
+  var meetingsList = document.getElementById("meetingsList");
+  var meetingsEmpty = document.getElementById("meetingsEmpty");
+  var meetingDetail = document.getElementById("meetingDetail");
+  var meetingsBack = document.getElementById("meetingsBack");
+  var meetingsSearchWrap = document.getElementById("meetingsSearchWrap");
+  var meetingsSearch = document.getElementById("meetingsSearch");
+  var cachedMeetings = [];
+
+  function renderMeetingsList() {
+    var q = (meetingsSearch.value || "").trim().toLowerCase();
+    var filtered = cachedMeetings.filter(function (m) {
+      if (!q) return true;
+      if ((m.summary || "").toLowerCase().indexOf(q) !== -1) return true;
+      return (m.turns || []).some(function (tn) {
+        return (tn.name || "").toLowerCase().indexOf(q) !== -1 || (tn.text || "").toLowerCase().indexOf(q) !== -1;
+      });
+    });
+
+    meetingsList.innerHTML = "";
+    meetingsEmpty.textContent = cachedMeetings.length === 0 ? t.noMeetings : t.noMatches;
+    meetingsEmpty.classList.toggle("hidden", filtered.length > 0);
+    meetingsList.classList.toggle("hidden", filtered.length === 0);
+
+    var frag = document.createDocumentFragment();
+    filtered.forEach(function (m) {
+      var card = document.createElement("div");
+      card.className = "th-surface border th-border rounded-2xl p-4 flex items-start gap-3";
+
+      var main = document.createElement("button");
+      main.type = "button";
+      main.className = "cursor-pointer flex-1 min-w-0 text-left hr-focus rounded-lg";
+
+      var metaRow = document.createElement("div");
+      metaRow.className = "flex flex-wrap items-center gap-2 text-xs th-text-muted";
+      var dateSpan = document.createElement("span");
+      dateSpan.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+      metaRow.appendChild(dateSpan);
+
+      var turnsArr = m.turns || [];
+      if (turnsArr.length > 0) {
+        var countSpan = document.createElement("span");
+        countSpan.textContent = "· " + turnsArr.length + " " + t.turnsLabel;
+        metaRow.appendChild(countSpan);
+      }
+
+      var summaryLine = document.createElement("p");
+      summaryLine.className = "mt-1.5 text-sm th-text line-clamp-2";
+      summaryLine.textContent = m.summary || "";
+      main.appendChild(metaRow);
+      main.appendChild(summaryLine);
+      main.addEventListener("click", function () { showMeetingDetail(m); });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-danger text-xs font-semibold flex-shrink-0 hr-focus";
+      del.textContent = t.deleteMeeting;
+      Hearable.createTwoTapConfirm(del, {
+        getIdleText: function () { return t.deleteMeeting; },
+        getConfirmText: function () { return t.confirmDelete; },
+        onConfirm: function () {
+          deleteMeeting(m.id).then(function () {
+            cachedMeetings = cachedMeetings.filter(function (item) { return item.id !== m.id; });
+            renderMeetingsList();
+          });
         }
-      );
-
-      // Text size (18–64px, default 30)
-      Hearable.initFontSize({
-        storageKey: "hearable_size",
-        min: 18,
-        max: 64,
-        step: 4,
-        defaultSize: 30,
-        minusEl: document.getElementById("aMinus"),
-        plusEl: document.getElementById("aPlus"),
-        badgeEl: document.getElementById("sizeBadge")
       });
 
-      // Footer actions
-      function formatTurnsText(turnsList) {
-        return (turnsList || []).map(function (tn) { return tn.name + " (" + tn.time + "): " + tn.text; }).join("\n");
-      }
-      function plainText() {
-        return formatTurnsText(transcript.getTurns());
-      }
-      function showIconFeedback(btnEl) {
-        var idleIcon = btnEl.querySelector('[data-icon="idle"]');
-        var doneIcon = btnEl.querySelector('[data-icon="done"]');
-        if (idleIcon && doneIcon) {
-          idleIcon.classList.add("hidden");
-          doneIcon.classList.remove("hidden");
-          setTimeout(function () {
-            doneIcon.classList.add("hidden");
-            idleIcon.classList.remove("hidden");
-          }, 1500);
-          return true;
-        }
-        return false;
-      }
+      card.appendChild(main);
+      card.appendChild(del);
+      frag.appendChild(card);
+    });
+    meetingsList.appendChild(frag);
+  }
 
-      function copyWithFeedback(btnEl, text, getIdleLabel) {
-        if (!navigator.clipboard || !btnEl) return;
-        var target = btnEl.querySelector("[data-copy-label]") || btnEl;
-        navigator.clipboard.writeText(text).then(function () {
-          if (showIconFeedback(btnEl)) {
-            btnEl.setAttribute("aria-label", t.copied);
-            setTimeout(function () { btnEl.setAttribute("aria-label", getIdleLabel()); }, 1500);
-            return;
-          }
-          target.textContent = t.copied;
-          setTimeout(function () { target.textContent = getIdleLabel(); }, 1500);
-        }).catch(function () { });
-      }
-      function downloadText(text, filename) {
-        var blob = new Blob([text], { type: "text/plain" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = filename;
-        a.click();
-        URL.revokeObjectURL(a.href);
-      }
+  function showMeetingsList() {
+    meetingDetail.classList.add("hidden");
+    meetingsBack.classList.add("hidden");
+    meetingsSearchWrap.classList.remove("hidden");
+    listMeetings().then(function (meetings) {
+      meetings.sort(function (a, b) { return b.savedAt.localeCompare(a.savedAt); });
+      cachedMeetings = meetings;
+      renderMeetingsList();
+    });
+  }
 
-      var copyBtn = document.getElementById("copyBtn");
-      copyBtn.addEventListener("click", function () {
-        copyWithFeedback(copyBtn, plainText(), function () { return t.copy; });
-      });
-      document.getElementById("saveBtn").addEventListener("click", function () {
-        downloadText(plainText(), "hearable-transcript.txt");
-      });
+  function showMeetingDetail(m) {
+    meetingsList.classList.add("hidden");
+    meetingsSearchWrap.classList.add("hidden");
+    meetingsEmpty.classList.add("hidden");
+    meetingsBack.classList.remove("hidden");
+    meetingDetail.classList.remove("hidden");
+    meetingDetail.innerHTML = "";
 
-      var clearBtn = document.getElementById("clearBtn");
-      var clearConfirmLabel = document.getElementById("clearConfirmLabel");
-      Hearable.createTwoTapConfirm(clearBtn, {
-        labelEl: clearConfirmLabel,
-        getIdleText: function () {
-          clearConfirmLabel.classList.add("hidden");
-          clearBtn.setAttribute("aria-label", t.clear);
-          return "";
-        },
-        getConfirmText: function () {
-          clearConfirmLabel.classList.remove("hidden");
-          clearBtn.setAttribute("aria-label", t.clearConfirm);
-          return t.clearConfirm;
-        },
-        onConfirm: function () { transcript.clear(); }
-      });
+    var topBar = document.createElement("div");
+    topBar.className = "flex flex-wrap items-center justify-between gap-2";
 
-      // Saved meetings, kept only in this browser's IndexedDB
-      var STOPWORDS = new Set([
-        "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "be", "been", "to", "of", "in", "on", "at",
-        "for", "with", "as", "by", "that", "this", "it", "its", "i", "you", "he", "she", "we", "they", "not", "have",
-        "has", "had", "will", "would", "can", "could", "do", "does", "did", "so", "if", "than", "then", "there",
-        "here", "what", "which", "who", "when", "where", "how", "just", "also", "very", "my", "your", "our", "their",
-        "de", "het", "een", "en", "of", "maar", "zijn", "was", "waren", "wordt", "worden", "te", "van", "aan", "voor",
-        "met", "als", "door", "dat", "dit", "ik", "jij", "je", "hij", "zij", "we", "wij", "ze", "niet", "hebben", "heeft",
-        "had", "zal", "zou", "kan", "kunnen", "kon", "doe", "doet", "deed", "dus", "dan", "er", "daar", "hier", "wat",
-        "welke", "wie", "wanneer", "waar", "hoe", "gewoon", "ook", "heel", "mijn", "jouw", "onze", "hun", "die", "deze"
-      ]);
+    var dateLine = document.createElement("p");
+    dateLine.className = "text-sm th-text-muted";
+    dateLine.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+    topBar.appendChild(dateLine);
 
-      function summarize(fullText, maxSentences) {
-        maxSentences = maxSentences || 5;
-        var sentences = (fullText.match(/[^.!?]+[.!?]*/g) || []).map(function (s) { return s.trim(); }).filter(Boolean);
-        if (sentences.length <= maxSentences) return sentences.join(" ");
+    var actionWrap = document.createElement("div");
+    actionWrap.className = "flex items-center gap-2";
+    var detailCopy = document.createElement("button");
+    detailCopy.type = "button";
+    detailCopy.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
+    detailCopy.textContent = t.copy;
+    detailCopy.addEventListener("click", function () {
+      copyWithFeedback(detailCopy, formatTurnsText(m.turns), function () { return t.copy; });
+    });
 
-        var wordsOf = function (s) { return s.toLowerCase().match(/[a-z0-9àáâäèéêëìíîïòóôöùúûüý']+/g) || []; };
-        var freq = {};
-        sentences.forEach(function (s) {
-          wordsOf(s).forEach(function (w) {
-            if (!STOPWORDS.has(w) && w.length > 2) freq[w] = (freq[w] || 0) + 1;
-          });
-        });
+    var detailSave = document.createElement("button");
+    detailSave.type = "button";
+    detailSave.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
+    detailSave.textContent = t.save;
+    detailSave.addEventListener("click", function () {
+      downloadText(formatTurnsText(m.turns), "hearable-" + m.savedAt.slice(0, 10) + ".txt");
+    });
 
-        var scored = sentences.map(function (s, idx) {
-          var words = wordsOf(s);
-          var score = 0;
-          words.forEach(function (w) { score += freq[w] || 0; });
-          return { idx: idx, text: s, score: score / Math.max(words.length, 1) };
-        });
-        scored.sort(function (a, b) { return b.score - a.score; });
-        var top = scored.slice(0, maxSentences);
-        top.sort(function (a, b) { return a.idx - b.idx; });
-        return top.map(function (tn) { return tn.text; }).join(" ");
-      }
+    actionWrap.appendChild(detailCopy);
+    actionWrap.appendChild(detailSave);
+    topBar.appendChild(actionWrap);
+    meetingDetail.appendChild(topBar);
 
-      var MEETINGS_DB = "hearable-meetings", MEETINGS_STORE = "meetings";
-      var meetingsDbPromise = null;
-      function openMeetingsDb() {
-        if (meetingsDbPromise) return meetingsDbPromise;
-        meetingsDbPromise = new Promise(function (resolve, reject) {
-          var req = indexedDB.open(MEETINGS_DB, 1);
-          req.onupgradeneeded = function () {
-            req.result.createObjectStore(MEETINGS_STORE, { keyPath: "id" });
-          };
-          req.onsuccess = function () {
-            var db = req.result;
-            db.onclose = function () { meetingsDbPromise = null; };
-            resolve(db);
-          };
-          req.onerror = function () {
-            meetingsDbPromise = null;
-            reject(req.error);
-          };
-        });
-        return meetingsDbPromise;
-      }
-      function saveMeeting(meeting) {
-        return openMeetingsDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction(MEETINGS_STORE, "readwrite");
-            tx.objectStore(MEETINGS_STORE).put(meeting);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        });
-      }
-      function listMeetings() {
-        return openMeetingsDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var req = db.transaction(MEETINGS_STORE, "readonly").objectStore(MEETINGS_STORE).getAll();
-            req.onsuccess = function () { resolve(req.result || []); };
-            req.onerror = function () { reject(req.error); };
-          });
-        });
-      }
-      function deleteMeeting(id) {
-        return openMeetingsDb().then(function (db) {
-          return new Promise(function (resolve, reject) {
-            var tx = db.transaction(MEETINGS_STORE, "readwrite");
-            tx.objectStore(MEETINGS_STORE).delete(id);
-            tx.oncomplete = function () { resolve(); };
-            tx.onerror = function () { reject(tx.error); };
-          });
-        });
-      }
+    if (m.summary) {
+      var summaryBox = document.createElement("div");
+      summaryBox.className = "th-surface border th-border rounded-2xl p-4";
+      var summaryText = document.createElement("p");
+      summaryText.className = "text-sm leading-relaxed";
+      summaryText.textContent = m.summary;
+      summaryBox.appendChild(summaryText);
+      meetingDetail.appendChild(summaryBox);
+    }
 
-      var keepBtn = document.getElementById("keepBtn");
-      keepBtn.addEventListener("click", function () {
-        var currentTurns = transcript.getTurns();
-        if (currentTurns.length === 0) return;
-        var fullText = plainText();
-        var meeting = {
-          id: Date.now() + "-" + Math.random().toString(36).slice(2),
-          roomId: ROOM_ID,
-          savedAt: new Date().toISOString(),
-          turns: currentTurns.map(function (tn) { return { name: tn.name, text: tn.text, time: tn.time }; }),
-          summary: summarize(fullText)
-        };
-        saveMeeting(meeting).then(function () {
-          if (showIconFeedback(keepBtn)) {
-            keepBtn.setAttribute("aria-label", t.kept);
-            setTimeout(function () { keepBtn.setAttribute("aria-label", t.keep); }, 1500);
-          }
-        });
-      });
+    var turnsBox = document.createElement("div");
+    turnsBox.className = "space-y-3";
+    var turnsFrag = document.createDocumentFragment();
+    (m.turns || []).forEach(function (tn) {
+      var p = document.createElement("p");
+      p.className = "text-base leading-relaxed";
+      var strong = document.createElement("span");
+      strong.className = "font-medium";
+      strong.textContent = tn.name + " (" + tn.time + "): ";
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(tn.text));
+      turnsFrag.appendChild(p);
+    });
+    turnsBox.appendChild(turnsFrag);
+    meetingDetail.appendChild(turnsBox);
+  }
 
-      // Saved-meetings overlay
-      var meetingsOverlay = document.getElementById("meetingsOverlay");
-      var meetingsList = document.getElementById("meetingsList");
-      var meetingsEmpty = document.getElementById("meetingsEmpty");
-      var meetingDetail = document.getElementById("meetingDetail");
-      var meetingsBack = document.getElementById("meetingsBack");
-      var meetingsSearchWrap = document.getElementById("meetingsSearchWrap");
-      var meetingsSearch = document.getElementById("meetingsSearch");
-      var cachedMeetings = [];
+  var searchTimer = null;
+  meetingsSearch.addEventListener("input", function () {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(renderMeetingsList, 150);
+  });
+  document.getElementById("meetingsBtn").addEventListener("click", function () {
+    meetingsOverlay.classList.remove("hidden");
+    showMeetingsList();
+  });
+  document.getElementById("meetingsClose").addEventListener("click", function () {
+    meetingsOverlay.classList.add("hidden");
+  });
+  meetingsBack.addEventListener("click", showMeetingsList);
 
-      function renderMeetingsList() {
-        var q = (meetingsSearch.value || "").trim().toLowerCase();
-        var filtered = cachedMeetings.filter(function (m) {
-          if (!q) return true;
-          if ((m.summary || "").toLowerCase().indexOf(q) !== -1) return true;
-          return (m.turns || []).some(function (tn) {
-            return (tn.name || "").toLowerCase().indexOf(q) !== -1 || (tn.text || "").toLowerCase().indexOf(q) !== -1;
-          });
-        });
+  var inviteSection = document.getElementById("inviteSection");
+  var inviteBtn = document.getElementById("inviteBtn");
+  var inviteBtnMobile = document.getElementById("inviteBtnMobile");
+  var copyInviteBtn = document.getElementById("copyInviteBtn");
+  var emptyCopyBtn = document.getElementById("emptyCopyBtn");
+  var emptyQrBtn = document.getElementById("emptyQrBtn");
+  var lockBtn = document.getElementById("lockBtn");
+  var lockLabel = document.getElementById("lockLabel");
+  var lockBtnMobile = document.getElementById("lockBtnMobile");
+  var endBtn = document.getElementById("endBtn");
+  var endLabel = document.getElementById("endLabel");
+  var endBtnMobile = document.getElementById("endBtnMobile");
+  var roomLocked = false;
 
-        meetingsList.innerHTML = "";
-        meetingsEmpty.textContent = cachedMeetings.length === 0 ? t.noMeetings : t.noMatches;
-        meetingsEmpty.classList.toggle("hidden", filtered.length > 0);
-        meetingsList.classList.toggle("hidden", filtered.length === 0);
+  function toggleInviteSection() {
+    var willShow = inviteSection.classList.contains("hidden");
+    inviteSection.classList.toggle("hidden", !willShow);
+    inviteBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
+    inviteBtnMobile.setAttribute("aria-expanded", willShow ? "true" : "false");
+  }
 
-        var frag = document.createDocumentFragment();
-        filtered.forEach(function (m) {
-          var card = document.createElement("div");
-          card.className = "th-surface border th-border rounded-2xl p-4 flex items-start gap-3";
+  inviteBtn.addEventListener("click", toggleInviteSection);
+  inviteBtnMobile.addEventListener("click", toggleInviteSection);
+  if (emptyQrBtn) {
+    emptyQrBtn.addEventListener("click", function () {
+      inviteSection.classList.remove("hidden");
+      inviteBtn.setAttribute("aria-expanded", "true");
+      inviteBtnMobile.setAttribute("aria-expanded", "true");
+    });
+  }
 
-          var main = document.createElement("button");
-          main.type = "button";
-          main.className = "cursor-pointer flex-1 min-w-0 text-left hr-focus rounded-lg";
+  if (copyInviteBtn) {
+    copyInviteBtn.addEventListener("click", function () {
+      copyWithFeedback(copyInviteBtn, "__SENDER_URL__", function () { return t.copyLink; });
+    });
+  }
+  if (emptyCopyBtn) {
+    emptyCopyBtn.addEventListener("click", function () {
+      copyWithFeedback(emptyCopyBtn, "__SENDER_URL__", function () { return t.copyLink; });
+    });
+  }
 
-          var metaRow = document.createElement("div");
-          metaRow.className = "flex flex-wrap items-center gap-2 text-xs th-text-muted";
-          var dateSpan = document.createElement("span");
-          dateSpan.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-          metaRow.appendChild(dateSpan);
+  function renderLockBtn() {
+    var label = roomLocked ? t.unlock : t.lock;
+    lockLabel.textContent = label;
+    lockBtnMobile.textContent = label;
+    [lockBtn, lockBtnMobile].forEach(function (btn) {
+      btn.setAttribute("aria-pressed", roomLocked ? "true" : "false");
+      btn.classList.toggle("hr-room-btn-locked", roomLocked);
+    });
+  }
 
-          var turnsArr = m.turns || [];
-          if (turnsArr.length > 0) {
-            var countSpan = document.createElement("span");
-            countSpan.textContent = "· " + turnsArr.length + " " + t.turnsLabel;
-            metaRow.appendChild(countSpan);
-          }
-
-          var summaryLine = document.createElement("p");
-          summaryLine.className = "mt-1.5 text-sm th-text line-clamp-2";
-          summaryLine.textContent = m.summary || "";
-          main.appendChild(metaRow);
-          main.appendChild(summaryLine);
-          main.addEventListener("click", function () { showMeetingDetail(m); });
-
-          var del = document.createElement("button");
-          del.type = "button";
-          del.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-danger text-xs font-semibold flex-shrink-0 hr-focus";
-          del.textContent = t.deleteMeeting;
-          Hearable.createTwoTapConfirm(del, {
-            getIdleText: function () { return t.deleteMeeting; },
-            getConfirmText: function () { return t.confirmDelete; },
-            onConfirm: function () {
-              deleteMeeting(m.id).then(function () {
-                cachedMeetings = cachedMeetings.filter(function (item) { return item.id !== m.id; });
-                renderMeetingsList();
-              });
-            }
-          });
-
-          card.appendChild(main);
-          card.appendChild(del);
-          frag.appendChild(card);
-        });
-        meetingsList.appendChild(frag);
-      }
-
-      function showMeetingsList() {
-        meetingDetail.classList.add("hidden");
-        meetingsBack.classList.add("hidden");
-        meetingsSearchWrap.classList.remove("hidden");
-        listMeetings().then(function (meetings) {
-          meetings.sort(function (a, b) { return b.savedAt.localeCompare(a.savedAt); });
-          cachedMeetings = meetings;
-          renderMeetingsList();
-        });
-      }
-
-      function showMeetingDetail(m) {
-        meetingsList.classList.add("hidden");
-        meetingsSearchWrap.classList.add("hidden");
-        meetingsEmpty.classList.add("hidden");
-        meetingsBack.classList.remove("hidden");
-        meetingDetail.classList.remove("hidden");
-        meetingDetail.innerHTML = "";
-
-        var topBar = document.createElement("div");
-        topBar.className = "flex flex-wrap items-center justify-between gap-2";
-
-        var dateLine = document.createElement("p");
-        dateLine.className = "text-sm th-text-muted";
-        dateLine.textContent = new Date(m.savedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-        topBar.appendChild(dateLine);
-
-        var actionWrap = document.createElement("div");
-        actionWrap.className = "flex items-center gap-2";
-        var detailCopy = document.createElement("button");
-        detailCopy.type = "button";
-        detailCopy.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
-        detailCopy.textContent = t.copy;
-        detailCopy.addEventListener("click", function () {
-          copyWithFeedback(detailCopy, formatTurnsText(m.turns), function () { return t.copy; });
-        });
-
-        var detailSave = document.createElement("button");
-        detailSave.type = "button";
-        detailSave.className = "cursor-pointer min-h-[38px] px-3.5 py-1.5 hr-btn-secondary text-xs font-semibold hr-focus";
-        detailSave.textContent = t.save;
-        detailSave.addEventListener("click", function () {
-          downloadText(formatTurnsText(m.turns), "hearable-" + m.savedAt.slice(0, 10) + ".txt");
-        });
-
-        actionWrap.appendChild(detailCopy);
-        actionWrap.appendChild(detailSave);
-        topBar.appendChild(actionWrap);
-        meetingDetail.appendChild(topBar);
-
-        if (m.summary) {
-          var summaryBox = document.createElement("div");
-          summaryBox.className = "th-surface border th-border rounded-2xl p-4";
-          var summaryText = document.createElement("p");
-          summaryText.className = "text-sm leading-relaxed";
-          summaryText.textContent = m.summary;
-          summaryBox.appendChild(summaryText);
-          meetingDetail.appendChild(summaryBox);
-        }
-
-        var turnsBox = document.createElement("div");
-        turnsBox.className = "space-y-3";
-        var turnsFrag = document.createDocumentFragment();
-        (m.turns || []).forEach(function (tn) {
-          var p = document.createElement("p");
-          p.className = "text-base leading-relaxed";
-          var strong = document.createElement("span");
-          strong.className = "font-medium";
-          strong.textContent = tn.name + " (" + tn.time + "): ";
-          p.appendChild(strong);
-          p.appendChild(document.createTextNode(tn.text));
-          turnsFrag.appendChild(p);
-        });
-        turnsBox.appendChild(turnsFrag);
-        meetingDetail.appendChild(turnsBox);
-      }
-
-      var searchTimer = null;
-      meetingsSearch.addEventListener("input", function () {
-        if (searchTimer) clearTimeout(searchTimer);
-        searchTimer = setTimeout(renderMeetingsList, 150);
-      });
-      document.getElementById("meetingsBtn").addEventListener("click", function () {
-        meetingsOverlay.classList.remove("hidden");
-        showMeetingsList();
-      });
-      document.getElementById("meetingsClose").addEventListener("click", function () {
-        meetingsOverlay.classList.add("hidden");
-      });
-      meetingsBack.addEventListener("click", showMeetingsList);
-
-      var inviteSection = document.getElementById("inviteSection");
-      var inviteBtn = document.getElementById("inviteBtn");
-      var inviteBtnMobile = document.getElementById("inviteBtnMobile");
-      var copyInviteBtn = document.getElementById("copyInviteBtn");
-      var emptyCopyBtn = document.getElementById("emptyCopyBtn");
-      var emptyQrBtn = document.getElementById("emptyQrBtn");
-      var lockBtn = document.getElementById("lockBtn");
-      var lockLabel = document.getElementById("lockLabel");
-      var lockBtnMobile = document.getElementById("lockBtnMobile");
-      var endBtn = document.getElementById("endBtn");
-      var endLabel = document.getElementById("endLabel");
-      var endBtnMobile = document.getElementById("endBtnMobile");
-      var roomLocked = false;
-
-      function toggleInviteSection() {
-        var willShow = inviteSection.classList.contains("hidden");
-        inviteSection.classList.toggle("hidden", !willShow);
-        inviteBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
-        inviteBtnMobile.setAttribute("aria-expanded", willShow ? "true" : "false");
-      }
-
-      inviteBtn.addEventListener("click", toggleInviteSection);
-      inviteBtnMobile.addEventListener("click", toggleInviteSection);
-      if (emptyQrBtn) {
-        emptyQrBtn.addEventListener("click", function () {
-          inviteSection.classList.remove("hidden");
-          inviteBtn.setAttribute("aria-expanded", "true");
-          inviteBtnMobile.setAttribute("aria-expanded", "true");
-        });
-      }
-
-      if (copyInviteBtn) {
-        copyInviteBtn.addEventListener("click", function () {
-          copyWithFeedback(copyInviteBtn, "__SENDER_URL__", function () { return t.copyLink; });
-        });
-      }
-      if (emptyCopyBtn) {
-        emptyCopyBtn.addEventListener("click", function () {
-          copyWithFeedback(emptyCopyBtn, "__SENDER_URL__", function () { return t.copyLink; });
-        });
-      }
-
-      function renderLockBtn() {
-        var label = roomLocked ? t.unlock : t.lock;
-        lockLabel.textContent = label;
-        lockBtnMobile.textContent = label;
-        [lockBtn, lockBtnMobile].forEach(function (btn) {
-          btn.setAttribute("aria-pressed", roomLocked ? "true" : "false");
-          btn.classList.toggle("bg-amber-700", roomLocked);
-          btn.classList.toggle("text-white", roomLocked);
-          btn.classList.toggle("hr-btn-secondary", !roomLocked);
-        });
-      }
-
-      var roomConn = null;
+  var roomConn = null;
   var talkDock = Hearable.createTalkDock(document.getElementById("talkDock"), {
     transcript: transcript,
     connDotEl: dotEl,
@@ -935,13 +1090,11 @@
 
   roomConn = Hearable.connectRoom(ROOM_ID, {
     onOpen: function () {
-      dotEl.classList.remove("bg-slate-500");
-      dotEl.classList.add("bg-emerald-500");
+      statusBadgeEl.classList.remove("is-offline");
       talkDock.onConnOpen();
     },
     onClose: function (ev) {
-      dotEl.classList.remove("bg-emerald-500");
-      dotEl.classList.add("bg-slate-500");
+      statusBadgeEl.classList.add("is-offline");
       talkDock.onConnClose(ev);
     },
     onHistory: function (items) {
@@ -962,27 +1115,27 @@
     }
   }, IS_HOST ? { role: "host", key: HOST_KEY } : { role: "sender", pin: roomPin });
 
-      function toggleLock() {
-        roomConn.send({ type: "set_lock", locked: !roomLocked });
-      }
-      lockBtn.addEventListener("click", toggleLock);
-      lockBtnMobile.addEventListener("click", toggleLock);
+  function toggleLock() {
+    roomConn.send({ type: "set_lock", locked: !roomLocked });
+  }
+  lockBtn.addEventListener("click", toggleLock);
+  lockBtnMobile.addEventListener("click", toggleLock);
 
-      function handleEndConfirm() {
-        roomConn.send({ type: "end_room" });
-        location.href = "/";
-      }
-      Hearable.createTwoTapConfirm(endBtn, {
-        labelEl: endLabel,
-        getIdleText: function () { return t.end; },
-        getConfirmText: function () { return t.endConfirm; },
-        onConfirm: handleEndConfirm
-      });
-      Hearable.createTwoTapConfirm(endBtnMobile, {
-        getIdleText: function () { return t.end; },
-        getConfirmText: function () { return t.endConfirm; },
-        onConfirm: handleEndConfirm
-      });
+  function handleEndConfirm() {
+    roomConn.send({ type: "end_room" });
+    location.href = "/";
+  }
+  Hearable.createTwoTapConfirm(endBtn, {
+    labelEl: endLabel,
+    getIdleText: function () { return t.end; },
+    getConfirmText: function () { return t.endConfirm; },
+    onConfirm: handleEndConfirm
+  });
+  Hearable.createTwoTapConfirm(endBtnMobile, {
+    getIdleText: function () { return t.end; },
+    getConfirmText: function () { return t.endConfirm; },
+    onConfirm: handleEndConfirm
+  });
 
   function syncActionTooltips() {
     copyBtn.setAttribute("title", t.copy);
@@ -992,19 +1145,51 @@
   }
   syncActionTooltips();
 
-  Hearable.initI18n(I18N, document.getElementById("langToggle"), function (newLang, newDict) {
+  var langEnBtn = document.getElementById("langEnBtn");
+  var langNlBtn = document.getElementById("langNlBtn");
+  function syncLangButtons(activeLang) {
+    if (langEnBtn) {
+      langEnBtn.classList.toggle("th-surface", activeLang === "en");
+      langEnBtn.classList.toggle("th-text", activeLang === "en");
+      langEnBtn.classList.toggle("th-text-muted", activeLang !== "en");
+      langEnBtn.classList.toggle("shadow-sm", activeLang === "en");
+      langEnBtn.setAttribute("aria-pressed", activeLang === "en" ? "true" : "false");
+    }
+    if (langNlBtn) {
+      langNlBtn.classList.toggle("th-surface", activeLang === "nl");
+      langNlBtn.classList.toggle("th-text", activeLang === "nl");
+      langNlBtn.classList.toggle("th-text-muted", activeLang !== "nl");
+      langNlBtn.classList.toggle("shadow-sm", activeLang === "nl");
+      langNlBtn.setAttribute("aria-pressed", activeLang === "nl" ? "true" : "false");
+    }
+  }
+
+  var i18n = Hearable.initI18n(I18N, null, function (newLang, newDict) {
     lang = newLang;
     t = newDict;
     document.title = lang === "nl" ? "Hearable | Live transcript" : "Hearable | Live Transcript";
+    syncLangButtons(lang);
     renderLockBtn();
     syncActionTooltips();
     ensureActions(transcript.getTurns());
     talkDock.onLangChange();
   });
 
+  if (langEnBtn) {
+    langEnBtn.addEventListener("click", function () {
+      try { localStorage.setItem("hearable_lang", "en"); } catch (e) {}
+      i18n.apply("en");
+    });
+  }
+  if (langNlBtn) {
+    langNlBtn.addEventListener("click", function () {
+      try { localStorage.setItem("hearable_lang", "nl"); } catch (e) {}
+      i18n.apply("nl");
+    });
+  }
+
   Hearable.keepScreenAwake();
 })();
 </script>
-</div>
 </body>
 </html>
