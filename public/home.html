@@ -13,13 +13,15 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=6">
+  <link rel="stylesheet" href="/styles.css?v=8">
   <script src="/shared.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
 </head>
 
 <body class="min-h-screen flex flex-col overflow-x-clip">
+
+  <div id="scrollProgress" class="cnl-scroll-progress" aria-hidden="true"></div>
 
   <a href="#main-content"
     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#0f7c6e] focus:text-white focus:font-medium"
@@ -114,48 +116,301 @@
   </div>
 
   <main id="main-content" class="flex-1">
-    <!-- Hero Copy + Scroll-Expanding Ember Vista Stage -->
-    <section id="top" class="pt-8 sm:pt-14">
-      <div class="cnl-hero-copy flex flex-col items-center text-center px-5 max-w-4xl mx-auto">
-        <a href="#hoe-het-werkt" data-intro
-          class="inline-flex items-center gap-2.5 h-7 px-3.5 rounded-full text-[10.5px] font-medium uppercase tracking-[0.06em] cnl-mono transition-colors mb-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
-          style="background: var(--cnl-soft);">
-          <span class="cnl-badge-dot" aria-hidden="true"></span>
-          <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
-          <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 3l5 5-5 5" />
-          </svg>
-        </a>
+    <!-- Above-the-Fold Split Hero: Problem -> Solution -->
+    <section id="top" class="relative overflow-hidden pt-6 sm:pt-10 lg:pt-12 pb-6">
+      <!-- Subtle ambient glows -->
+      <div class="pointer-events-none absolute -top-32 -left-32 w-[420px] h-[420px] hero-ambient-ember" aria-hidden="true"></div>
+      <div class="pointer-events-none absolute -bottom-32 -right-24 w-[460px] h-[460px] hero-ambient-teal" aria-hidden="true"></div>
 
-        <h1 class="cnl-serif text-[clamp(44px,7.2vw,78px)] leading-[1.02]">
-          <span class="cnl-line"><span class="cnl-line-in" data-line data-i18n="heroTitle1">Live ondertiteling voor</span></span>
-          <span class="cnl-line"><span class="cnl-line-in" data-line data-i18n="heroTitle2">elk gesprek aan tafel</span></span>
-        </h1>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-7">
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center lg:min-h-[calc(100vh-148px)]">
 
-        <p data-intro class="mt-6 max-w-[54ch] text-[15.5px] leading-[1.75]" style="color: var(--cnl-mute);"
-          data-i18n="heroSub">
-          Als mensen in een rumoerige ruimte door elkaar praten, raak je als slechthorende of dove al snel kwijt wie wat
-          zegt; met Hearable spreekt iedereen via de eigen telefoon, zodat elke zin direct met naam en kleur op jouw
-          scherm verschijnt.
-        </p>
+          <!-- LEFT: Copy, Problem vs Solution, CTAs -->
+          <div class="lg:col-span-5 cnl-hero-copy flex flex-col justify-center">
+            <a href="#hoe-het-werkt" data-intro
+              class="inline-flex items-center gap-2 self-start h-7 px-3 rounded-full text-[10.5px] font-medium uppercase tracking-[0.06em] cnl-mono border transition-colors mb-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+              style="background: var(--accent-soft); border-color: rgba(45, 212, 191, 0.25); color: var(--accent-text);">
+              <span class="cnl-badge-dot" aria-hidden="true"></span>
+              <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3l5 5-5 5" />
+              </svg>
+            </a>
 
-        <div data-intro class="mt-6 flex flex-col sm:flex-row items-center gap-3">
-          <a href="/new"
-            class="cnl-pill is-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]">
-            <span class="cnl-roll" data-roll="startBtn" data-t="Nieuw gesprek starten"><span
-                data-i18n="startBtn">Nieuw gesprek starten</span></span>
-          </a>
-          <a href="/join"
-            class="inline-flex items-center justify-center h-[46px] px-6 rounded-full border text-sm font-medium transition-colors hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
-            style="background: var(--cnl-soft); border-color: var(--cnl-line);" data-i18n="joinJumpBtn">
-            Deelnemen als spreker
-          </a>
+            <h1 class="cnl-serif text-[clamp(40px,5.2vw,66px)] leading-[0.95] tracking-[-0.015em]">
+              <span class="cnl-line"><span class="cnl-line-in" data-line><span data-i18n="heroTitlePre">Niet meer</span> <span class="hero-em" data-i18n="heroTitleEm">buitengesloten</span></span></span>
+              <span class="cnl-line"><span class="cnl-line-in" data-line data-i18n="heroTitle2">in het rumoer aan tafel.</span></span>
+            </h1>
+
+            <p data-intro class="mt-4 max-w-[50ch] text-[15.5px] sm:text-[16.5px] leading-[1.62]" style="color: var(--cnl-mute);"
+              data-i18n="heroSub">
+              In een druk café, op straat of in een vol overleg versta je als dove of slechthorende steeds minder. Hearable zet elke stem via de eigen telefoon om in duidelijke ondertiteling met naam en kleur.
+            </p>
+
+            <!-- 3 Scannable Benefits -->
+            <ul data-intro class="mt-6 space-y-2.5">
+              <li class="hero-benefit flex items-start gap-3.5 rounded-2xl p-3">
+                <span class="hero-benefit-ic flex h-9 w-9 flex-none items-center justify-center rounded-xl">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-text);" aria-hidden="true">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-4-.9L3 21l1.9-4.6A8.3 8.3 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5Z"/>
+                    <path d="M8.6 11.4h.01M12.2 11.4h.01M15.8 11.4h.01"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[13.5px] font-semibold leading-snug" data-i18n="heroBen1Title">Volg elke grap en nuance</p>
+                  <p class="text-[12.5px] leading-snug mt-0.5" style="color: var(--cnl-mute);" data-i18n="heroBen1Sub">In drukke cafés, op een drukke straat of in een lawaaierige vergaderruimte.</p>
+                </div>
+              </li>
+
+              <li class="hero-benefit flex items-start gap-3.5 rounded-2xl p-3">
+                <span class="hero-benefit-ic flex h-9 w-9 flex-none items-center justify-center rounded-xl">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-text);" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[13.5px] font-semibold leading-snug" data-i18n="heroBen2Title">Zie direct wie wat zegt</p>
+                  <p class="text-[12.5px] leading-snug mt-0.5" style="color: var(--cnl-mute);" data-i18n="heroBen2Sub">Elke spreker verschijnt met eigen naam en kleur op jouw scherm, zodat je de gezelligheid niet mist.</p>
+                </div>
+              </li>
+
+              <li class="hero-benefit flex items-start gap-3.5 rounded-2xl p-3">
+                <span class="hero-benefit-ic flex h-9 w-9 flex-none items-center justify-center rounded-xl">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-text);" aria-hidden="true">
+                    <rect width="7" height="7" x="3" y="3" rx="1"/>
+                    <rect width="7" height="7" x="14" y="3" rx="1"/>
+                    <rect width="7" height="7" x="3" y="14" rx="1"/>
+                    <path d="M14 14h3v3m0 4h4v-4m-4 0h4"/>
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[13.5px] font-semibold leading-snug" data-i18n="heroBen3Title">Binnen 10 seconden gestart</p>
+                  <p class="text-[12.5px] leading-snug mt-0.5" style="color: var(--cnl-mute);" data-i18n="heroBen3Sub">Tafelgenoten scannen de QR-code en typen de pincode in. Zonder app of account.</p>
+                </div>
+              </li>
+            </ul>
+
+            <!-- CTAs -->
+            <div data-intro class="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+              <a href="/new"
+                class="cnl-pill is-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]">
+                <span class="cnl-roll" data-roll="startBtn" data-t="Nieuw gesprek starten"><span
+                    data-i18n="startBtn">Nieuw gesprek starten</span></span>
+              </a>
+              <a href="/join"
+                class="inline-flex items-center justify-center h-[46px] px-6 rounded-full border text-sm font-medium transition-colors hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                style="background: var(--cnl-soft); border-color: var(--cnl-line);" data-i18n="joinJumpBtn">
+                Deelnemen als spreker
+              </a>
+            </div>
+
+            <!-- Trust strip -->
+            <ul data-intro class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs" style="color: var(--cnl-mute);">
+              <li class="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#0f7c6e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                <span data-i18n="trust1">Geen app of account</span>
+              </li>
+              <li class="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#0f7c6e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                <span data-i18n="trust2">Naam en kleur per spreker</span>
+              </li>
+              <li class="inline-flex items-center gap-1.5">
+                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[#0f7c6e] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+                <span data-i18n="trust3">Geen audio-opslag op server</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- RIGHT: Take 2 Interactive Showcase Stage -->
+          <div class="lg:col-span-7 flex flex-col justify-center">
+            <!-- Environment Switcher Pills -->
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+              <span class="hidden sm:inline text-[10px] cnl-mono uppercase tracking-[0.14em] mr-1" style="color: var(--cnl-faint);" data-i18n="heroEnvPrompt">Situatie</span>
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Rumoerige situaties" data-i18n-aria="heroEnvGroup">
+                <button type="button" data-hero-env="0" aria-pressed="true"
+                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  data-i18n="heroEnv0">Druk café</button>
+                <button type="button" data-hero-env="1" aria-pressed="false"
+                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  data-i18n="heroEnv1">Drukke straat</button>
+                <button type="button" data-hero-env="2" aria-pressed="false"
+                  class="hero-env-tab cursor-pointer rounded-full px-3.5 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+                  data-i18n="heroEnv2">Vergaderruimte</button>
+              </div>
+            </div>
+
+            <!-- Architectural Stage -->
+            <div class="hero-stage p-4 sm:p-5 space-y-3">
+
+              <!-- 1. IN THE NOISE (atmospheric dB + fragments + social exclusion) -->
+              <div class="hero-noise-card p-4">
+                <div id="heroFragments" class="absolute inset-0 z-0" aria-hidden="true"></div>
+
+                <div class="relative z-10">
+                  <div class="flex items-start justify-between gap-4">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="cnl-mono uppercase tracking-[0.12em] rounded-md border border-[#d9480f]/35 bg-[#d9480f]/15 px-2 py-0.5 text-[9px] text-[#fb923c]" data-i18n="heroNoiseTag">In het rumoer</span>
+                        <span id="heroSceneLabel" class="cnl-mono uppercase tracking-[0.08em] text-[9.5px] text-[#a89f96]">Café Kato · 4 sprekers</span>
+                      </div>
+                      <div class="mt-2 flex items-end gap-2">
+                        <span id="heroDbValue" class="cnl-serif text-[36px] leading-none text-[#f3eee8] tabular-nums">82</span>
+                        <span class="cnl-mono uppercase mb-1 text-[10px] text-[#a89f96]">dB</span>
+                        <span class="mb-1 ml-1 rounded-full border border-white/10 px-2 py-0.5 text-[9.5px] font-medium text-[#a89f96]" data-i18n="heroDbNote">onverstaanbaar</span>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-1.5">
+                      <div class="flex items-center gap-1.5">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#d9480f]" aria-hidden="true"></span>
+                        <span class="cnl-mono uppercase tracking-[0.08em] text-[9px] text-[#a89f96]" data-i18n="heroSpeechBuried">Spraak verdrinkt</span>
+                      </div>
+                      <div id="heroEq" class="hero-eq" aria-hidden="true"></div>
+                    </div>
+                  </div>
+
+                  <!-- Exclusion note -->
+                  <div class="mt-3 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a89f96" stroke-width="1.8" stroke-linecap="round" class="flex-shrink-0" aria-hidden="true">
+                      <path d="M4 4l16 16M11 5.5 6.8 9H4v6h2.8l4.2 3.5zM17.5 9.2a4 4 0 0 1 0 5.6M20 6.6a7.6 7.6 0 0 1 0 10.8"/>
+                    </svg>
+                    <p id="heroExclusionNote" class="text-[12px] leading-snug text-[#cdc5bc]">
+                      De halve tafel lacht. Jij hoorde wel het gelach, maar niet de grap zelf.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. RELAY FLOW (3 speaker phone badges) -->
+              <div>
+                <div class="mb-2 flex items-center gap-2 px-1">
+                  <span class="cnl-mono uppercase tracking-[0.12em] text-[9px] text-[#a89f96]" data-i18n="heroRelayTag">Eigen telefoon</span>
+                  <div class="h-px flex-1 bg-gradient-to-r from-white/15 to-transparent"></div>
+                  <span class="cnl-mono uppercase tracking-[0.1em] text-[9px] text-[#2dd4bf]" data-i18n="heroRelayCount">3 sprekers live</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="hero-relay-badge px-2.5 py-2">
+                    <div class="flex items-center gap-2">
+                      <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[11px] cnl-mono font-bold" style="background: rgba(45, 212, 191, 0.14); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.34);">S</div>
+                      <div class="min-w-0">
+                        <p class="truncate text-[11.5px] font-semibold text-[#f3eee8]">Sanne</p>
+                        <p class="cnl-mono truncate text-[8px] uppercase text-[#2dd4bf]/80" data-i18n="heroSp1">Spreker 01</p>
+                      </div>
+                    </div>
+                    <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                      <span class="hero-mini-bar" style="--d: .2s; background: #2dd4bf;"></span>
+                      <span class="hero-mini-bar" style="--d: .55s; background: #2dd4bf;"></span>
+                      <span class="hero-mini-bar" style="--d: .35s; background: #2dd4bf;"></span>
+                      <span class="hero-mini-bar" style="--d: .75s; background: #2dd4bf;"></span>
+                      <span class="hero-mini-bar" style="--d: .15s; background: #2dd4bf;"></span>
+                      <span class="hero-mini-bar" style="--d: .6s; background: #2dd4bf;"></span>
+                    </div>
+                  </div>
+
+                  <div class="hero-relay-badge px-2.5 py-2">
+                    <div class="flex items-center gap-2">
+                      <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[11px] cnl-mono font-bold" style="background: rgba(217, 72, 15, 0.14); color: #fb923c; border: 1px solid rgba(217, 72, 15, 0.36);">M</div>
+                      <div class="min-w-0">
+                        <p class="truncate text-[11.5px] font-semibold text-[#f3eee8]">Mark</p>
+                        <p class="cnl-mono truncate text-[8px] uppercase text-[#fb923c]/85" data-i18n="heroSp2">Spreker 02</p>
+                      </div>
+                    </div>
+                    <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                      <span class="hero-mini-bar" style="--d: .4s; background: #fb923c;"></span>
+                      <span class="hero-mini-bar" style="--d: .1s; background: #fb923c;"></span>
+                      <span class="hero-mini-bar" style="--d: .65s; background: #fb923c;"></span>
+                      <span class="hero-mini-bar" style="--d: .3s; background: #fb923c;"></span>
+                      <span class="hero-mini-bar" style="--d: .8s; background: #fb923c;"></span>
+                      <span class="hero-mini-bar" style="--d: .45s; background: #fb923c;"></span>
+                    </div>
+                  </div>
+
+                  <div class="hero-relay-badge px-2.5 py-2">
+                    <div class="flex items-center gap-2">
+                      <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[11px] cnl-mono font-bold" style="background: rgba(167, 139, 250, 0.14); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.36);">L</div>
+                      <div class="min-w-0">
+                        <p class="truncate text-[11.5px] font-semibold text-[#f3eee8]">Lisa</p>
+                        <p class="cnl-mono truncate text-[8px] uppercase text-[#a78bfa]/85" data-i18n="heroSp3">Spreker 03</p>
+                      </div>
+                    </div>
+                    <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
+                      <span class="hero-mini-bar" style="--d: .7s; background: #a78bfa;"></span>
+                      <span class="hero-mini-bar" style="--d: .25s; background: #a78bfa;"></span>
+                      <span class="hero-mini-bar" style="--d: .5s; background: #a78bfa;"></span>
+                      <span class="hero-mini-bar" style="--d: .15s; background: #a78bfa;"></span>
+                      <span class="hero-mini-bar" style="--d: .6s; background: #a78bfa;"></span>
+                      <span class="hero-mini-bar" style="--d: .35s; background: #a78bfa;"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. WARM PAPER READING SCREEN -->
+              <div class="hero-paper p-4 sm:p-5">
+                <div class="relative flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#231c17]/12">
+                  <div class="flex items-center gap-2">
+                    <span class="hero-live-dot" aria-hidden="true"></span>
+                    <span class="cnl-mono text-[10px] font-bold uppercase tracking-[0.1em] text-[#d9480f]" data-i18n="previewLive">Live</span>
+                    <span class="h-3 w-px bg-[#231c17]/15"></span>
+                    <span class="hero-pin-chip cnl-mono rounded-md px-2 py-0.5 text-[10px] font-bold" data-i18n="previewPin">PIN 4829</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5" role="group" aria-label="Tekstgrootte" data-i18n-aria="previewFontGroup">
+                    <span class="cnl-mono mr-1 hidden text-[9px] uppercase tracking-[0.1em] text-[#231c17]/55 sm:inline" data-i18n="heroTextSizeLabel">Tekst</span>
+                    <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[11px] font-semibold" data-hero-size="12px" aria-pressed="false">A-</button>
+                    <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[12.5px] font-semibold" data-hero-size="13.5px" aria-pressed="true">A</button>
+                    <button type="button" class="hero-size-btn cursor-pointer flex h-7 w-8 items-center justify-center rounded-lg text-[14px] font-semibold" data-hero-size="15.5px" aria-pressed="false">A+</button>
+                  </div>
+                </div>
+
+                <!-- Transcript -->
+                <div id="heroCompareTranscript" class="relative mt-3 space-y-2.5">
+                  <div id="heroTranscript" class="space-y-2.5"></div>
+                  <div class="hero-line" style="--c: rgba(35, 28, 23, 0.25);">
+                    <p class="hero-turn-text text-[13.5px] leading-relaxed text-[#231c17]/85">
+                      <span id="heroLiveLine">En toen stond hij daar ineens in de deuropening, kletsnat</span><span class="hero-caret" aria-hidden="true"></span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Paper footer -->
+                <div class="relative mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#231c17]/12 pt-2.5">
+                  <div class="flex items-center gap-1.5">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#231c17" stroke-width="2" opacity="0.55" aria-hidden="true">
+                      <rect x="4" y="10" width="16" height="11" rx="2.4"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <span class="cnl-mono text-[9px] uppercase tracking-[0.08em] text-[#231c17]/60" data-i18n="heroPaperPrivacy">Geen audio-opslag op server</span>
+                  </div>
+                  <span class="cnl-mono text-[9px] font-bold uppercase tracking-[0.08em] text-[#0f7c6e]" data-i18n="heroAfterStats">Naam &amp; kleur per spreker</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-3 px-1">
+              <span class="text-[11px] cnl-mono uppercase tracking-wider" style="color: var(--cnl-faint);" data-i18n="heroCompareCaption">
+                ↑ Wat er in het rumoer gebeurt · ↓ Weer samen in gesprek
+              </span>
+              <a href="#hoe-het-werkt"
+                class="inline-flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-full px-2 py-0.5"
+                style="color: var(--accent-text);">
+                <span data-i18n="heroScrollCue">Ontdek hoe het werkt</span>
+                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 3.5v9M4.5 9.5L8 13l3.5-3.5"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <!-- Scroll-Expanding Ember Vista Stage -->
-      <div class="mt-14 sm:mt-16 relative" data-hero-stage>
+      <!-- Scroll-Expanding Ember Vista Stage (Interactive Scenario Explorer) -->
+      <div class="mt-16 sm:mt-20 relative" data-hero-stage>
         <div class="cnl-vista cnl-hero-vista min-h-[500px] sm:min-h-[580px] flex flex-col justify-between p-5 sm:p-10">
           <!-- Parallax Landscape Backdrop (Ember Ridges + Photo) -->
           <div class="cnl-vista-media" data-vista-media>
@@ -493,14 +748,21 @@
                     class="cursor-pointer h-10 px-3.5 rounded-full bg-[#f1ece4] hover:bg-[#e5ded3] text-[#141210] text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
                     data-i18n="callReset">Opnieuw</button>
                 </div>
-                <div id="callWave" class="flex items-center gap-1 h-5 text-[#d9480f]" aria-hidden="true">
-                  <span class="cnl-wave-bar h-2"></span>
-                  <span class="cnl-wave-bar h-4"></span>
-                  <span class="cnl-wave-bar h-3"></span>
-                  <span class="cnl-wave-bar h-5"></span>
-                  <span class="cnl-wave-bar h-2"></span>
-                  <span class="cnl-wave-bar h-4"></span>
+                <div class="flex items-center gap-3">
+                  <span id="callTurnCount" class="cnl-mono text-[11px] text-[#5c5751]">1 / 4</span>
+                  <div id="callWave" class="flex items-center gap-1 h-5 text-[#d9480f]" aria-hidden="true">
+                    <span class="cnl-wave-bar h-2"></span>
+                    <span class="cnl-wave-bar h-4"></span>
+                    <span class="cnl-wave-bar h-3"></span>
+                    <span class="cnl-wave-bar h-5"></span>
+                    <span class="cnl-wave-bar h-2"></span>
+                    <span class="cnl-wave-bar h-4"></span>
+                  </div>
                 </div>
+              </div>
+
+              <div class="h-1 w-full rounded-full bg-[#f1ece4] overflow-hidden" aria-hidden="true">
+                <div id="callProgressBar" class="h-full bg-[#0f7c6e] transition-all duration-300" style="width: 25%;"></div>
               </div>
 
               <div id="callLines" class="space-y-3 text-sm sm:text-base leading-relaxed"></div>
@@ -551,8 +813,16 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <article data-reveal class="rounded-2xl p-6 sm:p-7 space-y-3 border"
+          <article data-reveal class="cnl-feature-card rounded-2xl p-6 sm:p-7 space-y-3.5 border"
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-text);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+            </div>
             <h3 class="text-lg font-semibold" data-i18n="feat1Title">Duidelijk wie er spreekt</h3>
             <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="feat1Body">
               Elke deelnemer gebruikt de eigen telefoon als microfoon. Daardoor weet Hearable precies wie aan het woord
@@ -560,8 +830,14 @@
             </p>
           </article>
 
-          <article data-reveal class="rounded-2xl p-6 sm:p-7 space-y-3 border"
+          <article data-reveal class="cnl-feature-card rounded-2xl p-6 sm:p-7 space-y-3.5 border"
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-text);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
             <h3 class="text-lg font-semibold" data-i18n="feat2Title">Privacy zonder audio-opslag</h3>
             <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="feat2Body">
               Kamers zijn afgeschermd met een willekeurige code, pincode en kamervergrendeling. Met Lokale AI draait
@@ -569,8 +845,15 @@
             </p>
           </article>
 
-          <article data-reveal class="rounded-2xl p-6 sm:p-7 space-y-3 border"
+          <article data-reveal class="cnl-feature-card rounded-2xl p-6 sm:p-7 space-y-3.5 border"
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-text);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7V4h16v3"/>
+                <path d="M9 20h6"/>
+                <path d="M12 4v16"/>
+              </svg>
+            </div>
             <h3 class="text-lg font-semibold" data-i18n="feat3Title">Leesbaar vanaf de andere kant van de tafel</h3>
             <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="feat3Body">
               Hoog contrast in donker en licht thema, zelf instelbare tekstgrootte met A- en A+, en rustige opmaak zodat
@@ -578,8 +861,15 @@
             </p>
           </article>
 
-          <article data-reveal class="rounded-2xl p-6 sm:p-7 space-y-3 border"
+          <article data-reveal class="cnl-feature-card rounded-2xl p-6 sm:p-7 space-y-3.5 border"
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); color: var(--accent-text);" aria-hidden="true">
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M2 12h20"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+            </div>
             <h3 class="text-lg font-semibold" data-i18n="feat4Title">Direct in Nederlands en Engels</h3>
             <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="feat4Body">
               Zowel de knoppen als de spraakherkenning schakelen met een tik tussen Nederlands en Engels. Ook als
@@ -791,6 +1081,100 @@
       </div>
     </section>
 
+    <!-- Frequently Asked Questions (Progressive Disclosure) -->
+    <section id="faq" class="py-20 sm:py-28 border-t" style="border-color: var(--cnl-line);">
+      <div class="max-w-4xl mx-auto px-5 sm:px-7 space-y-10">
+        <div class="max-w-2xl space-y-4">
+          <p class="cnl-kicker" data-i18n="faqKicker">Veelgestelde vragen</p>
+          <h2 class="cnl-serif text-4xl sm:text-5xl leading-[1.06]" data-scrub data-i18n="faqTitle">
+            Praktische antwoorden voor aan tafel
+          </h2>
+        </div>
+
+        <div class="space-y-3" data-reveal>
+          <div class="cnl-faq-item" data-open="true">
+            <button type="button" aria-expanded="true" aria-controls="faq-panel-0" id="faq-btn-0"
+              class="cursor-pointer w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-2xl">
+              <span class="text-base font-semibold" data-i18n="faq1Q">Moeten tafelgenoten een app installeren of een account aanmaken?</span>
+              <svg viewBox="0 0 24 24" class="cnl-faq-icon w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <div id="faq-panel-0" role="region" aria-labelledby="faq-btn-0" class="px-5 sm:px-6 pb-5 sm:pb-6">
+              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="faq1A">
+                Nee. Iedereen opent de link of scant de QR-code in de eigen mobiele browser, vult een naam in (en de 4-cijferige pincode als daarom wordt gevraagd) en tikt op Praten.
+              </p>
+            </div>
+          </div>
+
+          <div class="cnl-faq-item" data-open="false">
+            <button type="button" aria-expanded="false" aria-controls="faq-panel-1" id="faq-btn-1"
+              class="cursor-pointer w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-2xl">
+              <span class="text-base font-semibold" data-i18n="faq2Q">Slaat Hearable audio of gesprekken op een server op?</span>
+              <svg viewBox="0 0 24 24" class="cnl-faq-icon w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <div id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" class="px-5 sm:px-6 pb-5 sm:pb-6" hidden>
+              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="faq2A">
+                Nee. De server geeft alleen tekstberichten door binnen de actieve kamer en bewaart geen audio. Als gespreksleider kun je een gesprek wel lokaal op je eigen apparaat bewaren.
+              </p>
+            </div>
+          </div>
+
+          <div class="cnl-faq-item" data-open="false">
+            <button type="button" aria-expanded="false" aria-controls="faq-panel-2" id="faq-btn-2"
+              class="cursor-pointer w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-2xl">
+              <span class="text-base font-semibold" data-i18n="faq3Q">Wat is het verschil tussen Standaard en Lokale AI?</span>
+              <svg viewBox="0 0 24 24" class="cnl-faq-icon w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <div id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" class="px-5 sm:px-6 pb-5 sm:pb-6" hidden>
+              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="faq3A">
+                Standaard gebruikt de ingebouwde spraakherkenning van de browser en start direct. Lokale AI draait een Whisper-model volledig in je eigen browser zodat audio het toestel niet verlaat.
+              </p>
+            </div>
+          </div>
+
+          <div class="cnl-faq-item" data-open="false">
+            <button type="button" aria-expanded="false" aria-controls="faq-panel-3" id="faq-btn-3"
+              class="cursor-pointer w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-2xl">
+              <span class="text-base font-semibold" data-i18n="faq4Q">Hoe werkt het in een drukke kroeg of rumoerig restaurant?</span>
+              <svg viewBox="0 0 24 24" class="cnl-faq-icon w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <div id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" class="px-5 sm:px-6 pb-5 sm:pb-6" hidden>
+              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="faq4A">
+                Omdat iedere spreker dicht bij de eigen telefoon praat, pikt elke microfoon vooral die ene stem op in plaats van het omgevingsgeluid rond één centraal toestel.
+              </p>
+            </div>
+          </div>
+
+          <div class="cnl-faq-item" data-open="false">
+            <button type="button" aria-expanded="false" aria-controls="faq-panel-4" id="faq-btn-4"
+              class="cursor-pointer w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded-2xl">
+              <span class="text-base font-semibold" data-i18n="faq5Q">Kan ik het gesprek later nalezen en de tekst vergroten?</span>
+              <svg viewBox="0 0 24 24" class="cnl-faq-icon w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </button>
+            <div id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" class="px-5 sm:px-6 pb-5 sm:pb-6" hidden>
+              <p class="text-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="faq5A">
+                Ja. Op het leesscherm stel je met A- en A+ op elk moment de tekstgrootte in, vergrendel je de kamer zodra iedereen er is, en sla je het verslag lokaal op in je browser.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Night-Sky CTA Vista -->
     <section class="max-w-7xl mx-auto px-4 sm:px-7 pb-20 sm:pb-24">
       <div class="cnl-vista cnl-cta-vista px-6 py-20 sm:py-28 text-center text-[#f8f5f0]">
@@ -841,20 +1225,210 @@
     </section>
   </main>
 
-  <footer class="border-t pt-10 pb-2 px-5 sm:px-7 overflow-hidden" style="border-color: var(--cnl-line);">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
-      style="color: var(--cnl-mute);">
-      <p data-i18n="footerNote">Hearable, geen audio-opslag op servers, standaard privé met code en pincode</p>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="#hoe-het-werkt" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navHow">Hoe het werkt</a>
-        <a href="#luister-mee" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navDemo">Live demo</a>
-        <a href="#onderscheidend" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navUnique">Waarom Hearable</a>
-        <a href="#situaties" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navSituations">Situaties</a>
-        <a href="#open-source" class="hover:opacity-75 transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded" data-i18n="navOpenSource">Open source</a>
+  <footer id="footer" class="relative w-full overflow-hidden border-t" style="border-color: var(--border-strong); background: var(--cnl-bg);">
+    <!-- Ambient glows -->
+    <div class="cnl-foot-glow-teal w-[420px] h-[420px] -top-[120px] -left-[100px]" aria-hidden="true"></div>
+    <div class="cnl-foot-glow-ember w-[520px] h-[520px] -bottom-[220px] -right-[140px]" aria-hidden="true"></div>
+
+    <!-- Mono status ticker strip -->
+    <div class="border-b cnl-mono text-[10px] leading-[1.1] tracking-[0.06em] py-2.5 overflow-hidden whitespace-nowrap"
+      style="border-color: var(--cnl-line); color: var(--cnl-faint);" aria-hidden="true">
+      <div class="max-w-7xl mx-auto px-5 sm:px-7 truncate" data-i18n="footerTicker">
+        // HEARABLE RELAY · GEEN AUDIO-OPSLAG · PRIVÉKAMER MET PINCODE · STANDAARD &amp; LOKALE AI · NL &amp; EN · OPEN SOURCE
       </div>
     </div>
-    <div class="max-w-6xl mx-auto mt-6 text-center overflow-hidden">
-      <div class="cnl-foot-word" data-foot-word aria-hidden="true">Hearable</div>
+
+    <div class="max-w-7xl mx-auto px-5 sm:px-7 pt-14 md:pt-20 relative z-10">
+      <!-- Masthead row -->
+      <div class="cnl-foot-grid">
+        <!-- Logo + Editorial Mission -->
+        <div class="cnl-foot-brand">
+          <a href="#top"
+            class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]">
+            <svg viewBox="0 0 24 24" class="w-7 h-7 flex-shrink-0" fill="none" aria-hidden="true">
+              <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+              <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+              <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+            </svg>
+            <span class="cnl-serif text-2xl tracking-tight">Hearable</span>
+          </a>
+
+          <p class="cnl-serif text-2xl md:text-[28px] leading-[1.22] mt-7 max-w-md">
+            <span data-i18n="footerHeadlinePre">Live spraak, met zorg ondertiteld, zodat je een gesprek nooit hoeft</span>
+            <em class="italic" style="color: var(--cnl-agent);" data-i18n="footerHeadlineEm">bij te benen</em>.
+          </p>
+
+          <p class="text-sm mt-5 max-w-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="footerMission">
+            Een directe spraak-naar-tekst-verbinding voor slechthorenden en iedereen aan tafel. Elke stem verschijnt per naam en kleur op jouw eigen scherm.
+          </p>
+
+          <!-- Privacy pills -->
+          <div class="mt-7 flex flex-wrap gap-3">
+            <div class="relative inline-flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-full border"
+              style="border-color: var(--border-strong); background: color-mix(in oklab, var(--accent-text) 6%, transparent);">
+              <span class="relative flex items-center justify-center w-2.5 h-2.5" aria-hidden="true">
+                <span class="cnl-foot-pulse-ring absolute inset-0 rounded-full" style="background: color-mix(in oklab, var(--accent-text) 30%, transparent);"></span>
+                <span class="cnl-status-dot"></span>
+              </span>
+              <span class="cnl-mono text-[11px] tracking-wider uppercase" data-i18n="footerPillAudio">Geen audio-opslag</span>
+            </div>
+
+            <div class="inline-flex items-center gap-2.5 pl-3 pr-4 py-2 rounded-full border"
+              style="border-color: var(--border-strong); background: color-mix(in oklab, var(--ember) 6%, transparent);">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 1.2 L10 2.8 V6 C10 8.6 6 10.8 6 10.8 C6 10.8 2 8.6 2 6 V2.8 Z" stroke="#d9480f" stroke-width="1.1" stroke-linejoin="round" />
+              </svg>
+              <span class="cnl-mono text-[11px] tracking-wider uppercase" data-i18n="footerPillPrivate">Standaard privé</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product column -->
+        <div>
+          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
+          <ul class="space-y-3">
+            <li>
+              <a href="/new" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="startBtn">Nieuw gesprek starten</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="/join" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="joinJumpBtn">Deelnemen als spreker</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#hoe-het-werkt" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navHow">Hoe het werkt</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#luister-mee" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navDemo">Live demo</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#onderscheidend" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navUnique">Waarom Hearable</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Resources column -->
+        <div>
+          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
+          <ul class="space-y-3">
+            <li>
+              <a href="#situaties" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navSituations">Situaties</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#faq" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navFaq">Vragen</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#onderscheidend" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="footerLinkAi">Standaard &amp; Lokale AI</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="#open-source" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="navOpenSource">Open source</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Open source column -->
+        <div class="cnl-foot-col-wide">
+          <h2 class="cnl-mono text-[11px] tracking-[0.18em] uppercase mb-6" style="color: var(--cnl-faint);" data-i18n="footerColCommunity">Open source</h2>
+          <ul class="space-y-3">
+            <li>
+              <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
+                class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="osBtnRepo">Bekijk op GitHub</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/martijnbokma/hearable/issues" target="_blank" rel="noopener noreferrer"
+                class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] rounded">
+                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
+                <span class="flex-1" data-i18n="osBtnIssues">Deel een idee of feedback</span>
+                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="mt-7 pt-5 border-t" style="border-color: var(--cnl-line);">
+            <div class="flex items-center gap-2 cnl-mono text-[10px] tracking-wider uppercase" style="color: var(--cnl-faint);">
+              <span class="cnl-status-dot !w-[5px] !h-[5px]" aria-hidden="true"></span>
+              <span data-i18n="footerRelayStatus">Privékamer · Code &amp; PIN</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-14 md:mt-16 pt-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10"
+        style="border-color: var(--border-strong);">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" style="color: var(--cnl-faint);">
+          <span class="cnl-mono" data-i18n="footerNote">Hearable, geen audio-opslag op servers, standaard privé met code en pincode</span>
+          <span class="opacity-40" aria-hidden="true">·</span>
+          <span class="cnl-serif italic text-sm" style="color: var(--cnl-mute);" data-i18n="footerCraft">gemaakt voor directe, toegankelijke gesprekken</span>
+        </div>
+
+        <button id="backTopBtn" type="button"
+          class="cnl-back-top cursor-pointer group inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 rounded-full border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]"
+          style="border-color: var(--border-strong); background: var(--cnl-soft);">
+          <span class="cnl-bt-ring flex items-center justify-center w-8 h-8 rounded-full border" style="border-color: var(--border-strong);">
+            <svg class="cnl-bt-icon w-3.5 h-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 11 V3 M3 7 L7 3 L11 7" />
+            </svg>
+          </span>
+          <span class="cnl-bt-label cnl-mono text-[11px] tracking-[0.16em] uppercase" style="color: var(--cnl-mute);" data-i18n="footerBackTop">Terug naar boven</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Oversized editorial wordmark -->
+    <div class="relative w-full mt-8 md:mt-12 overflow-hidden" aria-hidden="true">
+      <div class="cnl-foot-word text-center -mb-[2vw] md:-mb-[3vw]" data-foot-word>Hearable</div>
+    </div>
+
+    <!-- Final hairline strip -->
+    <div class="border-t" style="border-color: var(--border-strong);">
+      <div class="max-w-7xl mx-auto px-5 sm:px-7 py-3.5 flex items-center justify-between cnl-mono text-[10px] tracking-[0.18em] uppercase"
+        style="color: var(--cnl-faint);">
+        <span data-i18n="footerBottomLeft">GEEN APP · GEEN ACCOUNT</span>
+        <span data-i18n="footerBottomMid">SPREEK · LEES · BEWAAR LOKAAL</span>
+        <span class="flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full" style="background: var(--ember);" aria-hidden="true"></span>
+          <span data-i18n="footerBottomRight">NL &amp; EN</span>
+        </span>
+      </div>
     </div>
   </footer>
 
@@ -868,17 +1442,43 @@
           navUnique: "Why Hearable",
           navSituations: "Use cases",
           navOpenSource: "Open source",
+          navFaq: "FAQ",
           navJoin: "Join",
           navStart: "New conversation",
           toggleTheme: "Switch light or dark theme",
           menuOpen: "Open menu",
           menuClose: "Close menu",
           heroBadge: "No app install · Private PIN room",
-          heroTitle1: "Live captions for",
-          heroTitle2: "every table conversation",
-          heroSub: "When people talk over each other in a noisy room, hard-of-hearing and deaf listeners quickly lose track of who said what; with Hearable, everyone speaks into their own phone so each turn appears live on your screen with their name and color.",
+          heroTitlePre: "Never feel",
+          heroTitleEm: "left out",
+          heroTitle2: "when the room gets loud.",
+          heroSub: "In a busy café, on the street, or in a full meeting, deaf and hard-of-hearing people hear less and less. Hearable turns every speaker's own phone into live, color-coded captions.",
+          heroBen1Title: "Follow every joke and nuance",
+          heroBen1Sub: "In busy cafés, on noisy streets, or in loud meeting rooms.",
+          heroBen2Title: "See who says what at a glance",
+          heroBen2Sub: "Every speaker appears with their own name and color on your screen, so you never miss the warmth.",
+          heroBen3Title: "Ready in 10 seconds",
+          heroBen3Sub: "People at the table scan your QR code and enter the PIN. No app or account needed.",
+          heroEnvPrompt: "Scene",
+          heroEnvGroup: "Noisy environments",
+          heroEnv0: "Busy café",
+          heroEnv1: "Busy street",
+          heroEnv2: "Meeting room",
+          heroNoiseTag: "In the noise",
+          heroDbNote: "overwhelming",
+          heroSpeechBuried: "Speech buried",
+          heroRelayTag: "Own phone",
+          heroRelayCount: "3 speakers live",
+          heroSp1: "Speaker 01",
+          heroSp2: "Speaker 02",
+          heroSp3: "Speaker 03",
+          heroTextSizeLabel: "Text",
+          heroPaperPrivacy: "No server audio storage",
+          heroAfterStats: "Name & color per speaker",
+          heroCompareCaption: "↑ What gets lost in the noise · ↓ Back in the conversation",
           startBtn: "Start new conversation",
           joinJumpBtn: "Join as a speaker",
+          heroScrollCue: "See how it works",
           trust1: "No app or account",
           trust2: "Name and color per speaker",
           trust3: "No server audio storage",
@@ -981,6 +1581,34 @@
           ctaKicker: "Start right away",
           ctaTitle: "Follow every conversation without strain",
           ctaBody: "Open a private reading room on your screen and let people at the table join in seconds via QR code.",
+          faqKicker: "Frequently asked questions",
+          faqTitle: "Practical answers for the table",
+          faq1Q: "Do people at the table need to install an app or create an account?",
+          faq1A: "No. Everyone opens the invite link or scans the QR code in their own phone browser, enters a name (and the 4-digit PIN if prompted), and taps Talk.",
+          faq2Q: "Does Hearable store audio or conversations on a server?",
+          faq2A: "No. The server only relays text turns within the active room and never stores audio. As the host, you can save a transcript locally on your own device.",
+          faq3Q: "What is the difference between Standard and Local AI?",
+          faq3A: "Standard uses your browser's built-in speech recognition and starts immediately. Local AI runs a Whisper model directly in your browser so audio never leaves your device.",
+          faq4Q: "How does it work in a noisy pub or crowded restaurant?",
+          faq4A: "Because each speaker talks close to their own phone, every microphone picks up that one voice clearly instead of background noise around a single shared device.",
+          faq5Q: "Can I review the conversation later and resize the text?",
+          faq5A: "Yes. On the reading screen you can adjust text size anytime with A- and A+, lock the room once everyone has joined, and save the transcript locally in your browser.",
+          footerTicker: "// HEARABLE RELAY · NO AUDIO STORAGE · PRIVATE PIN ROOM · STANDARD & LOCAL AI · EN & NL · OPEN SOURCE",
+          footerHeadlinePre: "Live speech, captioned with care, so conversations aren't something you have to",
+          footerHeadlineEm: "catch up to",
+          footerMission: "A real-time speech relay for hard-of-hearing people and everyone at the table. Every voice appears on your screen by name and color.",
+          footerPillAudio: "No audio storage",
+          footerPillPrivate: "Private by default",
+          footerColProduct: "Product",
+          footerColInfo: "Using Hearable",
+          footerColCommunity: "Open source",
+          footerLinkAi: "Standard & Local AI",
+          footerRelayStatus: "Private room · Code & PIN",
+          footerCraft: "built for direct, accessible table conversations",
+          footerBottomLeft: "NO APP · NO ACCOUNT",
+          footerBottomMid: "SPEAK · READ · SAVE LOCALLY",
+          footerBottomRight: "EN & NL",
+          footerBackTop: "Back to top",
           footerNote: "Hearable, no server-side audio storage, private by default via room code and PIN"
         },
         nl: {
@@ -990,17 +1618,43 @@
           navUnique: "Waarom Hearable",
           navSituations: "Situaties",
           navOpenSource: "Open source",
+          navFaq: "Vragen",
           navJoin: "Deelnemen",
           navStart: "Nieuw gesprek",
           toggleTheme: "Wissel licht of donker thema",
           menuOpen: "Menu openen",
           menuClose: "Menu sluiten",
           heroBadge: "Geen app nodig · Privékamer met pincode",
-          heroTitle1: "Live ondertiteling voor",
-          heroTitle2: "elk gesprek aan tafel",
-          heroSub: "Als mensen in een rumoerige ruimte door elkaar praten, raak je als slechthorende of dove al snel kwijt wie wat zegt; met Hearable spreekt iedereen via de eigen telefoon, zodat elke zin direct met naam en kleur op jouw scherm verschijnt.",
+          heroTitlePre: "Niet meer",
+          heroTitleEm: "buitengesloten",
+          heroTitle2: "in het rumoer aan tafel.",
+          heroSub: "In een druk café, op straat of in een vol overleg versta je als dove of slechthorende steeds minder. Hearable zet elke stem via de eigen telefoon om in duidelijke ondertiteling met naam en kleur.",
+          heroBen1Title: "Volg elke grap en nuance",
+          heroBen1Sub: "In drukke cafés, op een drukke straat of in een lawaaierige vergaderruimte.",
+          heroBen2Title: "Zie direct wie wat zegt",
+          heroBen2Sub: "Elke spreker verschijnt met eigen naam en kleur op jouw scherm, zodat je de gezelligheid niet mist.",
+          heroBen3Title: "Binnen 10 seconden gestart",
+          heroBen3Sub: "Tafelgenoten scannen de QR-code en typen de pincode in. Zonder app of account.",
+          heroEnvPrompt: "Situatie",
+          heroEnvGroup: "Rumoerige situaties",
+          heroEnv0: "Druk café",
+          heroEnv1: "Drukke straat",
+          heroEnv2: "Vergaderruimte",
+          heroNoiseTag: "In het rumoer",
+          heroDbNote: "onverstaanbaar",
+          heroSpeechBuried: "Spraak verdrinkt",
+          heroRelayTag: "Eigen telefoon",
+          heroRelayCount: "3 sprekers live",
+          heroSp1: "Spreker 01",
+          heroSp2: "Spreker 02",
+          heroSp3: "Spreker 03",
+          heroTextSizeLabel: "Tekst",
+          heroPaperPrivacy: "Geen audio-opslag op server",
+          heroAfterStats: "Naam & kleur per spreker",
+          heroCompareCaption: "↑ Wat er in het rumoer gebeurt · ↓ Weer samen in gesprek",
           startBtn: "Nieuw gesprek starten",
           joinJumpBtn: "Deelnemen als spreker",
+          heroScrollCue: "Ontdek hoe het werkt",
           trust1: "Geen app of account",
           trust2: "Naam en kleur per spreker",
           trust3: "Geen audio-opslag op server",
@@ -1103,6 +1757,34 @@
           ctaKicker: "Direct starten",
           ctaTitle: "Volg elk gesprek zonder inspanning",
           ctaBody: "Open een privékamer op jouw scherm en laat tafelgenoten binnen enkele seconden meedoen via QR-code.",
+          faqKicker: "Veelgestelde vragen",
+          faqTitle: "Praktische antwoorden voor aan tafel",
+          faq1Q: "Moeten tafelgenoten een app installeren of een account aanmaken?",
+          faq1A: "Nee. Iedereen opent de link of scant de QR-code in de eigen mobiele browser, vult een naam in (en de 4-cijferige pincode als daarom wordt gevraagd) en tikt op Praten.",
+          faq2Q: "Slaat Hearable audio of gesprekken op een server op?",
+          faq2A: "Nee. De server geeft alleen tekstberichten door binnen de actieve kamer en bewaart geen audio. Als gespreksleider kun je een gesprek wel lokaal op je eigen apparaat bewaren.",
+          faq3Q: "Wat is het verschil tussen Standaard en Lokale AI?",
+          faq3A: "Standaard gebruikt de ingebouwde spraakherkenning van de browser en start direct. Lokale AI draait een Whisper-model volledig in je eigen browser zodat audio het toestel niet verlaat.",
+          faq4Q: "Hoe werkt het in een drukke kroeg of rumoerig restaurant?",
+          faq4A: "Omdat iedere spreker dicht bij de eigen telefoon praat, pikt elke microfoon vooral die ene stem op in plaats van het omgevingsgeluid rond één centraal toestel.",
+          faq5Q: "Kan ik het gesprek later nalezen en de tekst vergroten?",
+          faq5A: "Ja. Op het leesscherm stel je met A- en A+ op elk moment de tekstgrootte in, vergrendel je de kamer zodra iedereen er is, en sla je het verslag lokaal op in je browser.",
+          footerTicker: "// HEARABLE RELAY · GEEN AUDIO-OPSLAG · PRIVÉKAMER MET PINCODE · STANDAARD & LOKALE AI · NL & EN · OPEN SOURCE",
+          footerHeadlinePre: "Live spraak, met zorg ondertiteld, zodat je een gesprek nooit hoeft",
+          footerHeadlineEm: "bij te benen",
+          footerMission: "Een directe spraak-naar-tekst-verbinding voor slechthorenden en iedereen aan tafel. Elke stem verschijnt per naam en kleur op jouw eigen scherm.",
+          footerPillAudio: "Geen audio-opslag",
+          footerPillPrivate: "Standaard privé",
+          footerColProduct: "Product",
+          footerColInfo: "Gebruik",
+          footerColCommunity: "Open source",
+          footerLinkAi: "Standaard & Lokale AI",
+          footerRelayStatus: "Privékamer · Code & PIN",
+          footerCraft: "gemaakt voor directe, toegankelijke gesprekken",
+          footerBottomLeft: "GEEN APP · GEEN ACCOUNT",
+          footerBottomMid: "SPREEK · LEES · BEWAAR LOKAAL",
+          footerBottomRight: "NL & EN",
+          footerBackTop: "Terug naar boven",
           footerNote: "Hearable, geen audio-opslag op servers, standaard privé met code en pincode"
         }
       };
@@ -1337,17 +2019,26 @@
       var callPlayBtn = document.getElementById("callPlayBtn");
       var callPlayIcon = document.getElementById("callPlayIcon");
       var callPlayText = document.getElementById("callPlayText");
+      var callTurnCountEl = document.getElementById("callTurnCount");
+      var callProgressBarEl = document.getElementById("callProgressBar");
       var waveBars = document.querySelectorAll("#callWave .cnl-wave-bar");
 
       function renderCallLines() {
         var lines = CALL_SCRIPT[currentLang] || CALL_SCRIPT.nl;
         callLinesEl.innerHTML = "";
+        if (callTurnCountEl) callTurnCountEl.textContent = (callIdx + 1) + " / " + lines.length;
+        if (callProgressBarEl) callProgressBarEl.style.width = Math.round(((callIdx + 1) / lines.length) * 100) + "%";
         lines.forEach(function (ln, i) {
           var active = i === callIdx;
           var done = i < callIdx;
-          var row = document.createElement("div");
-          row.className = "pl-3.5 border-l-2 transition-opacity duration-300 " + (active ? "opacity-100" : done ? "opacity-75" : "opacity-35");
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "w-full text-left cursor-pointer pl-3.5 py-1 rounded-r-lg transition-opacity duration-300 border-l-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] " + (active ? "opacity-100" : done ? "opacity-75 hover:opacity-95" : "opacity-40 hover:opacity-75");
           row.style.borderLeftColor = ln.c;
+          row.addEventListener("click", function () {
+            callIdx = i;
+            renderCallLines();
+          });
           var head = document.createElement("div");
           head.className = "text-xs font-semibold mb-0.5";
           head.style.color = ln.c;
@@ -1437,6 +2128,243 @@
         ScrollTrigger.refresh();
       }
 
+      // Build Hero EQ bars (Take 2)
+      (function buildHeroEQ() {
+        var eq = document.getElementById("heroEq");
+        if (!eq) return;
+        for (var i = 0; i < 20; i++) {
+          var b = document.createElement("span");
+          b.className = "hero-eq-bar";
+          b.style.animationDuration = (0.55 + Math.random() * 0.85).toFixed(2) + "s";
+          b.style.animationDelay = (-Math.random() * 2).toFixed(2) + "s";
+          b.style.height = (30 + Math.random() * 70) + "%";
+          eq.appendChild(b);
+        }
+      })();
+
+      // Hero noisy-environment showcase (Take 2 adaptation)
+      var HERO_ENVS = {
+        nl: [
+          {
+            db: "82",
+            scene: "Café Kato · 4 sprekers",
+            exclusion: "De halve tafel lacht. Jij hoorde wel het gelach, maar niet de grap zelf.",
+            live: "En toen stond hij daar ineens in de deuropening, kletsnat",
+            fragments: [
+              { t: "\"...en toen liepen we ALLEMAAL...\"", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
+              { t: "hahaha, niet waar!", x: "56%", y: "10%", blur: 1.8, op: 0.42, size: 12.5, delay: "-2.4s" },
+              { t: "\"...sorry, wat zei je?...\"", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
+              { t: "\"...je had erbij moeten zijn...\"", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:12", text: "Mijn broer komt dus zeiknat binnenlopen, dwars door die regenbui gefietst." },
+              { name: "Mark", color: "#c2410c", time: "0:19", text: "Echt? En hij bestelde zeker meteen de grootste koffie van de kaart." },
+              { name: "Lisa", color: "#6d28d9", time: "0:26", text: "Precies, en daarna vroeg hij of we zijn vaste broodje al hadden doorgegeven." }
+            ]
+          },
+          {
+            db: "88",
+            scene: "Rozengracht · verkeer + drukte",
+            exclusion: "Door verkeer en wind mis je de helft. Je loopt mee, maar kunt niet echt meedoen.",
+            live: "De tram staat weer vast bij de brug, laten we via de markt lopen",
+            fragments: [
+              { t: "\"...PAS OP DAAR...\"", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
+              { t: "\"...zie je op de hoek!...\"", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
+              { t: "\"sorry, WAT ZEI JE?\"", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
+              { t: "\"...wat een herrie vandaag...\"", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:07", text: "De tram staat vast bij de brug, laten we binnendoor via de markt lopen." },
+              { name: "Mark", color: "#c2410c", time: "0:13", text: "Prima, maar we zijn al iets aan de late kant voor de reservering." },
+              { name: "Lisa", color: "#6d28d9", time: "0:18", text: "Dan lopen we iets steviger door, het is maar twee straten." }
+            ]
+          },
+          {
+            db: "74",
+            scene: "Zaal 3.02 · 6 aan tafel",
+            exclusion: "Het overleg gaat door terwijl jij de draad kwijtraakt. Op tijd reageren lukt steeds minder.",
+            live: "De nieuwe cijfers zijn binnen en de klanttevredenheid blijft hoog",
+            fragments: [
+              { t: "\"...dus de planning van...\"", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
+              { t: "\"...komen we op terug\"", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
+              { t: "\"ziet iedereen mijn scherm?\"", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
+              { t: "\"...ik pak dat punt op...\"", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:04", text: "De nieuwe cijfers zijn binnen en we liggen precies op schema." },
+              { name: "Mark", color: "#c2410c", time: "0:11", text: "Mooi, dan houden we de testdag van donderdag gewoon aan." },
+              { name: "Lisa", color: "#6d28d9", time: "0:16", text: "Ik verzamel de reacties en deel ze vanmiddag in het team." }
+            ]
+          }
+        ],
+        en: [
+          {
+            db: "82",
+            scene: "Café Kato · 4 speakers",
+            exclusion: "Half the table is laughing. You caught the laugh, not the line that caused it.",
+            live: "And then he just stood there in the doorway, soaking wet",
+            fragments: [
+              { t: "\"...anyway so we ALL just...\"", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
+              { t: "hahaha, no way!", x: "56%", y: "10%", blur: 1.8, op: 0.42, size: 12.5, delay: "-2.4s" },
+              { t: "\"...sorry, what did you say?...\"", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
+              { t: "\"...you had to be there...\"", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:12", text: "So my brother turns up at the door completely soaked, biked straight through the storm." },
+              { name: "Mark", color: "#c2410c", time: "0:19", text: "No way. And he still ordered the biggest coffee on the menu, didn't he." },
+              { name: "Lisa", color: "#6d28d9", time: "0:26", text: "He did. Then he asked whether we had already ordered his usual." }
+            ]
+          },
+          {
+            db: "88",
+            scene: "Rozengracht · traffic + crowd",
+            exclusion: "Traffic and wind steal half the conversation. You walk together, yet cannot join in.",
+            live: "The tram is stuck at the bridge again, let's cut through the market",
+            fragments: [
+              { t: "\"...WATCH OUT...\"", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
+              { t: "\"...meet me at the corner!...\"", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
+              { t: "\"sorry, WHAT DID YOU SAY?\"", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
+              { t: "\"...traffic is loud today...\"", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:07", text: "The tram is stuck at the bridge again, let's cut through the market instead." },
+              { name: "Mark", color: "#c2410c", time: "0:13", text: "Fine by me, though we are already a bit late for the reservation." },
+              { name: "Lisa", color: "#6d28d9", time: "0:18", text: "Then we walk faster. It is two blocks, not a marathon." }
+            ]
+          },
+          {
+            db: "74",
+            scene: "Room 3.02 · 6 around the table",
+            exclusion: "The meeting moves on while you lose the thread. Joining in gets harder and harder.",
+            live: "The Q3 numbers are in and retention held at ninety-one percent",
+            fragments: [
+              { t: "\"...so the Q3 numbers...\"", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
+              { t: "\"...circle back on that\"", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
+              { t: "\"can everyone see my screen?\"", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
+              { t: "\"...I'll take that action...\"", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
+            ],
+            lines: [
+              { name: "Sanne", color: "#0f7c6e", time: "0:04", text: "The Q3 numbers are in and retention held at ninety-one percent." },
+              { name: "Mark", color: "#c2410c", time: "0:11", text: "Good. Then we keep the rollout timeline exactly as planned." },
+              { name: "Lisa", color: "#6d28d9", time: "0:16", text: "I will take the action item and share an update this afternoon." }
+            ]
+          }
+        ]
+      };
+      var activeHeroEnv = 0;
+      var currentHeroSize = "13.5px";
+      var heroEnvBtns = document.querySelectorAll("[data-hero-env]");
+      var heroSizeBtns = document.querySelectorAll("[data-hero-size]");
+
+      function applyHeroSize(nextSize) {
+        currentHeroSize = nextSize || "13.5px";
+        document.querySelectorAll("#heroCompareTranscript .hero-turn-text").forEach(function (p) {
+          p.style.fontSize = currentHeroSize;
+        });
+      }
+
+      function renderHeroEnv() {
+        var list = HERO_ENVS[currentLang] || HERO_ENVS.nl;
+        var item = list[activeHeroEnv] || list[0];
+        var dbEl = document.getElementById("heroDbValue");
+        var sceneEl = document.getElementById("heroSceneLabel");
+        var exclEl = document.getElementById("heroExclusionNote");
+        var liveEl = document.getElementById("heroLiveLine");
+        var fragsEl = document.getElementById("heroFragments");
+        var transEl = document.getElementById("heroTranscript");
+
+        if (dbEl) dbEl.textContent = item.db;
+        if (sceneEl) sceneEl.textContent = item.scene;
+        if (exclEl) exclEl.textContent = item.exclusion;
+        if (liveEl) liveEl.textContent = item.live;
+
+        if (fragsEl) {
+          fragsEl.innerHTML = "";
+          item.fragments.forEach(function (f) {
+            var span = document.createElement("span");
+            span.className = "hero-frag";
+            span.style.left = f.x;
+            span.style.top = f.y;
+            span.style.filter = "blur(" + f.blur + "px)";
+            span.style.opacity = String(f.op);
+            span.style.fontSize = f.size + "px";
+            span.style.animationDelay = f.delay;
+            span.textContent = f.t;
+            fragsEl.appendChild(span);
+          });
+        }
+
+        if (transEl) {
+          transEl.innerHTML = "";
+          item.lines.forEach(function (ln) {
+            var row = document.createElement("div");
+            row.className = "hero-line";
+            row.style.setProperty("--c", ln.color);
+
+            var wrap = document.createElement("div");
+            wrap.className = "flex items-start gap-2.5";
+
+            var av = document.createElement("div");
+            av.className = "hero-line-av";
+            av.style.background = ln.color + "1f";
+            av.style.color = ln.color;
+            av.style.borderColor = ln.color + "55";
+            av.textContent = ln.name.charAt(0);
+
+            var body = document.createElement("div");
+            body.className = "min-w-0 flex-1";
+
+            var meta = document.createElement("div");
+            meta.className = "flex items-baseline gap-2";
+
+            var sp = document.createElement("span");
+            sp.className = "text-[11px] font-bold tracking-[0.06em] uppercase";
+            sp.style.color = ln.color;
+            sp.textContent = ln.name;
+
+            var tm = document.createElement("span");
+            tm.className = "cnl-mono text-[9.5px] text-[#231c17]/45 ml-auto";
+            tm.textContent = ln.time;
+
+            var p = document.createElement("p");
+            p.className = "hero-turn-text mt-0.5 text-[13.5px] leading-[1.5] text-[#231c17]/90";
+            p.textContent = ln.text;
+
+            meta.appendChild(sp);
+            meta.appendChild(tm);
+            body.appendChild(meta);
+            body.appendChild(p);
+            wrap.appendChild(av);
+            wrap.appendChild(body);
+            row.appendChild(wrap);
+            transEl.appendChild(row);
+          });
+          applyHeroSize(currentHeroSize);
+        }
+
+        heroEnvBtns.forEach(function (btn) {
+          var isAct = Number(btn.getAttribute("data-hero-env")) === activeHeroEnv;
+          btn.setAttribute("aria-pressed", isAct ? "true" : "false");
+        });
+      }
+
+      heroEnvBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          activeHeroEnv = Number(btn.getAttribute("data-hero-env")) || 0;
+          renderHeroEnv();
+        });
+      });
+
+      heroSizeBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var nextSize = btn.getAttribute("data-hero-size") || "13.5px";
+          heroSizeBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          applyHeroSize(nextSize);
+        });
+      });
+
       Hearable.initTheme(document.getElementById("themeToggle"));
       var heroChatStarted = false;
       Hearable.initI18n(I18N, document.getElementById("langToggle"), function (lang, dict) {
@@ -1447,6 +2375,7 @@
         splitScrubWords();
         setupScrubTriggers();
         renderScenario(true);
+        renderHeroEnv();
         renderCallLines();
         callPlayText.textContent = callPlaying ? currentDict.callPause : currentDict.callPlay;
       });
@@ -1623,13 +2552,44 @@
       }
 
       var siteNav = document.getElementById("siteNav");
+      var scrollProgressEl = document.getElementById("scrollProgress");
       var lastY = window.scrollY;
+      function updateScrollProgress() {
+        if (!scrollProgressEl) return;
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+        scrollProgressEl.style.transform = "scaleX(" + pct.toFixed(4) + ")";
+      }
+      updateScrollProgress();
       window.addEventListener("scroll", function () {
         var y = window.scrollY;
         siteNav.classList.toggle("is-scrolled", y > 12);
         siteNav.classList.toggle("is-hidden", y > 140 && y > lastY);
         lastY = y;
+        updateScrollProgress();
       }, { passive: true });
+
+      // Accessible FAQ accordion
+      document.querySelectorAll(".cnl-faq-item").forEach(function (item) {
+        var btn = item.querySelector("button[aria-controls]");
+        if (!btn) return;
+        var panel = document.getElementById(btn.getAttribute("aria-controls"));
+        if (!panel) return;
+        btn.addEventListener("click", function () {
+          var isOpen = btn.getAttribute("aria-expanded") === "true";
+          btn.setAttribute("aria-expanded", isOpen ? "false" : "true");
+          item.setAttribute("data-open", isOpen ? "false" : "true");
+          panel.hidden = isOpen;
+        });
+      });
+
+      var backTopBtn = document.getElementById("backTopBtn");
+      if (backTopBtn) {
+        backTopBtn.addEventListener("click", function () {
+          var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+        });
+      }
 
       // Mobile drawer with focus trap & background inert state
       var mobileSheet = document.getElementById("mobileSheet");
