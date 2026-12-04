@@ -22,24 +22,24 @@
   <header class="cnl-nav is-scrolled">
     <div class="max-w-5xl mx-auto px-4 sm:px-7 h-full flex items-center gap-3">
       <a href="/"
-        class="inline-flex items-center gap-2.5 flex-1 min-w-0 rounded-lg hr-focus">
+        class="inline-flex items-center gap-2 flex-1 min-w-0 rounded-lg hr-focus">
         <svg viewBox="0 0 24 24" class="w-6 h-6 flex-shrink-0" fill="none" aria-hidden="true">
           <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
           <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
           <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
         </svg>
-        <span class="text-[19px] font-semibold tracking-[-0.03em]">Hearable</span>
+        <span class="text-lg font-medium tracking-tight">Hearable</span>
       </a>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <a href="/"
-          class="text-[13.5px] th-text-muted hover:opacity-80 transition-opacity px-2.5 py-1.5 rounded-lg hr-focus"
+          class="text-sm th-text-muted hover:opacity-80 transition-opacity px-3 py-2 rounded-lg hr-focus"
           data-i18n="navBack">Terug</a>
         <button id="themeToggle" type="button"
-          class="cursor-pointer w-10 h-10 rounded-full hr-btn-secondary flex items-center justify-center active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+          class="cursor-pointer w-9 h-9 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
           aria-label="Wissel licht of donker thema" data-i18n-aria="toggleTheme"></button>
         <button id="langToggle" type="button"
-          class="cursor-pointer h-10 min-w-10 px-3 rounded-full hr-btn-secondary text-xs font-medium hr-mono active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
+          class="cursor-pointer h-9 min-w-9 px-3 rounded-lg hr-btn-secondary text-xs font-medium hr-mono active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100">NL</button>
       </div>
     </div>
   </header>
@@ -53,26 +53,26 @@
           pincode van het leesscherm in</p>
       </div>
 
-      <div class="th-surface border th-border rounded-2xl p-6 sm:p-7 space-y-4">
+      <div class="th-surface border th-border rounded-2xl p-6 space-y-4">
         <form id="joinForm" class="space-y-4">
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <label for="roomInput" class="block text-xs font-medium th-text-secondary" data-i18n="roomLabel">Kamercode
               of uitnodigingslink</label>
             <input id="roomInput" type="text" required autofocus
-              class="w-full th-input rounded-xl px-4 py-3 text-base outline-none hr-focus"
+              class="w-full th-input rounded-lg px-4 py-3 text-base outline-none hr-focus"
               data-i18n-placeholder="roomPlaceholder">
           </div>
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <label for="pinInput" class="block text-xs font-medium th-text-secondary" data-i18n="pinLabel">4-cijferige
               pincode</label>
             <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
-              class="w-full th-input rounded-xl px-4 py-3 text-base hr-mono tabular-nums tracking-[0.35em] text-center outline-none hr-focus"
+              class="w-full th-input rounded-lg px-4 py-3 text-base hr-mono tabular-nums tracking-[0.25em] text-center outline-none hr-focus"
               data-i18n-placeholder="pinPlaceholder">
           </div>
           <p id="joinError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium"
             data-i18n="joinError">Vul een geldige kamercode en 4-cijferige pincode in</p>
           <button type="submit"
-            class="cursor-pointer w-full h-12 hr-btn-primary font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
+            class="cursor-pointer w-full h-12 rounded-lg hr-btn-primary font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
             data-i18n="joinBtn">
             Deelnemen
           </button>

@@ -320,33 +320,35 @@ body {
   flex-shrink: 0;
 }
 
-.hr-btn-secondary {
-  background-color: var(--cnl-soft);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  transition: background-color 0.2s, border-color 0.2s, transform 0.15s var(--ease-out);
-}
-.hr-btn-secondary:hover {
-  background-color: var(--surface-hover);
-}
+@layer components {
+  .hr-btn-secondary {
+    background-color: var(--cnl-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9999px;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.15s var(--ease-out);
+  }
+  .hr-btn-secondary:hover {
+    background-color: var(--surface-hover);
+  }
 
-.hr-btn-primary {
-  background-color: var(--accent);
-  color: #ffffff;
-  border-radius: 9999px;
-  transition: background-color 0.2s, transform 0.15s var(--ease-out);
-}
-.hr-btn-primary:hover {
-  background-color: var(--accent-hover);
-}
+  .hr-btn-primary {
+    background-color: var(--accent);
+    color: #ffffff;
+    border-radius: 9999px;
+    transition: background-color 0.2s, transform 0.15s var(--ease-out);
+  }
+  .hr-btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
 
-.hr-btn-danger {
-  background-color: var(--danger-soft);
-  color: var(--danger-text);
-  border: 1px solid transparent;
-  border-radius: 9999px;
-  transition: background-color 0.2s, transform 0.15s var(--ease-out);
+  .hr-btn-danger {
+    background-color: var(--danger-soft);
+    color: var(--danger-text);
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    transition: background-color 0.2s, transform 0.15s var(--ease-out);
+  }
 }
 
 .hr-focus:focus-visible {
