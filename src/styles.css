@@ -1629,18 +1629,25 @@ body {
 /* Transcript turns inside the live stage */
 #transcript .turn {
   display: flex;
-  gap: 14px;
-  padding: 16px 20px 17px;
-  max-width: 900px;
-  border-radius: 18px;
+  gap: 16px;
+  padding: 16px 20px;
+  width: 100%;
+  border-radius: 16px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
   color: var(--text);
   word-wrap: break-word;
 }
 
+#transcript .turn .turn-bar {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
 #transcript .turn + .turn {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 
 #transcript .turn p.text {

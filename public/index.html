@@ -189,19 +189,19 @@
 
       <!-- ================= STAGE ================= -->
       <section class="flex-1 flex flex-col min-h-0 relative">
-        <div class="flex items-end justify-between gap-3 px-4 sm:px-7 pt-3.5 sm:pt-4 pb-2.5 sm:pb-3 flex-wrap">
+        <div class="flex items-end justify-between gap-3 px-4 sm:px-7 pt-4 pb-3 flex-wrap">
           <div>
             <h1 class="hr-serif text-[24px] sm:text-[30px] leading-[1.05] th-text" data-i18n="title">Live transcript</h1>
-            <p class="hidden sm:block mt-1 text-[13.5px] th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak.</p>
+            <p class="hidden sm:block mt-1 text-[13.5px] th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak</p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-2 h-8 px-3 rounded-full th-elevated border th-border text-xs th-text-muted font-medium">
+            <span class="inline-flex items-center gap-2 h-8 px-3 rounded-lg th-elevated border th-border text-xs th-text-muted font-medium">
               <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)]" aria-hidden="true"></span>
               <span data-i18n="codeLabel">Room code</span>
               <strong class="hr-mono th-text tracking-wider">__ROOM_ID__</strong>
             </span>
-            <span class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full th-elevated border th-border text-xs th-text-muted hr-mono tabular-nums">
+            <span class="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg th-elevated border th-border text-xs th-text-muted hr-mono tabular-nums">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" />
@@ -211,7 +211,7 @@
 
             <!-- Transcript Actions (visible when turns exist) -->
             <div id="transcriptActions" class="hidden flex items-center gap-1.5">
-              <span id="transcriptCount" class="hidden md:inline-flex items-center h-8 px-2.5 rounded-full th-elevated border th-border text-xs hr-mono tabular-nums th-text-muted"></span>
+              <span id="transcriptCount" class="hidden md:inline-flex items-center h-8 px-2.5 rounded-lg th-elevated border th-border text-xs hr-mono tabular-nums th-text-muted"></span>
               <button id="copyBtn" type="button"
                 class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
                 aria-label="Copy" title="Copy" data-i18n-aria="copy">
@@ -418,7 +418,7 @@
   var I18N = {
     en: {
       title: "Live transcript",
-      stageSubtitle: "Large, high-contrast captions, updated as people speak.",
+      stageSubtitle: "Large, high-contrast captions, updated as people speak",
       scanHint: "Scan to join as a speaker",
       emptyTitle: "You're the first one here.",
       emptyHint: "Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.",
@@ -492,7 +492,7 @@
     },
     nl: {
       title: "Live transcript",
-      stageSubtitle: "Grote, contrastrijke ondertiteling, direct bijgewerkt tijdens het spreken.",
+      stageSubtitle: "Grote, contrastrijke ondertiteling, direct bijgewerkt tijdens het spreken",
       scanHint: "Scan om mee te praten",
       emptyTitle: "Je bent de eerste in de kamer.",
       emptyHint: "Deel de kamercode of link hieronder. Zodra iemand spreekt, verschijnen de woorden hier als grote, leesbare ondertiteling met kleurcodes per spreker.",

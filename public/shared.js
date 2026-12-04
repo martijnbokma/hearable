@@ -167,7 +167,15 @@
       var color = colorFor(name);
       var wrap = document.createElement('div');
       wrap.className = options.wrapClass || 'flex gap-3 pl-3 border-l-2';
-      wrap.style.borderLeftColor = color;
+      if (!options.wrapClass) {
+        wrap.style.borderLeftColor = color;
+      } else {
+        var bar = document.createElement('span');
+        bar.className = 'turn-bar';
+        bar.setAttribute('aria-hidden', 'true');
+        bar.style.background = color;
+        wrap.appendChild(bar);
+      }
 
       var body = document.createElement('div');
       body.className = 'min-w-0 flex-1';
