@@ -524,25 +524,19 @@
   function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
       '<div data-dock="idle" class="flex flex-col gap-3 w-full max-w-4xl mx-auto">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<div class="flex flex-wrap items-center gap-2">' +
-            '<div class="inline-flex items-center gap-2 px-3 h-8 rounded-lg th-elevated border th-border text-xs font-medium th-text-secondary">' +
-              '<span data-dock="connDot" class="w-2 h-2 rounded-full bg-slate-500 flex-shrink-0"></span>' +
-              '<span data-dock="connLabel" data-i18n="connStatus">Connected</span>' +
-            '</div>' +
-            '<div class="inline-flex rounded-xl th-elevated border th-border p-1 text-xs font-medium">' +
-              '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
-              '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
-              '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
-            '</div>' +
-            '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-8 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
-          '</div>' +
-          '<div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end min-w-36">' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          '<div class="flex items-center">' +
             '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
             '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
-              ' class="w-full sm:w-44 th-input rounded-lg px-3 h-8 text-xs sm:text-sm font-medium outline-none hr-focus"' +
+              ' class="w-40 sm:w-44 th-input rounded-lg px-3 h-9 text-xs sm:text-sm font-medium outline-none hr-focus"' +
               ' data-i18n-placeholder="namePlaceholder">' +
           '</div>' +
+          '<div class="inline-flex items-center h-9 rounded-xl th-elevated border th-border p-1 text-xs font-medium">' +
+            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
+            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
+            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-7 px-3 rounded-lg transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
+          '</div>' +
+          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-lg th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
         '</div>' +
         '<div data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
           '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
@@ -563,7 +557,7 @@
           '</button>' +
           '<form data-dock="quickForm" class="flex-1 flex items-center gap-2 h-12 rounded-xl th-elevated border th-border focus-within:border-[#0f7c6e] p-1.5 pl-4 transition-colors">' +
             '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
-            '<input id="dockQuickInput" data-dock="quickInput" type="text" enterkeyhint="send"' +
+            '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
               ' class="flex-1 min-w-0 bg-transparent text-sm th-text placeholder:th-text-muted outline-none"' +
               ' data-i18n-placeholder="quickPlaceholder">' +
             '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 px-4 rounded-lg hr-btn-secondary text-xs font-medium active:scale-95 hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
@@ -1166,8 +1160,8 @@
     var dom = renderTalkDockDom(containerEl);
     var idleEl = dom.idleEl;
     var liveEl = dom.liveEl;
-    var connDot = dom.connDot;
-    var connLabel = dom.connLabel;
+    var connDot = options.connDotEl || dom.connDot || null;
+    var connLabel = options.connLabelEl || dom.connLabel || null;
     var nameInput = dom.nameInput;
     var nameError = dom.nameError;
     var pinBox = dom.pinBox;
@@ -1219,7 +1213,7 @@
       noisyBtn.classList.toggle('hidden', engine !== 'server');
       noisyBtn.setAttribute('aria-pressed', noisyMode ? 'true' : 'false');
       noisyBtn.className = (engine === 'server' ? '' : 'hidden ') +
-        'cursor-pointer h-8 px-3 rounded-lg text-xs font-medium transition-colors hr-focus ' +
+        'cursor-pointer h-9 px-3 rounded-lg text-xs font-medium transition-colors hr-focus ' +
         (noisyMode ? 'bg-[#d9480f] text-white' : 'th-elevated border th-border th-text-muted');
     }
 
@@ -1424,30 +1418,38 @@
     return {
       onConnOpen: function () {
         pinBox.classList.add('hidden');
-        connDot.classList.remove('bg-slate-500');
-        connDot.classList.add('bg-emerald-500');
-        connLabel.textContent = getDict().connStatus || '';
+        if (connDot) {
+          connDot.classList.remove('bg-slate-500');
+          connDot.classList.add('bg-emerald-500');
+        }
+        if (connLabel) connLabel.textContent = getDict().connStatus || '';
       },
       onConnClose: function (ev) {
         var t = getDict();
-        connDot.classList.remove('bg-emerald-500');
-        connDot.classList.add('bg-slate-500');
+        if (connDot) {
+          connDot.classList.remove('bg-emerald-500');
+          connDot.classList.add('bg-slate-500');
+        }
         var code = ev && ev.code;
         if (code === 4001) {
           pinBox.classList.remove('hidden');
-          connLabel.textContent = t.invalidPin || '';
-        } else if (code === 4003) {
-          connLabel.textContent = t.roomLocked || '';
-        } else if (code === 4004) {
-          connLabel.textContent = t.roomEnded || '';
-        } else {
-          connLabel.textContent = t.disconnStatus || '';
+        }
+        if (connLabel) {
+          if (code === 4001) {
+            connLabel.textContent = t.invalidPin || '';
+          } else if (code === 4003) {
+            connLabel.textContent = t.roomLocked || '';
+          } else if (code === 4004) {
+            connLabel.textContent = t.roomEnded || '';
+          } else {
+            connLabel.textContent = t.disconnStatus || '';
+          }
         }
       },
       onLangChange: function () {
         var t = getDict();
         var conn = getConn();
-        if (conn) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
+        if (conn && connLabel) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
         if (engine === 'web' && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser || '';
         if (listening && engine === 'server' && serverStt) {
           serverStt.updateConfig();
