@@ -7,11 +7,13 @@
   <title>Hearable · live ondertiteling voor iedereen aan tafel</title>
   <meta name="description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
   <meta name="theme-color" content="#100d0b">
+  <link rel="canonical" href="__ABS_URL__/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Hearable">
+  <meta property="og:url" content="__ABS_URL__/">
   <meta property="og:title" content="Hearable · live ondertiteling voor iedereen aan tafel">
   <meta property="og:description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
-  <meta property="og:image" content="/media/og.jpg">
+  <meta property="og:image" content="__ABS_URL__/media/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="nl_NL">
@@ -19,7 +21,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Hearable · live ondertiteling voor iedereen aan tafel">
   <meta name="twitter:description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
-  <meta name="twitter:image" content="/media/og.jpg">
+  <meta name="twitter:image" content="__ABS_URL__/media/og.jpg">
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -270,6 +272,10 @@
 
               <!-- 1. IN THE NOISE (atmospheric dB + fragments + social exclusion) -->
               <div class="hero-noise-card p-4">
+                <video class="absolute inset-0 z-0 w-full h-full object-cover opacity-30 pointer-events-none"
+                  muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+                  data-media="hero-vista" data-vista-video="loop"
+                  poster="/media/hero-vista.webp" src="/media/hero-vista.mp4"></video>
                 <div id="heroFragments" class="absolute inset-0 z-0" aria-hidden="true"></div>
 
                 <div class="relative z-10">

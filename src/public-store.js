@@ -44,8 +44,10 @@ const ASSET_V = crypto
   .digest('hex')
   .slice(0, 10);
 
-function injectAssetVersion(text) {
-  return String(text).replace(/__ASSET_V__/g, ASSET_V);
+function injectAssetVersion(text, origin) {
+  return String(text)
+    .replace(/__ASSET_V__/g, ASSET_V)
+    .replace(/__ABS_URL__/g, origin || '');
 }
 
 const STATIC_ROUTES = {
