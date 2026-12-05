@@ -738,6 +738,10 @@ body {
     display: flex;
     align-items: center;
   }
+
+  .cnl-step-slot:last-child {
+    min-height: 24vh;
+  }
 }
 
 @media (max-width: 1023.98px) {
