@@ -1,4 +1,4 @@
-declare module 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1' {
+declare module 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2' {
   export function pipeline(
     task: string,
     model: string,

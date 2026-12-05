@@ -8,7 +8,7 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 - **Frontend**: Static HTML + vanilla JS in `public/`, no frontend framework or JS bundler
 - **Styling**: Tailwind CSS v4 CLI (`src/styles.css` -> `public/styles.css`)
 - **Type Checking**: TypeScript `checkJs` (`tsc --noEmit` via `tsconfig.json` and `src/types.d.ts`)
-- **Local AI**: In-browser Whisper module worker (`public/whisper-worker.js`) importing `@huggingface/transformers@3` from jsDelivr
+- **Local AI**: In-browser Whisper module worker (`public/whisper-worker.js`) importing `@huggingface/transformers@4` from jsDelivr
 
 ## Commands
 
@@ -21,7 +21,7 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 ## Project Map
 
 - `src/server.js`: HTTP routes (`/`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
-- `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers@3`.
+- `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers@4`.
 - `src/styles.css`: Tailwind v4 entrypoint (`@source "../public"`).
 - `public/home.html`: Landing page to start a new conversation (`/new`) or join with room + PIN.
 - `public/index.html`: Host reading screen with server-injected placeholders (`__ROOM_ID__`, `__HOST_KEY__`, `__PIN__`, `__QR_SVG__`, `__SENDER_URL__`), `A-`/`A+` text sizing, room lock/end controls, and local saved meetings.
