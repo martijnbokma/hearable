@@ -1655,6 +1655,7 @@ body {
   line-height: 1.42;
   letter-spacing: -0.012em;
   margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 
 .hr-room-dock {

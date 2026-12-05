@@ -211,13 +211,13 @@
       wrap.appendChild(body);
       containerEl.appendChild(wrap);
 
-      if (containerEl.children.length > MAX_RENDERED_TURNS && containerEl.firstElementChild) {
+      while (containerEl.children.length > MAX_RENDERED_TURNS && containerEl.firstElementChild) {
         containerEl.removeChild(containerEl.firstElementChild);
       }
 
       var turn = { name: name, text: '', interimText: '', lastFinal: '', dotEl: dot, textEl: textEl, time: time };
       turns.push(turn);
-      if (turns.length > MAX_RENDERED_TURNS) {
+      while (turns.length > MAX_RENDERED_TURNS) {
         turns.shift();
       }
       notifyChange();
