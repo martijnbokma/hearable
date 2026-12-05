@@ -16,6 +16,7 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 - Production server (cached static files): `bun run start`
 - Rebuild Tailwind CSS: `bun run build:css`
 - Type check JS + `.d.ts`: `bun run typecheck`
+- Run tests: `bun run test`
 
 ## Project Map
 
@@ -29,7 +30,32 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 - `public/shared.js`: Shared `window.Hearable` utilities (`initI18n`, `detectLang`, `speechLocaleFor`, `formatSentence`, `createTranscript`, `connectRoom`, `keepScreenAwake`).
 - `public/whisper-worker.js`: ES module Web Worker loading `onnx-community/whisper-base` (WebGPU with WASM fallback).
 - `public/styles.css`: Compiled minified CSS output from `bun run build:css`.
+- `public/sw.js`: Service worker for offline shell caching (network-first for `shared.js` and `styles.css`).
+- `stt-service/`: Optional zero-storage streaming STT microservice (Python/FastAPI + Silero VAD + faster-whisper), see `stt-service/README.md`.
+- `tests/server.test.js`: Integration tests for HTTP routes and WebSocket relay (spawned server on random port).
+- `tests/shared.test.js`: Unit tests for `window.Hearable` utilities with mock DOM elements.
 - `PRODUCT.md`: Product positioning, user flows, and accessibility principles.
+
+## Context Loading Guide
+
+Load only the docs and files relevant to the current task. Do not read all docs upfront.
+
+| Task type | Load these first |
+|---|---|
+| Server / WebSocket / routing changes | `src/server.js`, `tests/server.test.js`, `src/types.d.ts` |
+| Host reading screen (`/r/:roomId`) | `public/index.html`, `public/shared.js` (transcript + room sections), `src/server.js` (template injection) |
+| Sender / speaker page | `public/sender.html`, `public/shared.js` (speech + connectRoom sections), `public/whisper-worker.js` |
+| Landing page (`/`) | `public/home.html`, `BRIEF.md`, `DESIGN.md` |
+| Styling / design changes | `src/styles.css`, `DESIGN.md`, relevant HTML file(s) — then run `bun run build:css` |
+| STT / Whisper / latency work | `SPEC.md` (relevant phase), `RESEARCH-STT.md`, `public/whisper-worker.js`, `public/sender.html`, `stt-service/` |
+| i18n / copy changes | `public/shared.js` (I18N section), all HTML files with UI copy |
+| New feature / architecture decision | `SPEC.md`, `PRODUCT.md`, then relevant source files |
+| Test changes | `tests/server.test.js` or `tests/shared.test.js`, plus the file under test |
+
+Large files — read selectively, do not load end-to-end unless editing them wholesale:
+- `public/home.html` (3000+ lines): read the section you are editing
+- `public/shared.js` (1600+ lines): grep for the function name first
+- `src/styles.css` (1700+ lines): search for the class/token before reading
 
 ## Code Conventions
 
@@ -47,3 +73,4 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 - Update `src/types.d.ts` whenever `window.Hearable` methods or signatures change.
 - Run `bun run typecheck` before finishing any JavaScript or type-definition change.
 - Never commit `.env*`, `node_modules/`, or `.impeccable/`.
+- Branch convention: `develop` is the working branch; `main` is for PRs. Feature worktrees live in `../hearable-worktrees/`.

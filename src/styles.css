@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @source "../public";
 
+@layer components {
+
 :root {
   --bg: #100d0b;
   --surface: #181412;
@@ -1740,4 +1742,5 @@ body {
   .hr-room-dock {
     padding: 10px 12px max(10px, env(safe-area-inset-bottom));
   }
+}
 }
