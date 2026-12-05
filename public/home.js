@@ -617,21 +617,21 @@
         if (callProgressBarEl) callProgressBarEl.style.width = Math.round(((callIdx + 1) / lines.length) * 100) + "%";
         lines.forEach(function (ln, i) {
           var active = i === callIdx;
-          var done = i < callIdx;
           var row = document.createElement("button");
           row.type = "button";
-          row.className = "w-full text-left cursor-pointer pl-3.5 py-1 rounded-r-lg transition-opacity duration-300 border-l-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] " + (active ? "opacity-100" : done ? "opacity-75 hover:opacity-95" : "opacity-40 hover:opacity-75");
-          row.style.borderLeftColor = ln.c;
+          row.className = "w-full text-left cursor-pointer pl-3.5 py-1 rounded-r-lg transition-opacity duration-300 border-l-2 hover:bg-black/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]";
+          row.style.borderLeftColor = active ? ln.c : ln.c + "66";
           row.addEventListener("click", function () {
             callIdx = i;
             renderCallLines();
           });
           var head = document.createElement("div");
           head.className = "text-xs font-semibold mb-0.5";
-          head.style.color = ln.c;
+          head.style.color = active ? ln.c : "#5c5751";
           head.textContent = ln.who;
           var body = document.createElement("p");
           body.className = active ? "font-medium" : "";
+          body.style.color = active ? "#141210" : "#5c5751";
           body.textContent = ln.text;
           row.appendChild(head);
           row.appendChild(body);
