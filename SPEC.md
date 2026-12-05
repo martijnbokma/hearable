@@ -30,9 +30,8 @@ This specification defines the phased upgrade path to achieve sub-second, reliab
 
 ### Phase 1: Local In-Browser STT (`transformers.js` v4), in progress
 Local AI runs in `public/whisper-worker.js` on `@huggingface/transformers@4` (jsDelivr), currently with `onnx-community/whisper-small` (fp32 encoder + q4 decoder) on WebGPU and `onnx-community/whisper-tiny` (q8) as the WASM fallback. Transformers.js v4 adds the rewritten WebGPU runtime and WebGPU on Safari 26+.
-- **Done:** v4 upgrade, `whisper-small` WebGPU model, aggregate `progress_total` download progress, WASM fallback, client-side VAD + hallucination filtering.
+- **Done:** v4 upgrade, `whisper-small` WebGPU model, aggregate `progress_total` download progress, WASM fallback, client-side VAD + hallucination filtering, and device-tiered model selection (`whisper-large-v3-turbo` fp16 encoder + q4 decoder on non-mobile devices with >=8 cores or >=8 GB memory, `whisper-small` on other WebGPU devices, `whisper-tiny` q8 as WASM floor).
 - **Next local upgrades:**
-  - Device-tiered model selection: offer `whisper-large-v3-turbo` on capable WebGPU devices (best in-browser NL+EN quality, ~1.6 GB class download) while keeping `small`/`tiny` as the phone default.
   - Watch `onnx-community/Voxtral-Mini-4B-Realtime-2602-ONNX`: first true in-browser streaming ASR with Dutch (~7% Fleurs WER at 480 ms delay), viable once device budgets allow 4B-class models.
   - `sherpa-onnx` WASM streaming Zipformer remains blocked on a Dutch streaming checkpoint. *(Note: `onnx-community/moonshine-tiny` is English-only and does not support Dutch natively.)*
 

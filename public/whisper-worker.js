@@ -1,5 +1,6 @@
 import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 
+const WEBGPU_TURBO_MODEL_ID = 'onnx-community/whisper-large-v3-turbo';
 const WEBGPU_MODEL_ID = 'onnx-community/whisper-small';
 const WASM_MODEL_ID = 'onnx-community/whisper-tiny';
 let transcriber = null;
@@ -13,6 +14,35 @@ async function hasWebGpu() {
   } catch (e) {
     return false;
   }
+}
+
+function prefersTurbo() {
+  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return false;
+  const nav = /** @type {any} */ (navigator);
+  const cores = nav.hardwareConcurrency || 0;
+  const mem = nav.deviceMemory || 0;
+  return cores >= 8 || mem >= 8;
+}
+
+function modelCandidates(webgpu) {
+  const list = [];
+  if (webgpu) {
+    if (prefersTurbo()) {
+      list.push({
+        id: WEBGPU_TURBO_MODEL_ID,
+        device: 'webgpu',
+        dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }
+      });
+    }
+    list.push({
+      id: WEBGPU_MODEL_ID,
+      device: 'webgpu',
+      dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }
+    });
+  }
+  list.push({ id: WASM_MODEL_ID, device: 'wasm', dtype: 'q8' });
+  return list;
 }
 
 async function loadModel() {
@@ -39,25 +69,21 @@ async function loadModel() {
     };
 
     const webgpu = await hasWebGpu();
-    if (webgpu) {
+    let lastError = null;
+    for (const candidate of modelCandidates(webgpu)) {
       try {
-        transcriber = await pipeline('automatic-speech-recognition', WEBGPU_MODEL_ID, {
-          device: 'webgpu',
-          dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' },
+        transcriber = await pipeline('automatic-speech-recognition', candidate.id, {
+          device: candidate.device,
+          dtype: candidate.dtype,
           progress_callback
         });
+        self.postMessage({ type: 'model', model: candidate.id, device: candidate.device });
         return transcriber;
       } catch (e) {
-        // Fall back to WASM if WebGPU initialization fails on this device.
+        lastError = e;
       }
     }
-
-    transcriber = await pipeline('automatic-speech-recognition', WASM_MODEL_ID, {
-      device: 'wasm',
-      dtype: 'q8',
-      progress_callback
-    });
-    return transcriber;
+    throw lastError || new Error('No usable STT backend');
   })();
 
   try {
