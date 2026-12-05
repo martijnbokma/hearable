@@ -54,7 +54,7 @@ vad_model = load_silero_vad(onnx=True)
 executor = ThreadPoolExecutor(max_workers=int(os.getenv("STT_WORKERS", "2")))
 
 
-def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool) -> str:
+def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "") -> str:
     if audio_f32.size < int(SAMPLE_RATE * 0.25):
         return ""
     vad_thresh = 0.62 if noisy else 0.48
@@ -64,6 +64,7 @@ def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool) -> str:
         task="transcribe",
         beam_size=1 if DEVICE == "cpu" else 3,
         condition_on_previous_text=False,
+        initial_prompt=(f"Conversation participants: {names}" if names else None),
         vad_filter=True,
         vad_parameters={
             "threshold": vad_thresh,
@@ -79,9 +80,10 @@ def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool) -> str:
 
 
 class UtteranceSession:
-    def __init__(self, lang: str, noisy: bool) -> None:
+    def __init__(self, lang: str, noisy: bool, names: str = "") -> None:
         self.lang = "nl" if lang == "nl" else "en"
         self.noisy = noisy
+        self.names = names
         self.vad_threshold = 0.65 if noisy else 0.48
         self.min_speech_frames = 5 if noisy else 3
         self.pending_pcm = np.zeros(0, dtype=np.float32)
@@ -149,7 +151,8 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
     params = parse_qs(parsed.query)
     lang = params.get("lang", ["nl"])[0]
     noisy = params.get("noisy", ["0"])[0] in ("1", "true", "yes")
-    session = UtteranceSession(lang=lang, noisy=noisy)
+    names = params.get("names", [""])[0][:200]
+    session = UtteranceSession(lang=lang, noisy=noisy, names=names)
     loop = asyncio.get_running_loop()
 
     async def emit(payload: dict) -> None:
@@ -167,7 +170,7 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
         audio = np.concatenate(session.speech_chunks)
         session.reset_utterance()
         text = await loop.run_in_executor(
-            executor, transcribe_pcm, audio, session.lang, session.noisy
+            executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
         )
         if text:
             await emit({"type": "result", "tekst": text, "isFinal": True})
@@ -181,7 +184,7 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
         audio = np.concatenate(session.speech_chunks)
         try:
             text = await loop.run_in_executor(
-                executor, transcribe_pcm, audio, session.lang, session.noisy
+                executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
             )
             if text and session.is_speaking:
                 await emit({"type": "result", "tekst": text, "isFinal": False})
@@ -204,6 +207,12 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
                         session.noisy = bool(ctrl["noisy"])
                         session.vad_threshold = 0.65 if session.noisy else 0.48
                         session.min_speech_frames = 5 if session.noisy else 3
+                    if "names" in ctrl:
+                        raw_names = ctrl["names"]
+                        if isinstance(raw_names, list):
+                            session.names = ", ".join(str(n) for n in raw_names)[:200]
+                        elif isinstance(raw_names, str):
+                            session.names = raw_names[:200]
                 continue
 
             if not message:

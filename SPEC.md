@@ -43,12 +43,13 @@ Add a **Pro** speaker engine that streams audio to Hearable's own zero-storage S
   - CPU (Hetzner): `faster-whisper` `small`/`int8`, modest quality gain over browser.
   - GPU (EU node): `large-v3-turbo` `int8_float16`, the real accuracy jump (~5–8% WER in noisy rooms vs ~15%+ for phone-sized models).
   - Front-end chain: Silero VAD v5 → optional GTCRN 16 kHz denoiser (`enhance=1` / "Noisy room" toggle) → STT.
-- **Remaining work:** sender UI opt-in mode with clear streaming/privacy disclosure, GPU node deployment, streaming partial forwarding.
+- **Already shipped since:** sender UI opt-in via the engine switcher in the talk dock (`Server AI` appears only when `/api/capabilities.serverStt` is true, privacy hint under the switcher), streaming partial forwarding, and the "Noisy room" toggle (`noisy=1`).
+- **Remaining work:** GPU node deployment.
 - **Privacy contract:** audio is never written to disk; the UI explicitly distinguishes on-device (`Local AI`) from streamed (`Pro`) modes; `result`/`speaking` broadcast contracts stay unchanged for reading screens.
 
 ### Phase 5: Smart Accuracy Layer
 The levers that turn "a transcriber" into "a smart tool", in order of impact per effort:
-- **Context bias (biggest remaining error class: proper nouns):** feed participant names and a per-room word list into decoding: `initial_prompt` / hotwords for Whisper models, prompt context for Voxtral. Works both in-browser and server-side.
+- **Context bias (biggest remaining error class: proper nouns), shipped:** participant names are harvested from room broadcasts (`talkDock.noteParticipant`), always including the speaker's own name. Local AI sends them as `prompt_ids` (tokenizer-encoded, no special tokens) per transcribe call; the Pro path forwards a `names` list via `/ws-stt` query param and live `config` messages to the STT service, which applies them as `initial_prompt` in faster-whisper. Remaining: an explicit per-room word list (names only for now), prompt context for Voxtral.
 - **Confidence signaling:** surface low-confidence spans (`avg_logprob`, `no_speech_prob`, compression ratio) in the UI. An honest marker beats a confidently wrong word for hard-of-hearing readers.
 - **Post-correction:** a small LLM pass over finalized turns to fix punctuation, casing, and obvious misrecognitions using sentence context. Server-side first (paired with Pro mode); a small in-browser LM via transformers.js is a later option for the local path.
 - **Neural denoise:** GTCRN ONNX (16 kHz, ~16 ms latency, RTF ~0.07) as the optional front-end stage in noisy rooms, already designed into the `stt-service` architecture.

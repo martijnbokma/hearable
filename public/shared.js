@@ -975,8 +975,14 @@
         return;
       }
       whisperBusy = true;
+      var ctxNames = deps.getContextNames ? deps.getContextNames() : [];
       whisperWorker.postMessage(
-        { type: 'transcribe', audio: pcm16k, language: deps.getLang() === 'nl' ? 'dutch' : 'english' },
+        {
+          type: 'transcribe',
+          audio: pcm16k,
+          language: deps.getLang() === 'nl' ? 'dutch' : 'english',
+          prompt: ctxNames.length ? ctxNames.join(', ') : ''
+        },
         [pcm16k.buffer]
       );
     }
@@ -1257,6 +1263,8 @@
       if (p.role) qs += '&role=' + encodeURIComponent(p.role);
       if (p.key) qs += '&key=' + encodeURIComponent(p.key);
       if (p.pin) qs += '&pin=' + encodeURIComponent(p.pin);
+      var names = deps.getContextNames ? deps.getContextNames() : [];
+      if (names.length) qs += '&names=' + encodeURIComponent(names.join(', ').slice(0, 200));
       return proto + '//' + location.host + '/ws-stt?' + qs;
     }
 
@@ -1342,7 +1350,12 @@
     function updateConfig() {
       if (ws && ws.readyState === WebSocket.OPEN) {
         try {
-          ws.send(JSON.stringify({ type: 'config', lang: deps.getLang(), noisy: deps.isNoisy() }));
+          ws.send(JSON.stringify({
+            type: 'config',
+            lang: deps.getLang(),
+            noisy: deps.isNoisy(),
+            names: deps.getContextNames ? deps.getContextNames() : []
+          }));
         } catch (e) {}
       }
     }
@@ -1498,6 +1511,24 @@
     var timerInterval = null;
     var seconds = 0;
 
+    var participantSeen = {};
+    var participantOrder = [];
+    function noteParticipant(name) {
+      var n = (name || '').trim();
+      if (!n || participantSeen[n]) return;
+      participantSeen[n] = true;
+      participantOrder.push(n);
+      if (participantOrder.length > 24) {
+        delete participantSeen[participantOrder.shift()];
+      }
+    }
+    function getContextNames() {
+      var own = speakerName();
+      var list = participantOrder.filter(function (n) { return n !== own; });
+      list.unshift(own);
+      return list.slice(0, 24);
+    }
+
     function speakerName() {
       var typed = nameInput.value.trim();
       if (typed) return typed;
@@ -1550,6 +1581,7 @@
       sendResult: sendResult,
       sendSpeaking: sendSpeaking,
       isNoisy: function () { return noisyMode; },
+      getContextNames: getContextNames,
       getConnInfo: function () {
         var conn = getConn();
         return conn && conn.getConnectionInfo ? conn.getConnectionInfo() : null;
@@ -1618,6 +1650,7 @@
     });
 
     return {
+      noteParticipant: noteParticipant,
       onConnOpen: function () {
         pinBox.classList.add('hidden');
         if (connDot) {

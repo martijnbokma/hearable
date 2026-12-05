@@ -151,11 +151,17 @@ self.addEventListener('message', async (event) => {
   if (msg.type === 'transcribe') {
     try {
       const pipe = await loadModel();
-      const output = await pipe(msg.audio, {
+      const genOpts = /** @type {any} */ ({
         language: msg.language || 'dutch',
         task: 'transcribe',
         no_repeat_ngram_size: 3
       });
+      if (msg.prompt && typeof pipe.tokenizer === 'function') {
+        const enc = pipe.tokenizer(msg.prompt, { add_special_tokens: false });
+        const ids = enc && enc.input_ids ? Array.from(enc.input_ids.data, Number) : null;
+        if (ids && ids.length) genOpts.prompt_ids = ids;
+      }
+      const output = await pipe(msg.audio, genOpts);
       const text = output && typeof output.text === 'string' ? output.text.trim() : '';
       if (!isNoiseOrHallucination(text)) {
         self.postMessage({ type: 'result', text });

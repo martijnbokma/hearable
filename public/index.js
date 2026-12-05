@@ -668,11 +668,13 @@
     },
     onResult: function (msg) {
       var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
+      talkDock.noteParticipant(name);
       if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
       else transcript.setInterim(name, msg.tekst);
     },
     onSpeaking: function (msg) {
       var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
+      talkDock.noteParticipant(name);
       transcript.setSpeaking(name, !!msg.speaking);
     }
   }, IS_HOST ? { role: "host", key: HOST_KEY } : { role: "sender", pin: roomPin });
