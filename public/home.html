@@ -432,7 +432,7 @@
         </div>
 
         <!-- Right: Sticky visual stage -->
-        <div class="lg:col-span-7 order-1 lg:order-2 lg:sticky lg:top-24">
+        <div class="cnl-step-stage lg:col-span-7 order-1 lg:order-2 sticky top-[72px] lg:top-24 z-20 lg:z-auto -mx-5 px-5 pb-4 sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0 lg:pb-0">
           <!-- Stage top bar -->
           <div class="flex items-center justify-between mb-3 px-1 cnl-mono text-[11px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);">
             <span class="inline-flex items-center gap-2">
@@ -442,7 +442,7 @@
             <span style="color: var(--cnl-faint);">hearable · 4829</span>
           </div>
 
-          <div class="cnl-vista min-h-[430px] sm:min-h-[480px] lg:h-[70vh] lg:max-h-[620px] flex items-center justify-center border shadow-2xl" style="border-color: var(--cnl-line);">
+          <div class="cnl-vista h-[44svh] min-h-[240px] lg:h-[70vh] lg:min-h-[430px] lg:max-h-[620px] flex items-center justify-center border shadow-2xl" style="border-color: var(--cnl-line);">
             <div class="cnl-vista-media" data-vista-media>
               <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid slice" class="w-full h-full" aria-hidden="true">
                 <rect width="900" height="520" fill="#f2c8a0" />
@@ -2748,22 +2748,31 @@
       });
 
       if ("IntersectionObserver" in window && stepSlots.length) {
-        var stepObserver = new IntersectionObserver(function (entries) {
-          var bestEntry = null;
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting && (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)) {
-              bestEntry = entry;
+        var stepObserver = null;
+        var stepDesktopMq = window.matchMedia("(min-width: 1024px)");
+        function buildStepObserver() {
+          if (stepObserver) stepObserver.disconnect();
+          stepObserver = new IntersectionObserver(function (entries) {
+            var bestEntry = null;
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting && (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)) {
+                bestEntry = entry;
+              }
+            });
+            if (bestEntry) {
+              var slotIdx = bestEntry.target.getAttribute("data-step-slot");
+              if (slotIdx !== null) activateStepTab(slotIdx, false);
             }
+          }, {
+            threshold: [0.25, 0.5, 0.75],
+            rootMargin: stepDesktopMq.matches ? "-28% 0px -28% 0px" : "-55% 0px -18% 0px"
           });
-          if (bestEntry) {
-            var slotIdx = bestEntry.target.getAttribute("data-step-slot");
-            if (slotIdx !== null) activateStepTab(slotIdx, false);
-          }
-        }, {
-          threshold: [0.25, 0.5, 0.75],
-          rootMargin: "-28% 0px -28% 0px"
-        });
-        stepSlots.forEach(function (slot) { stepObserver.observe(slot); });
+          stepSlots.forEach(function (slot) { stepObserver.observe(slot); });
+        }
+        buildStepObserver();
+        if (stepDesktopMq.addEventListener) {
+          stepDesktopMq.addEventListener("change", buildStepObserver);
+        }
       }
       activateStepTab("0", false);
 

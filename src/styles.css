@@ -738,6 +738,21 @@ body {
   }
 }
 
+@media (max-width: 1023.98px) {
+  .cnl-step-stage {
+    background: linear-gradient(to bottom, var(--cnl-bg) 82%, transparent 100%);
+  }
+
+  .cnl-stage-card {
+    padding: 1rem;
+  }
+
+  .cnl-stage-card > * {
+    transform: scale(0.85);
+    transform-origin: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cnl-step,
   .cnl-step-dot,
