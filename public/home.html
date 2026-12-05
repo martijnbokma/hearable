@@ -4,8 +4,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hearable</title>
+  <title>Hearable · live ondertiteling voor iedereen aan tafel</title>
+  <meta name="description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
   <meta name="theme-color" content="#100d0b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hearable">
+  <meta property="og:title" content="Hearable · live ondertiteling voor iedereen aan tafel">
+  <meta property="og:description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
+  <meta property="og:image" content="/media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hearable · live ondertiteling voor iedereen aan tafel">
+  <meta name="twitter:description" content="Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.">
+  <meta name="twitter:image" content="/media/og.jpg">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Moeten tafelgenoten een app installeren of een account aanmaken?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nee. Iedereen opent de link of scant de QR-code in de eigen mobiele browser, vult een naam in (en de 4-cijferige pincode als daarom wordt gevraagd) en tikt op Praten."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Slaat Hearable audio of gesprekken op een server op?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nee. De server geeft alleen tekstberichten door binnen de actieve kamer en bewaart geen audio. Als gespreksleider kun je een gesprek wel lokaal op je eigen apparaat bewaren."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Wat is het verschil tussen Standaard en Lokale AI?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Standaard gebruikt de ingebouwde spraakherkenning van de browser en start direct. Lokale AI draait een Whisper-model volledig in je eigen browser zodat audio het toestel niet verlaat."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Hoe werkt het in een drukke kroeg of rumoerig restaurant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Omdat iedere spreker dicht bij de eigen telefoon praat, pikt elke microfoon vooral die ene stem op in plaats van het omgevingsgeluid rond één centraal toestel."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kan ik het gesprek later nalezen en de tekst vergroten?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ja. Op het leesscherm stel je met A- en A+ op elk moment de tekstgrootte in, vergrendel je de kamer zodra iedereen er is, en sla je het verslag lokaal op in je browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Werkt Hearable ook voor dove gebarentaalgebruikers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hearable zet gesproken Nederlands en Engels om naar tekst. Voor een kort 1-op-1-gesprek met een horende gesprekspartner kan dat uitkomst bieden, maar voor dove mensen met Nederlandse Gebarentaal (NGT) als moedertaal vervangt live ondertiteling geen gekwalificeerde tolk gebarentaal."
+          }
+        }
+      ]
+    }
+  </script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,8 +85,8 @@
     rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=__ASSET_V__">
   <script src="/shared.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script defer src="/vendor/gsap.min.js"></script>
+  <script defer src="/vendor/ScrollTrigger.min.js"></script>
 </head>
 
 <body class="min-h-screen flex flex-col overflow-x-clip">
@@ -321,7 +391,7 @@
                 </div>
 
                 <!-- Transcript -->
-                <div id="heroCompareTranscript" class="relative mt-3 space-y-2.5">
+                <div id="heroCompareTranscript" class="relative mt-3 space-y-2.5" aria-hidden="true">
                   <div id="heroTranscript" class="space-y-2.5"></div>
                   <div class="hero-line" style="--c: rgba(35, 28, 23, 0.25);">
                     <p class="hero-turn-text text-[13.5px] leading-relaxed text-[#231c17]/85">
@@ -450,12 +520,14 @@
                 <path d="M0 520 L0 360 Q280 310 560 355 T900 330 L900 520 Z" fill="#8a5868" />
                 <path d="M0 520 L0 440 Q320 410 640 440 T900 420 L900 520 Z" fill="#4f3646" />
               </svg>
-              <img class="cnl-img" alt="Scanning a QR code across a cafe table"
-                data-media="steps-vista"
+              <video class="cnl-img is-loaded" muted playsinline preload="none"
+                data-media="steps-vista" data-vista-video="once"
                 data-prompt="Over-the-shoulder view of a person at a wooden cafe table holding a smartphone to scan a screen across the table, warm afternoon window light, calm editorial composition, negative space in center"
-                width="1280" height="720" loading="lazy" decoding="async"
-                src="/media/steps-vista.webp"
-                onload="this.classList.add('is-loaded')">
+                width="1280" height="720"
+                poster="/media/steps-vista.webp"
+                aria-label="Scanning a QR code across a cafe table">
+                <source src="/media/steps-vista.mp4" type="video/mp4">
+              </video>
             </div>
             <div class="cnl-stage-grid" aria-hidden="true"></div>
             <div class="cnl-vista-shade" aria-hidden="true"></div>
@@ -1165,12 +1237,15 @@
               class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
                 style="background: var(--cnl-card); border-color: var(--cnl-line);">
-                <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <div class="aspect-[4/3] w-full overflow-hidden relative" style="background: var(--cnl-soft);">
                   <img class="w-full h-full object-cover" alt="Friends smiling and talking in a cozy pub"
                     data-media="sit-pub"
                     data-prompt="Small group of friends smiling and talking in a cozy neighborhood pub, warm amber pendant lights, one person speaking comfortably near their phone, candid 35mm photography"
                     width="800" height="600" loading="lazy" decoding="async"
                     src="/media/sit-pub.webp">
+                  <video class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500"
+                    muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+                    data-hover-video src="/media/sit-pub.mp4"></video>
                 </div>
                 <div class="p-6 space-y-3 flex-1 flex flex-col">
                   <h3 class="font-semibold text-base" data-i18n="sit1Title">Aan de eettafel, borrel of verjaardag</h3>
@@ -1183,12 +1258,15 @@
 
               <article data-reveal class="rounded-2xl overflow-hidden border flex flex-col"
                 style="background: var(--cnl-card); border-color: var(--cnl-line);">
-                <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <div class="aspect-[4/3] w-full overflow-hidden relative" style="background: var(--cnl-soft);">
                   <img class="w-full h-full object-cover" alt="Two people talking at a coffee counter with a smartphone"
                     data-media="sit-onthego"
                     data-prompt="Two people having a clear conversation at a bright wooden coffee counter, holding a smartphone between them, warm morning light, shallow depth of field"
                     width="800" height="600" loading="lazy" decoding="async"
                     src="/media/sit-onthego.webp">
+                  <video class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500"
+                    muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+                    data-hover-video src="/media/sit-onthego.mp4"></video>
                 </div>
                 <div class="p-6 space-y-3 flex-1 flex flex-col">
                   <h3 class="font-semibold text-base" data-i18n="sit2Title">Onderweg, in het donker of bij het wandelen</h3>
@@ -1205,12 +1283,15 @@
               class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
               <article class="rounded-2xl overflow-hidden border flex flex-col"
                 style="background: var(--cnl-card); border-color: var(--cnl-line);">
-                <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <div class="aspect-[4/3] w-full overflow-hidden relative" style="background: var(--cnl-soft);">
                   <img class="w-full h-full object-cover" alt="Doctor and patient talking across a consultation desk"
                     data-media="sit-doctor"
                     data-prompt="Doctor and patient sitting calmly across a wooden desk in a bright modern consultation room, attentive conversation, soft daylight through blinds, warm neutral tones"
                     width="800" height="600" loading="lazy" decoding="async"
                     src="/media/sit-doctor.webp">
+                  <video class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500"
+                    muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+                    data-hover-video src="/media/sit-doctor.mp4"></video>
                 </div>
                 <div class="p-6 space-y-3 flex-1 flex flex-col">
                   <h3 class="font-semibold text-base" data-i18n="sit3Title">Bij de arts, apotheek of adviseur</h3>
@@ -1249,12 +1330,15 @@
               class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
               <article class="rounded-2xl overflow-hidden border flex flex-col"
                 style="background: var(--cnl-card); border-color: var(--cnl-line);">
-                <div class="aspect-[4/3] w-full overflow-hidden" style="background: var(--cnl-soft);">
+                <div class="aspect-[4/3] w-full overflow-hidden relative" style="background: var(--cnl-soft);">
                   <img class="w-full h-full object-cover" alt="Three colleagues in a small meeting around a table"
                     data-media="sit-meeting"
                     data-prompt="Three colleagues around a compact wooden meeting table with notebooks and phones, engaged in a focused small-group discussion, soft natural office light"
                     width="800" height="600" loading="lazy" decoding="async"
                     src="/media/sit-meeting.webp">
+                  <video class="pointer-events-none absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500"
+                    muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"
+                    data-hover-video src="/media/sit-meeting.mp4"></video>
                 </div>
                 <div class="p-6 space-y-3 flex-1 flex flex-col">
                   <h3 class="font-semibold text-base" data-i18n="sit5Title">Overleg op werk of studie</h3>
@@ -1461,12 +1545,14 @@
             <path d="M0 520 L0 360 Q260 300 540 350 T1200 325 L1200 520 Z" fill="#241c18" />
             <path d="M0 520 L0 430 Q340 390 680 430 T1200 405 L1200 520 Z" fill="#16110f" />
           </svg>
-          <img class="cnl-img" alt="Evening conversation across a warmly lit table"
-            data-media="cta-vista"
+          <video class="cnl-img is-loaded" muted playsinline loop preload="none"
+            data-media="cta-vista" data-vista-video="loop"
             data-prompt="Two people having a calm evening conversation across a dimly lit wooden table, warm amber lamp glow against deep espresso shadows, plenty of dark negative space in the center for white typography"
-            width="1600" height="900" loading="lazy" decoding="async"
-            src="/media/cta-vista.webp"
-            onload="this.classList.add('is-loaded')">
+            width="1600" height="900"
+            poster="/media/cta-vista.webp"
+            aria-label="Evening conversation across a warmly lit table">
+            <source src="/media/cta-vista.mp4" type="video/mp4">
+          </video>
         </div>
         <div class="cnl-vista-shade" aria-hidden="true"></div>
 

@@ -1,9 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'hearable-shell-v2';
+const CACHE_NAME = 'hearable-shell-v3';
 const SHELL_ASSETS = [
   '/styles.css?v=__ASSET_V__',
   '/shared.js',
+  '/vendor/gsap.min.js',
+  '/vendor/ScrollTrigger.min.js',
   '/icon.svg',
   '/manifest.webmanifest',
 ];

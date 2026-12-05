@@ -1,6 +1,8 @@
     (function () {
       var I18N = Hearable.withBaseI18n({
         en: {
+          metaTitle: "Hearable · live captions for everyone at the table",
+          metaDesc: "Hearable turns every speaker's own phone into live, color-coded captions. No app, no account, no audio storage.",
           skipLink: "Skip to main content",
           navHow: "How it works",
           navDemo: "Live demo",
@@ -236,6 +238,8 @@
           footerNote: "Hearable, no server-side audio storage, private by default via room code and PIN"
         },
         nl: {
+          metaTitle: "Hearable · live ondertiteling voor iedereen aan tafel",
+          metaDesc: "Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.",
           skipLink: "Ga naar hoofdinhoud",
           navHow: "Hoe het werkt",
           navDemo: "Live demo",
@@ -950,15 +954,79 @@
 
       Hearable.initTheme(document.getElementById("themeToggle"));
       var heroChatStarted = false;
+      var metaDescEl = document.querySelector('meta[name="description"]');
+      var ogTitleEl = document.querySelector('meta[property="og:title"]');
+      var ogDescEl = document.querySelector('meta[property="og:description"]');
+      var twTitleEl = document.querySelector('meta[name="twitter:title"]');
+      var twDescEl = document.querySelector('meta[name="twitter:description"]');
+
       Hearable.initI18n(I18N, document.getElementById("langToggle"), function (lang, dict) {
         currentLang = lang;
         currentDict = dict;
+        if (dict.metaTitle) {
+          document.title = dict.metaTitle;
+          if (ogTitleEl) ogTitleEl.setAttribute("content", dict.metaTitle);
+          if (twTitleEl) twTitleEl.setAttribute("content", dict.metaTitle);
+        }
+        if (dict.metaDesc) {
+          if (metaDescEl) metaDescEl.setAttribute("content", dict.metaDesc);
+          if (ogDescEl) ogDescEl.setAttribute("content", dict.metaDesc);
+          if (twDescEl) twDescEl.setAttribute("content", dict.metaDesc);
+        }
         updateRolls();
         splitScrubWords();
         setupScrubTriggers();
         renderScenario();
         renderHeroEnv();
       });
+
+      // Vista and hover videos: motion only when the visitor allows it
+      (function initVideos() {
+        var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reducedMq.matches) return;
+
+        var vistaVideos = document.querySelectorAll("video[data-vista-video]");
+        if (vistaVideos.length) {
+          if ("IntersectionObserver" in window) {
+            var played = new WeakSet();
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                var v = entry.target;
+                var once = v.getAttribute("data-vista-video") === "once";
+                if (entry.isIntersecting) {
+                  if (once && played.has(v)) return;
+                  if (once) played.add(v);
+                  var p = v.play();
+                  if (p && p.catch) p.catch(function () {});
+                } else if (!once) {
+                  v.pause();
+                }
+              });
+            }, { threshold: 0.2 });
+            vistaVideos.forEach(function (v) { io.observe(v); });
+          } else {
+            vistaVideos.forEach(function (v) {
+              var p = v.play();
+              if (p && p.catch) p.catch(function () {});
+            });
+          }
+        }
+
+        document.querySelectorAll("video[data-hover-video]").forEach(function (v) {
+          var card = v.closest("article");
+          if (!card) return;
+          card.addEventListener("mouseenter", function () {
+            v.classList.remove("opacity-0");
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          });
+          card.addEventListener("mouseleave", function () {
+            v.classList.add("opacity-0");
+            v.pause();
+            v.currentTime = 0;
+          });
+        });
+      })();
 
       // Interactive previews in the "What sets Hearable apart" bento tiles
       (function initDiffBentoPreviews() {
