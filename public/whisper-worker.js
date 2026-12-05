@@ -20,10 +20,13 @@ async function loadModel() {
   if (loadingPromise) return loadingPromise;
 
   loadingPromise = (async () => {
+    // v4 emits 'progress_total' (aggregate) alongside per-file 'progress'
+    // events; once the aggregate exists, prefer it so the UI doesn't oscillate.
+    let sawTotal = false;
     const progress_callback = (info) => {
       if (!info) return;
-      // v4 emits a 'progress_total' event aggregating per-file downloads.
-      const progress = info.status === 'progress_total' || info.status === 'progress'
+      if (info.status === 'progress_total') sawTotal = true;
+      const progress = info.status === 'progress_total' || (!sawTotal && info.status === 'progress')
         ? info.progress
         : null;
       if (typeof progress === 'number') {
