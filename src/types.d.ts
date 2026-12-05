@@ -36,6 +36,7 @@ interface Window {
       getTurns: () => Array<{ name: string; text: string; time: string }>;
     };
     createTalkDock: (containerEl: HTMLElement, options?: Record<string, unknown>) => {
+      noteParticipant: (name?: string) => void;
       onConnOpen: () => void;
       onConnClose: (ev?: CloseEvent) => void;
       onLangChange: () => void;
