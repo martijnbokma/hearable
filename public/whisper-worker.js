@@ -1,4 +1,4 @@
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3';
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 
 const WEBGPU_MODEL_ID = 'onnx-community/whisper-base';
 const WASM_MODEL_ID = 'onnx-community/whisper-tiny';

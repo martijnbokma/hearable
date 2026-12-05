@@ -461,6 +461,90 @@
     });
   }
 
+  /**
+   * Bilingual strings shared by two or more pages. Pages merge their own
+   * dictionary over this via withBaseI18n so a wording fix lands in one place.
+   * Canonical values come from the speaker flow; a page may keep an override
+   * key in its own dictionary when its copy intentionally differs.
+   */
+  var BASE_I18N = {
+    en: {
+      disconnStatus: "Reconnecting…",
+      engineLocal: "Local AI",
+      engineLocalHint: "Runs privately on your device.",
+      engineServer: "Server AI",
+      engineServerHint: "Streams in memory without storing audio.",
+      engineWeb: "Standard",
+      invalidLink: "This link isn't valid. Ask for a new one.",
+      invalidPin: "Invalid or missing PIN.",
+      jumpLatest: "Jump to latest ↓",
+      largerText: "Increase text size",
+      listening: "Listening…",
+      loadingModel: "Loading Local AI…",
+      micError: "Allow the microphone and tap again.",
+      modelError: "Could not load Local AI.",
+      nameError: "Please type your name first.",
+      namePlaceholder: "Your name",
+      navHome: "Home",
+      networkError: "Speech service unreachable. Check your internet connection or try Local AI.",
+      noisyRoom: "Noisy room",
+      pinConnect: "OK",
+      quickSend: "Send",
+      roomEnded: "This conversation has ended.",
+      roomLocked: "This conversation is locked.",
+      smallerText: "Decrease text size",
+      stop: "Stop",
+      toggleTheme: "Switch light or dark theme",
+      unsupportedBrowser: "This browser doesn't support speech recognition. Try Local AI or Chrome/Safari."
+    },
+    nl: {
+      disconnStatus: "Opnieuw verbinden…",
+      engineLocal: "Lokale AI",
+      engineLocalHint: "Draait privé op je eigen apparaat.",
+      engineServer: "Server AI",
+      engineServerHint: "Streamt in het geheugen zonder audio-opslag.",
+      engineWeb: "Standaard",
+      invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
+      invalidPin: "Ongeldige of ontbrekende pincode.",
+      jumpLatest: "Naar nieuwste ↓",
+      largerText: "Tekst vergroten",
+      listening: "Aan het luisteren…",
+      loadingModel: "Lokale AI laden…",
+      micError: "Sta de microfoon toe en tik opnieuw.",
+      modelError: "Kon Lokale AI niet laden.",
+      nameError: "Typ eerst je naam.",
+      namePlaceholder: "Je naam",
+      navHome: "Start",
+      networkError: "Spraakdienst niet bereikbaar. Controleer je internet of probeer Lokale AI.",
+      noisyRoom: "Rumoerige ruimte",
+      pinConnect: "OK",
+      quickSend: "Stuur",
+      roomEnded: "Dit gesprek is beëindigd.",
+      roomLocked: "Dit gesprek is vergrendeld.",
+      smallerText: "Tekst verkleinen",
+      stop: "Stop",
+      toggleTheme: "Wissel licht of donker thema",
+      unsupportedBrowser: "Deze browser ondersteunt geen spraakherkenning. Probeer Lokale AI of Chrome/Safari."
+    }
+  };
+
+  /**
+   * Merge a page-specific dictionary over BASE_I18N. Page keys win, so a page
+   * can override a shared string or add page-only strings.
+   * @param {{en?: Object<string,string>, nl?: Object<string,string>}} pageDict
+   * @returns {Record<string, Record<string,string>>}
+   */
+  function withBaseI18n(pageDict) {
+    var merged = /** @type {Record<string, Record<string,string>>} */ ({});
+    for (var lang in BASE_I18N) {
+      merged[lang] = {};
+      for (var k in BASE_I18N[lang]) merged[lang][k] = BASE_I18N[lang][k];
+      var page = (pageDict && pageDict[lang]) || {};
+      for (var pk in page) merged[lang][pk] = page[pk];
+    }
+    return merged;
+  }
+
   function initI18n(I18N, toggleEl, onChange) {
     var lang = detectLang();
     var t = I18N[lang];
@@ -671,17 +755,136 @@
     };
   }
 
-  function createLocalWhisperController(deps) {
-    var whisperWorker = null;
-    var whisperReady = false;
-    var whisperBusy = false;
-    var chunkQueue = [];
+  /**
+   * Shared microphone capture pipeline used by the Whisper and server-STT
+   * controllers. Owns getUserMedia constraints, the AudioContext, the
+   * AudioWorklet capture node with ScriptProcessor fallback, and teardown.
+   * @param {any} deps - talk-dock deps (reads deps.isNoisy())
+   * @param {(raw: Float32Array) => void} onFrame - float frames at context rate
+   */
+  function createMicCapture(deps, onFrame) {
     var mediaStream = null;
     var audioCtx = null;
     var silentGain = null;
     var scriptNode = null;
     var workletNode = null;
     var workletUrl = null;
+
+    function isSupported() {
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && AudioCtx);
+    }
+
+    function isActive() {
+      return !!audioCtx;
+    }
+
+    function getSampleRate() {
+      return audioCtx ? audioCtx.sampleRate : 16000;
+    }
+
+    function requestMic() {
+      var constraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: !(deps.isNoisy && deps.isNoisy())
+      };
+      return navigator.mediaDevices.getUserMedia({ audio: constraints }).then(function (stream) {
+        mediaStream = stream;
+        return stream;
+      });
+    }
+
+    function attach(onReady) {
+      var AudioCtx = global.AudioContext || global.webkitAudioContext;
+      try {
+        audioCtx = new AudioCtx({ sampleRate: 16000 });
+      } catch (e) {
+        audioCtx = new AudioCtx();
+      }
+      var source = audioCtx.createMediaStreamSource(mediaStream);
+      silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
+      silentGain.connect(audioCtx.destination);
+
+      function attachScriptProcessor() {
+        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        scriptNode.onaudioprocess = function (ev) {
+          onFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
+        };
+        source.connect(scriptNode);
+        scriptNode.connect(silentGain);
+      }
+
+      if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
+        var procCode = 'class HearableCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-capture",HearableCapture);';
+        workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
+        return audioCtx.audioWorklet.addModule(workletUrl).then(function () {
+          if (!audioCtx) return;
+          workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-capture');
+          workletNode.port.onmessage = function (ev) {
+            if (ev.data) onFrame(ev.data);
+          };
+          source.connect(workletNode);
+          workletNode.connect(silentGain);
+          onReady();
+        }).catch(function () {
+          if (workletUrl) {
+            try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+            workletUrl = null;
+          }
+          attachScriptProcessor();
+          onReady();
+        });
+      }
+
+      attachScriptProcessor();
+      onReady();
+      return null;
+    }
+
+    function stop() {
+      if (workletNode) {
+        try { workletNode.disconnect(); } catch (e) {}
+        workletNode = null;
+      }
+      if (workletUrl) {
+        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
+        workletUrl = null;
+      }
+      if (scriptNode) {
+        try { scriptNode.disconnect(); } catch (e) {}
+        scriptNode = null;
+      }
+      if (silentGain) {
+        try { silentGain.disconnect(); } catch (e) {}
+        silentGain = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
+        mediaStream = null;
+      }
+    }
+
+    return {
+      isSupported: isSupported,
+      isActive: isActive,
+      getSampleRate: getSampleRate,
+      requestMic: requestMic,
+      attach: attach,
+      stop: stop
+    };
+  }
+
+  function createLocalWhisperController(deps) {
+    var whisperWorker = null;
+    var whisperReady = false;
+    var whisperBusy = false;
+    var chunkQueue = [];
     var sampleBuffer = [];
     var sampleCount = 0;
     var preRollBuffer = new Float32Array(0);
@@ -803,10 +1006,62 @@
       return Math.sqrt(sumSq / Math.max(1, pcm16.length)) > threshold;
     }
 
+    var MAX_CHUNK_SAMPLES = 16000 * 5.0;
+    var MIN_CHUNK_SAMPLES = 16000 * 0.6;
+    var SILENCE_FLUSH_SAMPLES = 16000 * 0.45;
+
+    function pushAudioFrame(raw) {
+      if (!deps.isListening() || !capture.isActive()) return;
+      var pcm16 = downsampleTo16k(raw, capture.getSampleRate());
+      var voiced = frameHasVoice(pcm16);
+
+      if (!hasVoiceInBuffer) {
+        if (voiced) {
+          if (preRollBuffer.length > 0) {
+            sampleBuffer.push(preRollBuffer);
+            sampleCount += preRollBuffer.length;
+            preRollBuffer = new Float32Array(0);
+          }
+          sampleBuffer.push(pcm16);
+          sampleCount += pcm16.length;
+          hasVoiceInBuffer = true;
+          silenceSamples = 0;
+        } else {
+          var combinedPre = new Float32Array(preRollBuffer.length + pcm16.length);
+          combinedPre.set(preRollBuffer, 0);
+          combinedPre.set(pcm16, preRollBuffer.length);
+          preRollBuffer = takeTailSamples(combinedPre, PRE_ROLL_SAMPLES);
+          return;
+        }
+      } else {
+        sampleBuffer.push(pcm16);
+        sampleCount += pcm16.length;
+      }
+
+      if (voiced) {
+        silenceSamples = 0;
+        var now = Date.now();
+        if (now - lastSpeakingPing > 2000) {
+          lastSpeakingPing = now;
+          deps.sendSpeaking(true);
+          if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), true);
+        }
+      } else {
+        silenceSamples += pcm16.length;
+      }
+
+      if (sampleCount >= MAX_CHUNK_SAMPLES) {
+        flushSampleBuffer(true);
+      } else if (hasVoiceInBuffer && silenceSamples >= SILENCE_FLUSH_SAMPLES && sampleCount >= MIN_CHUNK_SAMPLES) {
+        flushSampleBuffer(false);
+      }
+    }
+
+    var capture = createMicCapture(deps, pushAudioFrame);
+
     function start() {
       var t = deps.getDict();
-      var AudioCtx = global.AudioContext || global.webkitAudioContext;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
+      if (!capture.isSupported()) {
         deps.setListening(false);
         deps.statusEl.textContent = t.micError || '';
         return;
@@ -814,27 +1069,11 @@
       deps.statusEl.textContent = t.loadingModel || '';
       deps.talkBtn.disabled = true;
 
-      var audioConstraints = {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: !(deps.isNoisy && deps.isNoisy())
-      };
-
       Promise.all([
         loadModel(),
-        navigator.mediaDevices.getUserMedia({ audio: audioConstraints })
-      ]).then(function (results) {
+        capture.requestMic()
+      ]).then(function () {
         deps.talkBtn.disabled = false;
-        mediaStream = results[1];
-        try {
-          audioCtx = new AudioCtx({ sampleRate: 16000 });
-        } catch (e) {
-          audioCtx = new AudioCtx();
-        }
-        var source = audioCtx.createMediaStreamSource(mediaStream);
-        silentGain = audioCtx.createGain();
-        silentGain.gain.value = 0;
-        silentGain.connect(audioCtx.destination);
         sampleBuffer = [];
         sampleCount = 0;
         preRollBuffer = new Float32Array(0);
@@ -843,94 +1082,12 @@
         chunkQueue = [];
         lastTranscriptTail = '';
 
-        var MAX_CHUNK_SAMPLES = 16000 * 5.0;
-        var MIN_CHUNK_SAMPLES = 16000 * 0.6;
-        var SILENCE_FLUSH_SAMPLES = 16000 * 0.45;
-        function pushAudioFrame(raw) {
-          if (!deps.isListening() || !audioCtx) return;
-          var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
-          var voiced = frameHasVoice(pcm16);
-
-          if (!hasVoiceInBuffer) {
-            if (voiced) {
-              if (preRollBuffer.length > 0) {
-                sampleBuffer.push(preRollBuffer);
-                sampleCount += preRollBuffer.length;
-                preRollBuffer = new Float32Array(0);
-              }
-              sampleBuffer.push(pcm16);
-              sampleCount += pcm16.length;
-              hasVoiceInBuffer = true;
-              silenceSamples = 0;
-            } else {
-              var combinedPre = new Float32Array(preRollBuffer.length + pcm16.length);
-              combinedPre.set(preRollBuffer, 0);
-              combinedPre.set(pcm16, preRollBuffer.length);
-              preRollBuffer = takeTailSamples(combinedPre, PRE_ROLL_SAMPLES);
-              return;
-            }
-          } else {
-            sampleBuffer.push(pcm16);
-            sampleCount += pcm16.length;
-          }
-
-          if (voiced) {
-            silenceSamples = 0;
-            var now = Date.now();
-            if (now - lastSpeakingPing > 2000) {
-              lastSpeakingPing = now;
-              deps.sendSpeaking(true);
-              if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), true);
-            }
-          } else {
-            silenceSamples += pcm16.length;
-          }
-
-          if (sampleCount >= MAX_CHUNK_SAMPLES) {
-            flushSampleBuffer(true);
-          } else if (hasVoiceInBuffer && silenceSamples >= SILENCE_FLUSH_SAMPLES && sampleCount >= MIN_CHUNK_SAMPLES) {
-            flushSampleBuffer(false);
-          }
-        }
-
-        function attachScriptProcessor() {
-          scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
-          scriptNode.onaudioprocess = function (ev) {
-            pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
-          };
-          source.connect(scriptNode);
-          scriptNode.connect(silentGain);
-        }
-
         var finishStart = function () {
           deps.statusEl.textContent = '';
           deps.setListening(true);
         };
 
-        if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
-          var procCode = 'class HearableCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-capture",HearableCapture);';
-          workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
-          return audioCtx.audioWorklet.addModule(workletUrl).then(function () {
-            if (!audioCtx) return;
-            workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-capture');
-            workletNode.port.onmessage = function (ev) {
-              if (ev.data) pushAudioFrame(ev.data);
-            };
-            source.connect(workletNode);
-            workletNode.connect(silentGain);
-            finishStart();
-          }).catch(function () {
-            if (workletUrl) {
-              try { URL.revokeObjectURL(workletUrl); } catch (e) {}
-              workletUrl = null;
-            }
-            attachScriptProcessor();
-            finishStart();
-          });
-        }
-
-        attachScriptProcessor();
-        finishStart();
+        return capture.attach(finishStart);
       }).catch(function (err) {
         deps.talkBtn.disabled = false;
         deps.setListening(false);
@@ -945,30 +1102,7 @@
       lastTranscriptTail = '';
       deps.sendSpeaking(false);
       if (deps.transcript) deps.transcript.setSpeaking(deps.speakerName(), false);
-      if (workletNode) {
-        try { workletNode.disconnect(); } catch (e) {}
-        workletNode = null;
-      }
-      if (workletUrl) {
-        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
-        workletUrl = null;
-      }
-      if (scriptNode) {
-        try { scriptNode.disconnect(); } catch (e) {}
-        scriptNode = null;
-      }
-      if (silentGain) {
-        try { silentGain.disconnect(); } catch (e) {}
-        silentGain = null;
-      }
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-        audioCtx = null;
-      }
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
-        mediaStream = null;
-      }
+      capture.stop();
     }
 
     return { start: start, stop: stop };
@@ -1108,11 +1242,6 @@
 
   function createServerSttController(deps) {
     var ws = null;
-    var mediaStream = null;
-    var audioCtx = null;
-    var scriptNode = null;
-    var workletNode = null;
-    var workletUrl = null;
     var pcmBuffer = [];
     var pcmSamples = 0;
 
@@ -1147,9 +1276,11 @@
       ws.send(out.buffer);
     }
 
+    var capture = createMicCapture(deps, pushAudioFrame);
+
     function pushAudioFrame(raw) {
-      if (!deps.isListening() || !audioCtx) return;
-      var pcm16 = downsampleTo16k(raw, audioCtx.sampleRate);
+      if (!deps.isListening() || !capture.isActive()) return;
+      var pcm16 = downsampleTo16k(raw, capture.getSampleRate());
       pcmBuffer.push(pcm16);
       pcmSamples += pcm16.length;
       // Send ~128ms chunks (2048 samples at 16 kHz)
@@ -1158,32 +1289,18 @@
 
     function start() {
       var t = deps.getDict();
-      var AudioCtx = global.AudioContext || global.webkitAudioContext;
       var url = buildSttUrl();
-      if (!url || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AudioCtx) {
+      if (!url || !capture.isSupported()) {
         deps.setListening(false);
         deps.statusEl.textContent = t.micError || '';
         return;
       }
 
-      var audioConstraints = {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: !deps.isNoisy()
-      };
-
       deps.talkBtn.disabled = true;
-      navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).then(function (stream) {
+      capture.requestMic().then(function () {
         deps.talkBtn.disabled = false;
-        mediaStream = stream;
         ws = new WebSocket(url);
         ws.onopen = function () {
-          try {
-            audioCtx = new AudioCtx({ sampleRate: 16000 });
-          } catch (e) {
-            audioCtx = new AudioCtx();
-          }
-          var source = audioCtx.createMediaStreamSource(mediaStream);
           pcmBuffer = [];
           pcmSamples = 0;
 
@@ -1192,36 +1309,7 @@
             deps.setListening(true);
           };
 
-          if (audioCtx.audioWorklet && global.AudioWorkletNode && global.Blob && global.URL) {
-            var procCode = 'class HearableSttCapture extends AudioWorkletProcessor{process(inputs){var c=inputs[0]&&inputs[0][0];if(c&&c.length){this.port.postMessage(c);}return true;}}registerProcessor("hearable-stt-capture",HearableSttCapture);';
-            workletUrl = URL.createObjectURL(new Blob([procCode], { type: 'application/javascript' }));
-            audioCtx.audioWorklet.addModule(workletUrl).then(function () {
-              if (!audioCtx) return;
-              workletNode = new global.AudioWorkletNode(audioCtx, 'hearable-stt-capture');
-              workletNode.port.onmessage = function (ev) {
-                if (ev.data) pushAudioFrame(ev.data);
-              };
-              source.connect(workletNode);
-              workletNode.connect(audioCtx.destination);
-              finishStart();
-            }).catch(function () {
-              scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
-              scriptNode.onaudioprocess = function (ev) {
-                pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
-              };
-              source.connect(scriptNode);
-              scriptNode.connect(audioCtx.destination);
-              finishStart();
-            });
-          } else {
-            scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
-            scriptNode.onaudioprocess = function (ev) {
-              pushAudioFrame(new Float32Array(ev.inputBuffer.getChannelData(0)));
-            };
-            source.connect(scriptNode);
-            scriptNode.connect(audioCtx.destination);
-            finishStart();
-          }
+          capture.attach(finishStart);
         };
         ws.onerror = function () {
           deps.setListening(false);
@@ -1241,26 +1329,7 @@
       if (ws && ws.readyState === WebSocket.OPEN) {
         try { ws.send(JSON.stringify({ type: 'flush' })); } catch (e) {}
       }
-      if (workletNode) {
-        try { workletNode.disconnect(); } catch (e) {}
-        workletNode = null;
-      }
-      if (workletUrl) {
-        try { URL.revokeObjectURL(workletUrl); } catch (e) {}
-        workletUrl = null;
-      }
-      if (scriptNode) {
-        try { scriptNode.disconnect(); } catch (e) {}
-        scriptNode = null;
-      }
-      if (audioCtx) {
-        try { audioCtx.close(); } catch (e) {}
-        audioCtx = null;
-      }
-      if (mediaStream) {
-        mediaStream.getTracks().forEach(function (tr) { tr.stop(); });
-        mediaStream = null;
-      }
+      capture.stop();
       if (ws) {
         var closingWs = ws;
         ws = null;
@@ -1668,6 +1737,7 @@
   global.Hearable = {
     detectLang: detectLang,
     initI18n: initI18n,
+    withBaseI18n: withBaseI18n,
     initTheme: initTheme,
     initFontSize: initFontSize,
     createTwoTapConfirm: createTwoTapConfirm,
