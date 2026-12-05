@@ -1,6 +1,6 @@
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 
-const WEBGPU_MODEL_ID = 'onnx-community/whisper-base';
+const WEBGPU_MODEL_ID = 'onnx-community/whisper-small';
 const WASM_MODEL_ID = 'onnx-community/whisper-tiny';
 let transcriber = null;
 let loadingPromise = null;
@@ -21,10 +21,15 @@ async function loadModel() {
 
   loadingPromise = (async () => {
     const progress_callback = (info) => {
-      if (info && typeof info.progress === 'number') {
+      if (!info) return;
+      // v4 emits a 'progress_total' event aggregating per-file downloads.
+      const progress = info.status === 'progress_total' || info.status === 'progress'
+        ? info.progress
+        : null;
+      if (typeof progress === 'number') {
         self.postMessage({
           type: 'progress',
-          progress: Math.round(info.progress),
+          progress: Math.round(progress),
           file: info.file || ''
         });
       }

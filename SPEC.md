@@ -7,7 +7,7 @@ Hearable's core architecture (Bun/Node `http` + `ws` relay, static HTML/vanilla 
 However, real-world testing shows that the **speech-to-text (STT) layer** on mobile browsers is the primary bottleneck for following fast, multi-speaker conversations:
 
 - **Web Speech API (`Standard`):** Behavior varies widely across mobile browsers. iOS Safari and several Android browsers drop continuous listening after short pauses, emit duplicate or stalled interim results, or lack support entirely (e.g., Firefox).
-- **In-browser `whisper-base` (`Local AI`):** Runs privately on-device via `@huggingface/transformers@3`, but requires downloading a ~150 MB model and processing 1-2s audio chunks sequentially, introducing 1.5-3+ seconds of latency on phones without WebGPU.
+- **In-browser `whisper-small` (`Local AI`):** Runs privately on-device via `@huggingface/transformers@4`, but requires downloading a ~400 MB model and processing 1-5s audio chunks sequentially, introducing 1.5-3+ seconds of latency on phones without WebGPU.
 
 This specification defines the phased upgrade path to achieve sub-second, reliable live captioning across iOS, Android, and desktop browsers while preserving Hearable's zero-install and privacy-first principles.
 
@@ -28,7 +28,7 @@ This specification defines the phased upgrade path to achieve sub-second, reliab
 
 ### Phase 1: Lightweight Local In-Browser STT (`whisper-tiny` / `Sherpa-ONNX`)
 Replace `onnx-community/whisper-base` in `public/whisper-worker.js` with a smaller, lower-latency multilingual on-device model:
-- **Primary model:** `onnx-community/whisper-tiny` (~41 MB quantized) via `@huggingface/transformers@3`, supporting both Dutch (`nl`) and English (`en`) out of the box without reloading weights on language switch. *(Note: `onnx-community/moonshine-tiny` is English-only and does not support Dutch natively.)*
+- **Primary model:** `onnx-community/whisper-tiny` (~41 MB quantized) via `@huggingface/transformers@4`, supporting both Dutch (`nl`) and English (`en`) out of the box without reloading weights on language switch. *(Note: `onnx-community/moonshine-tiny` is English-only and does not support Dutch natively.)*
 - **Future streaming upgrade:** `sherpa-onnx` WASM streaming Zipformer if multilingual Dutch/English streaming checkpoints become available.
 - **Requirements:**
   - Keep WebGPU with automatic WASM fallback.
