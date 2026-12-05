@@ -838,6 +838,11 @@
           }
         ]
       };
+      var HERO_VISTAS = [
+        { src: "/media/hero-vista.mp4", poster: "/media/hero-vista.webp" },
+        { src: "/media/hero-street.mp4", poster: "/media/sit-onthego.webp" },
+        { src: "/media/hero-meeting.mp4", poster: "/media/sit-meeting.webp" }
+      ];
       var activeHeroEnv = 0;
       var currentHeroSize = "13.5px";
       var heroEnvBtns = document.querySelectorAll("[data-hero-env]");
@@ -864,6 +869,18 @@
         if (sceneEl) sceneEl.textContent = item.scene;
         if (exclEl) exclEl.textContent = item.exclusion;
         if (liveEl) liveEl.textContent = item.live;
+
+        var vistaEl = /** @type {HTMLVideoElement | null} */ (document.getElementById("heroVistaVideo"));
+        if (vistaEl) {
+          var media = HERO_VISTAS[activeHeroEnv] || HERO_VISTAS[0];
+          if (vistaEl.getAttribute("src") !== media.src) {
+            var wasPlaying = !vistaEl.paused;
+            vistaEl.setAttribute("poster", media.poster);
+            vistaEl.setAttribute("src", media.src);
+            vistaEl.load();
+            if (wasPlaying) vistaEl.play().catch(function () {});
+          }
+        }
 
         if (fragsEl) {
           fragsEl.innerHTML = "";
@@ -991,7 +1008,7 @@
             var played = new WeakSet();
             var io = new IntersectionObserver(function (entries) {
               entries.forEach(function (entry) {
-                var v = entry.target;
+                var v = /** @type {HTMLVideoElement} */ (entry.target);
                 var once = v.getAttribute("data-vista-video") === "once";
                 if (entry.isIntersecting) {
                   if (once && played.has(v)) return;
@@ -1005,14 +1022,15 @@
             }, { threshold: 0.2 });
             vistaVideos.forEach(function (v) { io.observe(v); });
           } else {
-            vistaVideos.forEach(function (v) {
-              var p = v.play();
+            vistaVideos.forEach(function (el) {
+              var p = /** @type {HTMLVideoElement} */ (el).play();
               if (p && p.catch) p.catch(function () {});
             });
           }
         }
 
-        document.querySelectorAll("video[data-hover-video]").forEach(function (v) {
+        document.querySelectorAll("video[data-hover-video]").forEach(function (el) {
+          var v = /** @type {HTMLVideoElement} */ (el);
           var card = v.closest("article");
           if (!card) return;
           card.addEventListener("mouseenter", function () {

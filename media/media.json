@@ -14,6 +14,28 @@
       }
     },
     {
+      "id": "hero-street",
+      "prompt": "Ken Burns variant of sit-onthego for the hero 'Busy street' scene",
+      "aspect": "16:9",
+      "file": "sit-onthego.webp",
+      "video": {
+        "mode": "loop",
+        "motion": "seamless slow drift across the on-the-go coffee counter scene",
+        "file": "hero-street.mp4"
+      }
+    },
+    {
+      "id": "hero-meeting",
+      "prompt": "Ken Burns variant of sit-meeting for the hero 'Meeting room' scene",
+      "aspect": "16:9",
+      "file": "sit-meeting.webp",
+      "video": {
+        "mode": "loop",
+        "motion": "seamless slow drift across the meeting table scene",
+        "file": "hero-meeting.mp4"
+      }
+    },
+    {
       "id": "steps-vista",
       "prompt": "Over-the-shoulder view of a person at a wooden cafe table holding a smartphone to scan a screen across the table, warm afternoon window light, calm editorial composition, negative space in center",
       "aspect": "16:9",
