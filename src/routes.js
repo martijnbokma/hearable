@@ -51,7 +51,7 @@ function createHttpHandler() {
     if (staticRoute) {
       const body = getPublic(staticRoute.key, staticRoute.file);
       res.writeHead(200, { 'Content-Type': staticRoute.type })
-        .end(staticRoute.templated ? injectAssetVersion(body) : body);
+        .end(staticRoute.templated ? injectAssetVersion(body, url.origin) : body);
       return;
     }
 

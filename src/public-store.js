@@ -21,6 +21,8 @@ const cachedPublic = IS_DEV ? null : {
   joinJs: readPublic('join.js'),
   stylesCss: readPublic('styles.css'),
   whisperWorkerJs: readPublic('whisper-worker.js'),
+  gsapJs: readPublic('vendor/gsap.min.js'),
+  gsapScrollTriggerJs: readPublic('vendor/ScrollTrigger.min.js'),
   iconSvg: readPublic('icon.svg'),
   manifestJson: readPublic('manifest.webmanifest'),
   swJs: readPublic('sw.js'),
@@ -42,8 +44,10 @@ const ASSET_V = crypto
   .digest('hex')
   .slice(0, 10);
 
-function injectAssetVersion(text) {
-  return String(text).replace(/__ASSET_V__/g, ASSET_V);
+function injectAssetVersion(text, origin) {
+  return String(text)
+    .replace(/__ASSET_V__/g, ASSET_V)
+    .replace(/__ABS_URL__/g, origin || '');
 }
 
 const STATIC_ROUTES = {
@@ -54,6 +58,8 @@ const STATIC_ROUTES = {
   '/index.js': { key: 'indexJs', file: 'index.js', type: 'application/javascript; charset=utf-8' },
   '/join.js': { key: 'joinJs', file: 'join.js', type: 'application/javascript; charset=utf-8' },
   '/whisper-worker.js': { key: 'whisperWorkerJs', file: 'whisper-worker.js', type: 'application/javascript; charset=utf-8' },
+  '/vendor/gsap.min.js': { key: 'gsapJs', file: 'vendor/gsap.min.js', type: 'application/javascript; charset=utf-8' },
+  '/vendor/ScrollTrigger.min.js': { key: 'gsapScrollTriggerJs', file: 'vendor/ScrollTrigger.min.js', type: 'application/javascript; charset=utf-8' },
   '/icon.svg': { key: 'iconSvg', file: 'icon.svg', type: 'image/svg+xml; charset=utf-8' },
   '/manifest.webmanifest': { key: 'manifestJson', file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
   '/sw.js': { key: 'swJs', file: 'sw.js', type: 'application/javascript; charset=utf-8', templated: true },

@@ -1,6 +1,8 @@
     (function () {
       var I18N = Hearable.withBaseI18n({
         en: {
+          metaTitle: "Hearable · live captions for everyone at the table",
+          metaDesc: "Hearable turns every speaker's own phone into live, color-coded captions. No app, no account, no audio storage.",
           skipLink: "Skip to main content",
           navHow: "How it works",
           navDemo: "Live demo",
@@ -236,6 +238,8 @@
           footerNote: "Hearable, no server-side audio storage, private by default via room code and PIN"
         },
         nl: {
+          metaTitle: "Hearable · live ondertiteling voor iedereen aan tafel",
+          metaDesc: "Hearable maakt van de telefoon van elke spreker een live, kleurgecodeerde ondertiteling. Geen app, geen account, geen audio-opslag.",
           skipLink: "Ga naar hoofdinhoud",
           navHow: "Hoe het werkt",
           navDemo: "Live demo",
@@ -613,21 +617,21 @@
         if (callProgressBarEl) callProgressBarEl.style.width = Math.round(((callIdx + 1) / lines.length) * 100) + "%";
         lines.forEach(function (ln, i) {
           var active = i === callIdx;
-          var done = i < callIdx;
           var row = document.createElement("button");
           row.type = "button";
-          row.className = "w-full text-left cursor-pointer pl-3.5 py-1 rounded-r-lg transition-opacity duration-300 border-l-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e] " + (active ? "opacity-100" : done ? "opacity-75 hover:opacity-95" : "opacity-40 hover:opacity-75");
-          row.style.borderLeftColor = ln.c;
+          row.className = "w-full text-left cursor-pointer pl-3.5 py-1 rounded-r-lg transition-opacity duration-300 border-l-2 hover:bg-black/[0.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f7c6e]";
+          row.style.borderLeftColor = active ? ln.c : ln.c + "66";
           row.addEventListener("click", function () {
             callIdx = i;
             renderCallLines();
           });
           var head = document.createElement("div");
           head.className = "text-xs font-semibold mb-0.5";
-          head.style.color = ln.c;
+          head.style.color = active ? ln.c : "#5c5751";
           head.textContent = ln.who;
           var body = document.createElement("p");
           body.className = active ? "font-medium" : "";
+          body.style.color = active ? "#141210" : "#5c5751";
           body.textContent = ln.text;
           row.appendChild(head);
           row.appendChild(body);
@@ -705,7 +709,7 @@
           if (st) st.kill();
         }
         document.querySelectorAll("[data-scrub]").forEach(function (h) {
-          var tw = gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
+          var tw = gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.45 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
           if (tw && tw.scrollTrigger) scrubTriggers.push(tw.scrollTrigger);
         });
         ScrollTrigger.refresh();
@@ -834,6 +838,11 @@
           }
         ]
       };
+      var HERO_VISTAS = [
+        { src: "/media/hero-vista.mp4", poster: "/media/hero-vista.webp" },
+        { src: "/media/hero-street.mp4", poster: "/media/hero-street.webp" },
+        { src: "/media/hero-meeting.mp4", poster: "/media/hero-meeting.webp" }
+      ];
       var activeHeroEnv = 0;
       var currentHeroSize = "13.5px";
       var heroEnvBtns = document.querySelectorAll("[data-hero-env]");
@@ -860,6 +869,18 @@
         if (sceneEl) sceneEl.textContent = item.scene;
         if (exclEl) exclEl.textContent = item.exclusion;
         if (liveEl) liveEl.textContent = item.live;
+
+        var vistaEl = /** @type {HTMLVideoElement | null} */ (document.getElementById("heroVistaVideo"));
+        if (vistaEl) {
+          var media = HERO_VISTAS[activeHeroEnv] || HERO_VISTAS[0];
+          if (vistaEl.getAttribute("src") !== media.src) {
+            var wasPlaying = !vistaEl.paused;
+            vistaEl.setAttribute("poster", media.poster);
+            vistaEl.setAttribute("src", media.src);
+            vistaEl.load();
+            if (wasPlaying) vistaEl.play().catch(function () {});
+          }
+        }
 
         if (fragsEl) {
           fragsEl.innerHTML = "";
@@ -906,7 +927,7 @@
             sp.textContent = ln.name;
 
             var tm = document.createElement("span");
-            tm.className = "cnl-mono text-[9.5px] text-[#231c17]/45 ml-auto";
+            tm.className = "cnl-mono text-[11px] text-[#231c17]/45 ml-auto";
             tm.textContent = ln.time;
 
             var p = document.createElement("p");
@@ -950,15 +971,80 @@
 
       Hearable.initTheme(document.getElementById("themeToggle"));
       var heroChatStarted = false;
+      var metaDescEl = document.querySelector('meta[name="description"]');
+      var ogTitleEl = document.querySelector('meta[property="og:title"]');
+      var ogDescEl = document.querySelector('meta[property="og:description"]');
+      var twTitleEl = document.querySelector('meta[name="twitter:title"]');
+      var twDescEl = document.querySelector('meta[name="twitter:description"]');
+
       Hearable.initI18n(I18N, document.getElementById("langToggle"), function (lang, dict) {
         currentLang = lang;
         currentDict = dict;
+        if (dict.metaTitle) {
+          document.title = dict.metaTitle;
+          if (ogTitleEl) ogTitleEl.setAttribute("content", dict.metaTitle);
+          if (twTitleEl) twTitleEl.setAttribute("content", dict.metaTitle);
+        }
+        if (dict.metaDesc) {
+          if (metaDescEl) metaDescEl.setAttribute("content", dict.metaDesc);
+          if (ogDescEl) ogDescEl.setAttribute("content", dict.metaDesc);
+          if (twDescEl) twDescEl.setAttribute("content", dict.metaDesc);
+        }
         updateRolls();
         splitScrubWords();
         setupScrubTriggers();
         renderScenario();
         renderHeroEnv();
       });
+
+      // Vista and hover videos: motion only when the visitor allows it
+      (function initVideos() {
+        var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reducedMq.matches) return;
+
+        var vistaVideos = document.querySelectorAll("video[data-vista-video]");
+        if (vistaVideos.length) {
+          if ("IntersectionObserver" in window) {
+            var played = new WeakSet();
+            var io = new IntersectionObserver(function (entries) {
+              entries.forEach(function (entry) {
+                var v = /** @type {HTMLVideoElement} */ (entry.target);
+                var once = v.getAttribute("data-vista-video") === "once";
+                if (entry.isIntersecting) {
+                  if (once && played.has(v)) return;
+                  if (once) played.add(v);
+                  var p = v.play();
+                  if (p && p.catch) p.catch(function () {});
+                } else if (!once) {
+                  v.pause();
+                }
+              });
+            }, { threshold: 0.2 });
+            vistaVideos.forEach(function (v) { io.observe(v); });
+          } else {
+            vistaVideos.forEach(function (el) {
+              var p = /** @type {HTMLVideoElement} */ (el).play();
+              if (p && p.catch) p.catch(function () {});
+            });
+          }
+        }
+
+        document.querySelectorAll("video[data-hover-video]").forEach(function (el) {
+          var v = /** @type {HTMLVideoElement} */ (el);
+          var card = v.closest("article");
+          if (!card) return;
+          card.addEventListener("mouseenter", function () {
+            v.classList.remove("opacity-0");
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          });
+          card.addEventListener("mouseleave", function () {
+            v.classList.add("opacity-0");
+            v.pause();
+            v.currentTime = 0;
+          });
+        });
+      })();
 
       // Interactive previews in the "What sets Hearable apart" bento tiles
       (function initDiffBentoPreviews() {

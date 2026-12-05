@@ -1,9 +1,11 @@
 'use strict';
 
-const CACHE_NAME = 'hearable-shell-v2';
+const CACHE_NAME = 'hearable-shell-v4';
 const SHELL_ASSETS = [
   '/styles.css?v=__ASSET_V__',
   '/shared.js',
+  '/vendor/gsap.min.js',
+  '/vendor/ScrollTrigger.min.js',
   '/icon.svg',
   '/manifest.webmanifest',
 ];
@@ -71,14 +73,14 @@ sw.addEventListener('fetch', (/** @type {any} */ event) => {
   ) {
     event.respondWith(
       caches.match(req).then((cached) => {
-        if (cached) return cached;
-        return fetch(req).then((res) => {
+        const fresh = fetch(req).then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return res;
         });
+        return cached || fresh;
       })
     );
   }
