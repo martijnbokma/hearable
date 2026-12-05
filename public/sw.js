@@ -2,7 +2,7 @@
 
 const CACHE_NAME = 'hearable-shell-v2';
 const SHELL_ASSETS = [
-  '/styles.css?v=7',
+  '/styles.css?v=__ASSET_V__',
   '/shared.js',
   '/icon.svg',
   '/manifest.webmanifest',

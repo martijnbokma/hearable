@@ -11,7 +11,6 @@ import asyncio
 import json
 import logging
 import os
-import re
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlparse
 
@@ -19,6 +18,8 @@ import numpy as np
 from faster_whisper import WhisperModel
 from silero_vad import load_silero_vad
 import websockets
+
+from filters import clean_transcript
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger("hearable-stt")
@@ -36,15 +37,6 @@ SILENCE_FLUSH_SAMPLES = int(SAMPLE_RATE * 0.45)
 PARTIAL_INTERVAL_SAMPLES = int(SAMPLE_RATE * 0.9)
 MAX_UTTERANCE_SAMPLES = int(SAMPLE_RATE * 8.0)
 
-HALLUCINATIONS = {
-    "thank you.",
-    "thank you",
-    "thanks for watching.",
-    "bedankt voor het kijken.",
-    "ondertiteling ingediend door de amara.org gemeenschap",
-}
-BRACKETED_RE = re.compile(r"^(\[.*\]|\(.*\)|[.\s…♪♫]+)$")
-
 logger.info(
     "Loading faster-whisper model=%s device=%s compute=%s threads=%d",
     MODEL_NAME,
@@ -60,17 +52,6 @@ whisper_model = WhisperModel(
 )
 vad_model = load_silero_vad(onnx=True)
 executor = ThreadPoolExecutor(max_workers=int(os.getenv("STT_WORKERS", "2")))
-
-
-def clean_transcript(text: str) -> str:
-    cleaned = text.strip()
-    if not cleaned:
-        return ""
-    if BRACKETED_RE.match(cleaned):
-        return ""
-    if cleaned.lower() in HALLUCINATIONS:
-        return ""
-    return cleaned
 
 
 def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool) -> str:
@@ -119,6 +100,48 @@ class UtteranceSession:
         self.voiced_frames = 0
         self.is_speaking = False
         self.samples_since_partial = 0
+
+    def ingest_frame(self, frame: np.ndarray, prob: float) -> list[str]:
+        """Apply VAD gating for one 512-sample frame.
+
+        Returns ordered events for the caller to emit: "speech-start",
+        "flush" and/or "partial".
+        """
+        events: list[str] = []
+        if prob >= self.vad_threshold:
+            self.voiced_frames += 1
+            self.silence_samples = 0
+            self.speech_chunks.append(frame)
+            self.speech_samples += frame.size
+            self.samples_since_partial += frame.size
+
+            if not self.is_speaking and self.voiced_frames >= self.min_speech_frames:
+                self.is_speaking = True
+                events.append("speech-start")
+        elif self.is_speaking:
+            self.speech_chunks.append(frame)
+            self.speech_samples += frame.size
+            self.silence_samples += frame.size
+            self.samples_since_partial += frame.size
+        else:
+            self.voiced_frames = 0
+            # Keep a small 160ms pre-roll buffer before speech onset
+            self.speech_chunks.append(frame)
+            self.speech_samples += frame.size
+            if len(self.speech_chunks) > 5:
+                removed = self.speech_chunks.pop(0)
+                self.speech_samples -= removed.size
+
+        if self.is_speaking:
+            if (
+                self.silence_samples >= SILENCE_FLUSH_SAMPLES
+                or self.speech_samples >= MAX_UTTERANCE_SAMPLES
+            ):
+                events.append("flush")
+            elif self.samples_since_partial >= PARTIAL_INTERVAL_SAMPLES:
+                self.samples_since_partial = 0
+                events.append("partial")
+        return events
 
 
 async def handle_client(ws: websockets.ServerConnection) -> None:
@@ -195,39 +218,12 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
                 frame = session.pending_pcm[:VAD_WINDOW_SAMPLES]
                 session.pending_pcm = session.pending_pcm[VAD_WINDOW_SAMPLES:]
                 prob = float(vad_model(frame, SAMPLE_RATE).item())
-
-                if prob >= session.vad_threshold:
-                    session.voiced_frames += 1
-                    session.silence_samples = 0
-                    session.speech_chunks.append(frame)
-                    session.speech_samples += frame.size
-                    session.samples_since_partial += frame.size
-
-                    if not session.is_speaking and session.voiced_frames >= session.min_speech_frames:
-                        session.is_speaking = True
+                for event in session.ingest_frame(frame, prob):
+                    if event == "speech-start":
                         await emit({"type": "speaking", "speaking": True})
-                elif session.is_speaking:
-                    session.speech_chunks.append(frame)
-                    session.speech_samples += frame.size
-                    session.silence_samples += frame.size
-                    session.samples_since_partial += frame.size
-                else:
-                    session.voiced_frames = 0
-                    # Keep a small 160ms pre-roll buffer before speech onset
-                    session.speech_chunks.append(frame)
-                    session.speech_samples += frame.size
-                    if len(session.speech_chunks) > 5:
-                        removed = session.speech_chunks.pop(0)
-                        session.speech_samples -= removed.size
-
-                if session.is_speaking:
-                    if (
-                        session.silence_samples >= SILENCE_FLUSH_SAMPLES
-                        or session.speech_samples >= MAX_UTTERANCE_SAMPLES
-                    ):
+                    elif event == "flush":
                         await flush_final()
-                    elif session.samples_since_partial >= PARTIAL_INTERVAL_SAMPLES:
-                        session.samples_since_partial = 0
+                    elif event == "partial":
                         asyncio.create_task(emit_partial())
     except websockets.ConnectionClosed:
         pass
