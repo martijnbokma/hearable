@@ -307,7 +307,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 500 10.5px/1 var(--font-mono);
+  font: 500 11px/1 var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text);
@@ -1252,6 +1252,15 @@ body {
     radial-gradient(420px 220px at 78% 12%, rgba(217, 72, 15, 0.18), transparent 62%),
     linear-gradient(180deg, rgba(12, 10, 9, 0.98), rgba(16, 13, 11, 0.95));
   overflow: hidden;
+}
+
+.hero-noise-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(12, 10, 9, 0.6), rgba(12, 10, 9, 0.15) 45%, transparent 70%);
+  pointer-events: none;
 }
 
 .hero-noise-card::after {

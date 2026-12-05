@@ -709,7 +709,7 @@
           if (st) st.kill();
         }
         document.querySelectorAll("[data-scrub]").forEach(function (h) {
-          var tw = gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.16 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
+          var tw = gsap.fromTo(h.querySelectorAll("[data-word]"), { opacity: 0.45 }, { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: h, start: "top 86%", end: "top 42%", scrub: true } });
           if (tw && tw.scrollTrigger) scrubTriggers.push(tw.scrollTrigger);
         });
         ScrollTrigger.refresh();
@@ -927,7 +927,7 @@
             sp.textContent = ln.name;
 
             var tm = document.createElement("span");
-            tm.className = "cnl-mono text-[9.5px] text-[#231c17]/45 ml-auto";
+            tm.className = "cnl-mono text-[11px] text-[#231c17]/45 ml-auto";
             tm.textContent = ln.time;
 
             var p = document.createElement("p");
