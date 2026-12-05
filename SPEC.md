@@ -26,25 +26,33 @@ This specification defines the phased upgrade path to achieve sub-second, reliab
 
 ## 3. Phased Architecture Roadmap
 
-### Phase 1: Lightweight Local In-Browser STT (`whisper-tiny` / `Sherpa-ONNX`)
-Replace `onnx-community/whisper-base` in `public/whisper-worker.js` with a smaller, lower-latency multilingual on-device model:
-- **Primary model:** `onnx-community/whisper-tiny` (~41 MB quantized) via `@huggingface/transformers@4`, supporting both Dutch (`nl`) and English (`en`) out of the box without reloading weights on language switch. *(Note: `onnx-community/moonshine-tiny` is English-only and does not support Dutch natively.)*
-- **Future streaming upgrade:** `sherpa-onnx` WASM streaming Zipformer if multilingual Dutch/English streaming checkpoints become available.
-- **Requirements:**
-  - Keep WebGPU with automatic WASM fallback.
-  - Retain client-side VAD (`~450ms` silence flush, `2.0s` max chunk, FIFO queue) and hallucination filtering.
-  - Display download progress clearly and cache model weights in browser storage (`CacheStorage` / IndexedDB).
+**Product direction (decided 2026-12): hybrid.** Local, on-device transcription stays the privacy-first default; an opt-in **Pro (Server)** mode streams audio to Hearable's own zero-storage STT service for maximum accuracy. Speakers always see which mode is active and what happens to their audio.
 
-### Phase 2: Optional Zero-Storage Streaming STT Relay (`Sub-500ms`)
-Add a third speaker engine option (**Fast / Streaming**) or upgrade **Standard** with a streaming backend fallback when Web Speech API is unavailable or unreliable:
-- **Transport:** Stream 16 kHz mono PCM16 (or Opus) frames over WebSocket (`/ws` binary frames or dedicated `/ws-stt`) from the speaker's `AudioWorklet` to the relay server.
-- **STT Engine Options:**
-  - **Self-hosted (EU):** `WhisperLive` or `Wyoming-Faster-Whisper` on a dedicated GPU node, processing frames strictly in memory.
-  - **Managed EU API:** Streaming WebSocket API (e.g., Gladia, Deepgram, or Speechmatics EU endpoint) with zero-retention / no-logging enabled.
-- **Privacy Contract:**
-  - Audio frames are piped directly to the STT stream and discarded immediately after transcription; nothing is written to disk.
-  - Speakers explicitly see whether their selected mode runs on-device (`Local AI`) or streams temporarily for transcription.
-  - Existing `result` (`isFinal: true | false`) and `speaking` (`true | false`) WebSocket broadcast contracts remain unchanged for all reading screens.
+### Phase 1: Local In-Browser STT (`transformers.js` v4), in progress
+Local AI runs in `public/whisper-worker.js` on `@huggingface/transformers@4` (jsDelivr), currently with `onnx-community/whisper-small` (fp32 encoder + q4 decoder) on WebGPU and `onnx-community/whisper-tiny` (q8) as the WASM fallback. Transformers.js v4 adds the rewritten WebGPU runtime and WebGPU on Safari 26+.
+- **Done:** v4 upgrade, `whisper-small` WebGPU model, aggregate `progress_total` download progress, WASM fallback, client-side VAD + hallucination filtering.
+- **Next local upgrades:**
+  - Device-tiered model selection: offer `whisper-large-v3-turbo` on capable WebGPU devices (best in-browser NL+EN quality, ~1.6 GB class download) while keeping `small`/`tiny` as the phone default.
+  - Watch `onnx-community/Voxtral-Mini-4B-Realtime-2602-ONNX`: first true in-browser streaming ASR with Dutch (~7% Fleurs WER at 480 ms delay), viable once device budgets allow 4B-class models.
+  - `sherpa-onnx` WASM streaming Zipformer remains blocked on a Dutch streaming checkpoint. *(Note: `onnx-community/moonshine-tiny` is English-only and does not support Dutch natively.)*
+
+### Phase 2: Opt-in Pro Server STT (`Sub-500ms`), partially built
+Add a **Pro** speaker engine that streams audio to Hearable's own zero-storage STT service. Local AI remains the default; Pro is an explicit opt-in per speaker.
+- **Already built:** `stt-service/` (Python/FastAPI, Silero VAD v5 + faster-whisper, strictly in-memory, hallucination guards: `condition_on_previous_text=False`, `no_speech_threshold=0.6`, `compression_ratio_threshold=2.4`) and the `/ws-stt` binary relay proxy in `src/server.js` (`STT_WS_URL`).
+- **Transport:** 16 kHz mono PCM16 frames over `/ws-stt` from the speaker's `AudioWorklet` to the relay, piped to the STT worker and discarded immediately.
+- **Model tiers:**
+  - CPU (Hetzner): `faster-whisper` `small`/`int8`, modest quality gain over browser.
+  - GPU (EU node): `large-v3-turbo` `int8_float16`, the real accuracy jump (~5–8% WER in noisy rooms vs ~15%+ for phone-sized models).
+  - Front-end chain: Silero VAD v5 → optional GTCRN 16 kHz denoiser (`enhance=1` / "Noisy room" toggle) → STT.
+- **Remaining work:** sender UI opt-in mode with clear streaming/privacy disclosure, GPU node deployment, streaming partial forwarding.
+- **Privacy contract:** audio is never written to disk; the UI explicitly distinguishes on-device (`Local AI`) from streamed (`Pro`) modes; `result`/`speaking` broadcast contracts stay unchanged for reading screens.
+
+### Phase 5: Smart Accuracy Layer
+The levers that turn "a transcriber" into "a smart tool", in order of impact per effort:
+- **Context bias (biggest remaining error class: proper nouns):** feed participant names and a per-room word list into decoding: `initial_prompt` / hotwords for Whisper models, prompt context for Voxtral. Works both in-browser and server-side.
+- **Confidence signaling:** surface low-confidence spans (`avg_logprob`, `no_speech_prob`, compression ratio) in the UI. An honest marker beats a confidently wrong word for hard-of-hearing readers.
+- **Post-correction:** a small LLM pass over finalized turns to fix punctuation, casing, and obvious misrecognitions using sentence context. Server-side first (paired with Pro mode); a small in-browser LM via transformers.js is a later option for the local path.
+- **Neural denoise:** GTCRN ONNX (16 kHz, ~16 ms latency, RTF ~0.07) as the optional front-end stage in noisy rooms, already designed into the `stt-service` architecture.
 
 ### Phase 3: Host PWA and Screen-Awake Resilience
 Improve reliability for the hard-of-hearing host reading across a table:
