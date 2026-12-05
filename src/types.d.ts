@@ -30,8 +30,8 @@ interface Window {
     createTranscript: (containerEl: HTMLElement, emptyEl?: HTMLElement | null, options?: Record<string, unknown>) => {
       setSpeaking: (name: string, active: boolean) => void;
       setInterim: (name: string, text: string) => void;
-      appendFinal: (name: string, text: string, timeOverride?: string) => void;
-      applyHistory: (items: Array<{ naam?: string; tekst?: string; time?: string }>) => void;
+      appendFinal: (name: string, text: string, timeOverride?: string, opts?: { confidence?: number }) => void;
+      applyHistory: (items: Array<{ naam?: string; tekst?: string; time?: string; confidence?: number }>) => void;
       clear: () => void;
       getTurns: () => Array<{ name: string; text: string; time: string }>;
     };

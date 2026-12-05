@@ -54,9 +54,9 @@ vad_model = load_silero_vad(onnx=True)
 executor = ThreadPoolExecutor(max_workers=int(os.getenv("STT_WORKERS", "2")))
 
 
-def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "") -> str:
+def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "") -> tuple[str, float | None]:
     if audio_f32.size < int(SAMPLE_RATE * 0.25):
-        return ""
+        return "", None
     vad_thresh = 0.62 if noisy else 0.48
     segments, _ = whisper_model.transcribe(
         audio_f32,
@@ -75,8 +75,18 @@ def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "
         compression_ratio_threshold=2.4,
         log_prob_threshold=-1.0,
     )
-    parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
-    return clean_transcript(" ".join(parts))
+    parts = []
+    logprobs: list[float] = []
+    for seg in segments:
+        if seg.text and seg.text.strip():
+            parts.append(seg.text.strip())
+            if seg.avg_logprob is not None:
+                logprobs.append(float(seg.avg_logprob))
+    if not logprobs:
+        return clean_transcript(" ".join(parts)), None
+    avg_lp = sum(logprobs) / len(logprobs)
+    confidence = max(0.0, min(1.0, 1.0 + avg_lp / 1.2))
+    return clean_transcript(" ".join(parts)), round(confidence, 2)
 
 
 class UtteranceSession:
@@ -169,11 +179,14 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
             return
         audio = np.concatenate(session.speech_chunks)
         session.reset_utterance()
-        text = await loop.run_in_executor(
+        text, confidence = await loop.run_in_executor(
             executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
         )
         if text:
-            await emit({"type": "result", "tekst": text, "isFinal": True})
+            payload = {"type": "result", "tekst": text, "isFinal": True}
+            if confidence is not None:
+                payload["confidence"] = confidence
+            await emit(payload)
         else:
             await emit({"type": "speaking", "speaking": False})
 
@@ -183,11 +196,14 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
         session.infer_busy = True
         audio = np.concatenate(session.speech_chunks)
         try:
-            text = await loop.run_in_executor(
+            text, confidence = await loop.run_in_executor(
                 executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
             )
             if text and session.is_speaking:
-                await emit({"type": "result", "tekst": text, "isFinal": False})
+                payload = {"type": "result", "tekst": text, "isFinal": False}
+                if confidence is not None:
+                    payload["confidence"] = confidence
+                await emit(payload)
         finally:
             session.infer_busy = False
 

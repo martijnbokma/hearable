@@ -215,7 +215,7 @@
         containerEl.removeChild(containerEl.firstElementChild);
       }
 
-      var turn = { name: name, text: '', interimText: '', lastFinal: '', dotEl: dot, textEl: textEl, time: time };
+      var turn = { name: name, text: '', interimText: '', lastFinal: '', dotEl: dot, textEl: textEl, time: time, marks: [] };
       turns.push(turn);
       while (turns.length > MAX_RENDERED_TURNS) {
         turns.shift();
@@ -243,13 +243,33 @@
       return turn;
     }
 
+    function uncertainLabel() {
+      var v = options.uncertainLabel;
+      if (typeof v === 'function') return v();
+      return v || 'Unsure transcription';
+    }
+
     function renderTurnText(turn) {
       if (turn.interimText) {
         turn.textEl.innerHTML = (turn.text ? escapeHtml(turn.text) + ' ' : '') +
           '<span class="italic th-text-muted">' + escapeHtml(turn.interimText) + '</span>';
-      } else {
-        turn.textEl.textContent = turn.text;
+        return;
       }
+      if (!turn.marks.length) {
+        turn.textEl.textContent = turn.text;
+        return;
+      }
+      var html = '';
+      var pos = 0;
+      for (var i = 0; i < turn.marks.length; i++) {
+        var m = turn.marks[i];
+        if (m.start > pos) html += escapeHtml(turn.text.slice(pos, m.start));
+        html += '<span class="uncertain" title="' + escapeHtml(uncertainLabel()) + '">' +
+          escapeHtml(turn.text.slice(m.start, m.end)) + '</span>';
+        pos = m.end;
+      }
+      if (pos < turn.text.length) html += escapeHtml(turn.text.slice(pos));
+      turn.textEl.innerHTML = html;
     }
 
     function clearSpeakerState(name) {
@@ -296,7 +316,7 @@
       scrollDown();
     }
 
-    function appendFinal(name, text, timeOverride) {
+    function appendFinal(name, text, timeOverride, opts) {
       var clean = (text || '').trim();
       if (!clean) return;
       var entry = activeInterims[name];
@@ -316,6 +336,7 @@
       }
       turn.lastFinal = clean;
 
+      var markStart = turn.text ? turn.text.length + 1 : 0;
       if (turn.text) {
         if (/^[a-zàáâäèéêëìíîïòóôöùúûü]/.test(clean) && /\.$/.test(turn.text)) {
           turn.text = turn.text.slice(0, -1) + ', ' + clean;
@@ -324,6 +345,9 @@
         }
       } else {
         turn.text = clean;
+      }
+      if (opts && typeof opts.confidence === 'number' && opts.confidence < 0.55) {
+        turn.marks.push({ start: markStart, end: turn.text.length });
       }
       renderTurnText(turn);
       scrollDown();
@@ -334,7 +358,7 @@
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
         if (item && item.tekst) {
-          appendFinal(item.naam || options.defaultSpeaker || 'Speaker', item.tekst, item.time);
+          appendFinal(item.naam || options.defaultSpeaker || 'Speaker', item.tekst, item.time, { confidence: item.confidence });
         }
       }
     }

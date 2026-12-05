@@ -49,6 +49,7 @@
       tip2Body: "Use A− / A+ in the header to scale captions up to 64px.",
       tip3Title: "Nothing is lost",
       tip3Body: "Save any conversation to this browser to search or export later.",
+      uncertain: "Unsure transcription, may be misheard",
       pageCaption: "Hearable. Live speech transcription designed for hard-of-hearing conversations."
     },
     nl: {
@@ -100,6 +101,7 @@
       tip2Body: "Gebruik A− / A+ in de header om ondertiteling tot 64px te vergroten.",
       tip3Title: "Niets gaat verloren",
       tip3Body: "Bewaar elk gesprek in deze browser om later te zoeken of exporteren.",
+      uncertain: "Onzekere transcriptie, mogelijk verkeerd gehoord",
       pageCaption: "Hearable. Live spraaktranscriptie ontworpen voor gesprekken met slechthorenden."
     }
   });
@@ -175,6 +177,7 @@
       headClass: "font-semibold text-[13.5px]",
       textClass: "text",
       defaultSpeaker: "Speaker",
+      uncertainLabel: function () { return t.uncertain || "Unsure transcription"; },
       onTurnsChange: ensureActions
     }
   );
@@ -669,7 +672,7 @@
     onResult: function (msg) {
       var name = msg.naam || (lang === "nl" ? "Spreker" : "Speaker");
       talkDock.noteParticipant(name);
-      if (msg.isFinal) transcript.appendFinal(name, msg.tekst);
+      if (msg.isFinal) transcript.appendFinal(name, msg.tekst, undefined, { confidence: msg.confidence });
       else transcript.setInterim(name, msg.tekst);
     },
     onSpeaking: function (msg) {

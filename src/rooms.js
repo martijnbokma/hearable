@@ -63,11 +63,14 @@ function parseWsMessage(raw) {
 function recordHistoryIfFinal(room, msg) {
   if (!room || !msg || msg.type !== 'result' || !msg.isFinal) return;
   if (typeof msg.tekst !== 'string' || !msg.tekst.trim()) return;
-  room.history.push({
+  /** @type {{ naam: string, tekst: string, time: string, confidence?: number }} */
+  const item = {
     naam: typeof msg.naam === 'string' ? msg.naam : 'Speaker',
     tekst: msg.tekst,
     time: formatShortTime(new Date()),
-  });
+  };
+  if (typeof msg.confidence === 'number') item.confidence = msg.confidence;
+  room.history.push(item);
   if (room.history.length > MAX_HISTORY_ITEMS) {
     room.history.shift();
   }
