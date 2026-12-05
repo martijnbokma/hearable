@@ -2833,7 +2833,7 @@
       window.addEventListener("scroll", function () {
         var y = window.scrollY;
         siteNav.classList.toggle("is-scrolled", y > 12);
-        siteNav.classList.toggle("is-hidden", y > 140 && y > lastY);
+        siteNav.classList.toggle("is-hidden", y > 140 && y > lastY && window.matchMedia("(min-width: 768px)").matches);
         lastY = y;
         updateScrollProgress();
       }, { passive: true });
