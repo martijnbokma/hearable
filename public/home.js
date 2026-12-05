@@ -840,8 +840,8 @@
       };
       var HERO_VISTAS = [
         { src: "/media/hero-vista.mp4", poster: "/media/hero-vista.webp" },
-        { src: "/media/hero-street.mp4", poster: "/media/sit-onthego.webp" },
-        { src: "/media/hero-meeting.mp4", poster: "/media/sit-meeting.webp" }
+        { src: "/media/hero-street.mp4", poster: "/media/hero-street.webp" },
+        { src: "/media/hero-meeting.mp4", poster: "/media/hero-meeting.webp" }
       ];
       var activeHeroEnv = 0;
       var currentHeroSize = "13.5px";

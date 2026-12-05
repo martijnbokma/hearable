@@ -1,109 +1,110 @@
 {
   "outDir": "public/media",
   "style": "warm tungsten and natural evening light, rich espresso shadows (#100d0b), subtle amber and ember highlights (#d9480f), natural skin tones, editorial photography, unposed, real-world materials, no text, no logos, no watermark",
+  "license": "Video clips are real stock footage from Mixkit (mixkit.co), licensed under the Mixkit Stock Video Free License: free for commercial use, no attribution required. Posters are frames extracted from each clip with cwebp.",
   "slots": [
     {
       "id": "hero-vista",
-      "prompt": "Four friends having an animated conversation around a wooden restaurant table, viewed from the seat of a person reading captions on a tablet, warm evening bistro lighting, soft bokeh in background, 35mm, shallow depth of field",
+      "source": "mixkit.co/free-stock-video/friends-talking-in-the-cafe-43247",
       "aspect": "16:9",
       "file": "hero-vista.webp",
       "video": {
         "mode": "loop",
-        "motion": "subtle candlelight flicker and gentle natural movement of hands at the table",
+        "motion": "two friends chatting at a cafe table, ambient backdrop for the 'Busy cafe' hero scene",
         "file": "hero-vista.mp4"
       }
     },
     {
       "id": "hero-street",
-      "prompt": "Ken Burns variant of sit-onthego for the hero 'Busy street' scene",
+      "source": "mixkit.co/free-stock-video/street-with-people-walking-at-dusk-3428",
       "aspect": "16:9",
-      "file": "sit-onthego.webp",
+      "file": "hero-street.webp",
       "video": {
         "mode": "loop",
-        "motion": "seamless slow drift across the on-the-go coffee counter scene",
+        "motion": "pedestrians crossing a city street at dusk, ambient backdrop for the 'Busy street' hero scene",
         "file": "hero-street.mp4"
       }
     },
     {
       "id": "hero-meeting",
-      "prompt": "Ken Burns variant of sit-meeting for the hero 'Meeting room' scene",
+      "source": "mixkit.co/free-stock-video/office-meeting-261",
       "aspect": "16:9",
-      "file": "sit-meeting.webp",
+      "file": "hero-meeting.webp",
       "video": {
         "mode": "loop",
-        "motion": "seamless slow drift across the meeting table scene",
+        "motion": "four colleagues around a table with a laptop, ambient backdrop for the 'Meeting room' hero scene",
         "file": "hero-meeting.mp4"
       }
     },
     {
       "id": "steps-vista",
-      "prompt": "Over-the-shoulder view of a person at a wooden cafe table holding a smartphone to scan a screen across the table, warm afternoon window light, calm editorial composition, negative space in center",
+      "source": "mixkit.co/free-stock-video/smartphone-on-a-wooden-table-1796",
       "aspect": "16:9",
       "file": "steps-vista.webp",
       "video": {
         "mode": "once",
-        "motion": "gentle camera push-in toward the table as warm sunlight shifts across the wood",
+        "motion": "a hand reaching for a smartphone on a table, played once when the steps vista scrolls into view",
         "file": "steps-vista.mp4"
       }
     },
     {
       "id": "demo-vista",
-      "prompt": "Three people sitting around a small round table in a quiet sunlit living room, candid mid-conversation, warm neutral walls, soft depth of field, 50mm lens",
+      "source": "mixkit.co/free-stock-video/girls-talking-sitting-on-a-sofa-12119",
       "aspect": "16:9",
       "file": "demo-vista.webp"
     },
     {
       "id": "cta-vista",
-      "prompt": "Two people having a calm evening conversation across a dimly lit wooden table, warm amber lamp glow against deep espresso shadows, plenty of dark negative space in the center for white typography",
+      "source": "mixkit.co/free-stock-video/conversation-between-a-man-and-a-woman-at-a-bar-43992",
       "aspect": "16:9",
       "file": "cta-vista.webp",
       "video": {
         "mode": "loop",
-        "motion": "slow drift of warm ambient light across the table surface",
+        "motion": "two people talking at a bar counter in warm evening light, ambient drift behind the closing CTA",
         "file": "cta-vista.mp4"
       }
     },
     {
       "id": "sit-pub",
-      "prompt": "Small group of friends smiling and talking in a cozy neighborhood pub, warm amber pendant lights, one person speaking comfortably near their phone, candid 35mm photography",
+      "source": "mixkit.co/free-stock-video/two-men-chatting-in-a-restaurant-bar-329",
       "aspect": "4:3",
       "file": "sit-pub.webp",
       "video": {
         "mode": "hover",
-        "motion": "subtle ambient warmth and gentle movement in the background",
+        "motion": "two men chatting at a restaurant bar table",
         "file": "sit-pub.mp4"
       }
     },
     {
       "id": "sit-doctor",
-      "prompt": "Doctor and patient sitting calmly across a wooden desk in a bright modern consultation room, attentive conversation, soft daylight through blinds, warm neutral tones",
+      "source": "mixkit.co/free-stock-video/doctor-talking-to-his-patient-6573",
       "aspect": "4:3",
       "file": "sit-doctor.webp",
       "video": {
         "mode": "hover",
-        "motion": "soft natural daylight shifting gently across the desk",
+        "motion": "doctor consulting with a patient",
         "file": "sit-doctor.mp4"
       }
     },
     {
       "id": "sit-meeting",
-      "prompt": "Three colleagues around a compact wooden meeting table with notebooks and phones, engaged in a focused small-group discussion, soft natural office light",
+      "source": "mixkit.co/free-stock-video/three-women-meeting-916",
       "aspect": "4:3",
       "file": "sit-meeting.webp",
       "video": {
         "mode": "hover",
-        "motion": "subtle parallax drift across the meeting table",
+        "motion": "three colleagues talking in an open office space",
         "file": "sit-meeting.mp4"
       }
     },
     {
       "id": "sit-onthego",
-      "prompt": "Two people having a clear conversation at a bright wooden coffee counter, holding a smartphone between them, warm morning light, shallow depth of field",
+      "source": "mixkit.co/free-stock-video/people-walking-on-a-busy-city-street-6779",
       "aspect": "4:3",
       "file": "sit-onthego.webp",
       "video": {
         "mode": "hover",
-        "motion": "gentle steam rising from a coffee cup on the counter",
+        "motion": "soft-focus pedestrians on a busy city street",
         "file": "sit-onthego.mp4"
       }
     }
