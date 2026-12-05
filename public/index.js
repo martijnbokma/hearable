@@ -30,6 +30,7 @@
       turnsLabel: "turns",
       back: "Back",
       close: "Close",
+      menu: "Menu",
       navNew: "New conversation",
       navNewShort: "New room",
       invite: "Invite",
@@ -80,6 +81,7 @@
       turnsLabel: "beurten",
       back: "Terug",
       close: "Sluiten",
+      menu: "Menu",
       navNew: "Nieuw gesprek",
       navNewShort: "Nieuwe kamer",
       invite: "Uitnodigen",
@@ -546,6 +548,7 @@
     searchTimer = setTimeout(renderMeetingsList, 150);
   });
   document.getElementById("meetingsBtn").addEventListener("click", function () {
+    setMoreMenu(false);
     meetingsOverlay.classList.remove("hidden");
     showMeetingsList();
   });
@@ -553,6 +556,28 @@
     meetingsOverlay.classList.add("hidden");
   });
   meetingsBack.addEventListener("click", showMeetingsList);
+
+  var moreMenu = document.getElementById("moreMenu");
+  var moreMenuBtn = document.getElementById("moreMenuBtn");
+  function setMoreMenu(open) {
+    moreMenu.classList.toggle("is-open", open);
+    moreMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  moreMenuBtn.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    setMoreMenu(!moreMenu.classList.contains("is-open"));
+  });
+  document.addEventListener("click", function (ev) {
+    if (moreMenu.classList.contains("is-open") && ev.target instanceof Node && !moreMenu.contains(ev.target) && !moreMenuBtn.contains(ev.target)) {
+      setMoreMenu(false);
+    }
+  });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && moreMenu.classList.contains("is-open")) {
+      setMoreMenu(false);
+      moreMenuBtn.focus();
+    }
+  });
 
   var inviteSection = document.getElementById("inviteSection");
   var inviteBtn = document.getElementById("inviteBtn");
@@ -570,6 +595,7 @@
 
   function toggleInviteSection() {
     var willShow = inviteSection.classList.contains("hidden");
+    if (willShow) setMoreMenu(false);
     inviteSection.classList.toggle("hidden", !willShow);
     inviteBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
     inviteBtnMobile.setAttribute("aria-expanded", willShow ? "true" : "false");

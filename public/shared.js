@@ -700,8 +700,8 @@
             '</svg>' +
             '<span class="text-white font-semibold text-[15px] leading-none" data-i18n="talk">Talk</span>' +
           '</button>' +
-          '<form data-dock="quickForm" class="flex-1 min-w-[240px] flex items-center gap-2">' +
-            '<div class="flex-1 flex items-center gap-2.5 h-12 sm:h-[52px] rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-4 transition-colors">' +
+          '<form data-dock="quickForm" class="flex-1 min-w-full sm:min-w-[240px] flex items-center gap-2">' +
+            '<div class="flex-1 min-w-0 flex items-center gap-2.5 h-12 sm:h-[52px] rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-4 transition-colors">' +
               '<svg class="w-4 h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
               '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
               '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
