@@ -499,6 +499,7 @@
       engineServer: "Server AI",
       engineServerHint: "Streams in memory without storing audio.",
       engineWeb: "Standard",
+      contextWordsPlaceholder: "Extra words: names, terms…",
       invalidLink: "This link isn't valid. Ask for a new one.",
       invalidPin: "Invalid or missing PIN.",
       jumpLatest: "Jump to latest ↓",
@@ -528,6 +529,7 @@
       engineServer: "Server AI",
       engineServerHint: "Streamt in het geheugen zonder audio-opslag.",
       engineWeb: "Standaard",
+      contextWordsPlaceholder: "Extra woorden: namen, termen…",
       invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
       invalidPin: "Ongeldige of ontbrekende pincode.",
       jumpLatest: "Naar nieuwste ↓",
@@ -716,6 +718,9 @@
             '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
           '</div>' +
           '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-11 px-3.5 rounded-xl th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
+          '<input data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
+            ' class="hidden flex-1 min-w-[150px] h-11 px-3.5 rounded-xl th-elevated border th-border text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
+            ' data-i18n-placeholder="contextWordsPlaceholder">' +
           '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
             '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true">' +
               '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
@@ -769,6 +774,7 @@
       engineLocalBtn: q('engineLocal'),
       engineServerBtn: q('engineServer'),
       noisyBtn: q('noisyBtn'),
+      contextWordsEl: /** @type {HTMLInputElement} */ (q('contextWords')),
       engineHint: q('engineHint'),
       talkBtn: /** @type {HTMLButtonElement} */ (q('talkBtn')),
       stopBtn: q('stopBtn'),
@@ -1409,6 +1415,7 @@
     var engineLocalBtn = dom.engineLocalBtn;
     var engineServerBtn = dom.engineServerBtn;
     var noisyBtn = dom.noisyBtn;
+    var contextWordsEl = dom.contextWordsEl;
     var engineHint = dom.engineHint;
     var talkBtn = dom.talkBtn;
     var stopBtn = dom.stopBtn;
@@ -1446,6 +1453,42 @@
       noisyMode = localStorage.getItem('hearable_noisy') === '1';
     } catch (e) {}
 
+    var wordsLoadedKey = '';
+    function wordsStorageKey() {
+      var conn = options.getConn ? options.getConn() : null;
+      var info = conn && conn.getConnectionInfo ? conn.getConnectionInfo() : null;
+      return 'hearable_words' + (info && info.roomId ? '_' + info.roomId : '');
+    }
+    function hydrateWords() {
+      if (!contextWordsEl) return;
+      var key = wordsStorageKey();
+      if (key === wordsLoadedKey) return;
+      wordsLoadedKey = key;
+      try {
+        var saved = localStorage.getItem(key) || localStorage.getItem('hearable_words');
+        if (saved) contextWordsEl.value = saved;
+      } catch (e) {}
+    }
+    function customWords() {
+      if (!contextWordsEl) return [];
+      var seen = {};
+      return (contextWordsEl.value || '').split(',').map(function (w) { return w.trim(); }).filter(function (w) {
+        var key = w.toLowerCase();
+        if (!w || seen[key]) return false;
+        seen[key] = true;
+        return true;
+      }).slice(0, 20);
+    }
+    if (contextWordsEl) {
+      contextWordsEl.addEventListener('input', function () {
+        try { localStorage.setItem(wordsStorageKey(), contextWordsEl.value); } catch (e) {}
+      });
+      contextWordsEl.addEventListener('change', function () {
+        if (listening && engine === 'server' && serverStt) serverStt.updateConfig();
+      });
+    }
+    hydrateWords();
+
     function applyNoisyUi() {
       if (!noisyBtn) return;
       var showNoisy = engine === 'server' || engine === 'local';
@@ -1481,6 +1524,9 @@
           : (t.engineLocalHint || '');
       } else {
         engineHint.classList.add('hidden');
+      }
+      if (contextWordsEl) {
+        contextWordsEl.classList.toggle('hidden', !(isLocal || isServer));
       }
       applyNoisyUi();
       if (!SpeechRecognition && isWeb) {
@@ -1548,7 +1594,11 @@
     }
     function getContextNames() {
       var own = speakerName();
-      var list = participantOrder.filter(function (n) { return n !== own; });
+      var list = customWords().filter(function (w) { return w !== own; });
+      for (var i = 0; i < participantOrder.length; i++) {
+        var n = participantOrder[i];
+        if (n !== own && list.indexOf(n) === -1) list.push(n);
+      }
       list.unshift(own);
       return list.slice(0, 24);
     }
@@ -1676,6 +1726,7 @@
     return {
       noteParticipant: noteParticipant,
       onConnOpen: function () {
+        hydrateWords();
         pinBox.classList.add('hidden');
         if (connDot) {
           connDot.classList.remove('bg-slate-500');
