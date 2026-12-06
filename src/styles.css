@@ -501,8 +501,8 @@ p {
 .cnl-line {
   display: block;
   overflow: hidden;
-  padding: 0 0.05em 0.1em;
-  margin-bottom: -0.1em;
+  padding: 0 0.05em 0.24em;
+  margin-bottom: -0.24em;
 }
 
 .cnl-line-in {
