@@ -3,6 +3,9 @@
     en: {
       title: "Live transcript",
       stageSubtitle: "Large, high-contrast captions, updated as people speak",
+      skipTranscript: "Skip to transcript",
+      textSizeGroup: "Transcript text size",
+      langGroup: "Interface language",
       scanHint: "Scan to join as a speaker",
       emptyTitle: "You're the first one here.",
       emptyHint: "Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.",
@@ -83,6 +86,9 @@
       back: "Terug",
       close: "Sluiten",
       menu: "Menu",
+      skipTranscript: "Ga naar transcript",
+      textSizeGroup: "Tekstgrootte transcript",
+      langGroup: "Interfacetaal",
       navNew: "Nieuw gesprek",
       navNewShort: "Nieuwe kamer",
       invite: "Uitnodigen",
@@ -492,6 +498,7 @@
     meetingsBack.classList.remove("hidden");
     meetingDetail.classList.remove("hidden");
     meetingDetail.innerHTML = "";
+    meetingsBack.focus();
 
     var topBar = document.createElement("div");
     topBar.className = "flex flex-wrap items-center justify-between gap-2";
@@ -556,15 +563,30 @@
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = setTimeout(renderMeetingsList, 150);
   });
-  document.getElementById("meetingsBtn").addEventListener("click", function () {
+  var meetingsBtn = document.getElementById("meetingsBtn");
+  var meetingsCloseBtn = document.getElementById("meetingsClose");
+  var appEl = document.getElementById("app");
+
+  function openMeetings() {
     setMoreMenu(false);
     meetingsOverlay.classList.remove("hidden");
+    appEl.inert = true;
     showMeetingsList();
-  });
-  document.getElementById("meetingsClose").addEventListener("click", function () {
+    meetingsCloseBtn.focus();
+  }
+
+  function closeMeetings() {
     meetingsOverlay.classList.add("hidden");
+    appEl.inert = false;
+    meetingsBtn.focus();
+  }
+
+  meetingsBtn.addEventListener("click", openMeetings);
+  meetingsCloseBtn.addEventListener("click", closeMeetings);
+  meetingsBack.addEventListener("click", function () {
+    showMeetingsList();
+    meetingsSearch.focus();
   });
-  meetingsBack.addEventListener("click", showMeetingsList);
 
   var moreMenu = document.getElementById("moreMenu");
   var moreMenuBtn = document.getElementById("moreMenuBtn");
@@ -582,7 +604,10 @@
     }
   });
   document.addEventListener("keydown", function (ev) {
-    if (ev.key === "Escape" && moreMenu.classList.contains("is-open")) {
+    if (ev.key !== "Escape") return;
+    if (!meetingsOverlay.classList.contains("hidden")) {
+      closeMeetings();
+    } else if (moreMenu.classList.contains("is-open")) {
       setMoreMenu(false);
       moreMenuBtn.focus();
     }

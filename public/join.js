@@ -39,6 +39,13 @@
       var pinInput = document.getElementById("pinInput");
       var joinError = document.getElementById("joinError");
 
+      [roomInput, pinInput].forEach(function (el) {
+        el.addEventListener("input", function () {
+          el.removeAttribute("aria-invalid");
+          joinError.classList.add("hidden");
+        });
+      });
+
       document.getElementById("joinForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         var rawRoom = /** @type {HTMLInputElement} */ (roomInput).value.trim();
@@ -52,8 +59,13 @@
           }
         } catch (e) { }
 
-        if (!/^[A-Za-z0-9_-]{6,64}$/.test(roomId) || !/^\d{4}$/.test(pin)) {
+        var roomOk = /^[A-Za-z0-9_-]{6,64}$/.test(roomId);
+        var pinOk = /^\d{4}$/.test(pin);
+        roomInput.setAttribute("aria-invalid", roomOk ? "false" : "true");
+        pinInput.setAttribute("aria-invalid", pinOk ? "false" : "true");
+        if (!roomOk || !pinOk) {
           joinError.classList.remove("hidden");
+          (roomOk ? pinInput : roomInput).focus();
           return;
         }
         joinError.classList.add("hidden");

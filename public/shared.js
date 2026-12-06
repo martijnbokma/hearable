@@ -499,6 +499,7 @@
       engineServer: "Server AI",
       engineServerHint: "Streams in memory without storing audio.",
       engineWeb: "Standard",
+      contextWordsLabel: "Extra context words",
       contextWordsPlaceholder: "Extra words: names, terms…",
       invalidLink: "This link isn't valid. Ask for a new one.",
       invalidPin: "Invalid or missing PIN.",
@@ -529,6 +530,7 @@
       engineServer: "Server AI",
       engineServerHint: "Streamt in het geheugen zonder audio-opslag.",
       engineWeb: "Standaard",
+      contextWordsLabel: "Extra contextwoorden",
       contextWordsPlaceholder: "Extra woorden: namen, termen…",
       invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
       invalidPin: "Ongeldige of ontbrekende pincode.",
@@ -697,18 +699,18 @@
   function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
       '<div data-dock="idle" class="flex flex-col gap-2.5 w-full">' +
-        '<div data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
+        '<form data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
           '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
           '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
             ' class="flex-1 th-input rounded-xl px-4 py-2 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
             ' data-i18n-placeholder="pinPlaceholder">' +
-          '<button data-dock="pinBtn" type="button" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
-        '</div>' +
+          '<button data-dock="pinBtn" type="submit" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+        '</form>' +
         '<div class="flex flex-wrap items-center gap-2">' +
           '<div class="flex items-center flex-1 sm:flex-none min-w-[116px] h-11 px-3 rounded-xl th-elevated border th-border focus-within:border-[var(--accent-text)] transition-colors">' +
             '<svg class="w-4 h-4 mr-2 th-accent-text flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
             '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
-            '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done"' +
+            '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done" aria-describedby="dockNameError"' +
               ' class="w-full sm:w-36 bg-transparent text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
               ' data-i18n-placeholder="namePlaceholder">' +
           '</div>' +
@@ -718,7 +720,8 @@
             '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
           '</div>' +
           '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-11 px-3.5 rounded-xl th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
-          '<input data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
+          '<label for="dockContextWords" class="sr-only" data-i18n="contextWordsLabel">Extra context words</label>' +
+          '<input id="dockContextWords" data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
             ' class="hidden flex-1 min-w-[150px] h-11 px-3.5 rounded-xl th-elevated border th-border text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
             ' data-i18n-placeholder="contextWordsPlaceholder">' +
           '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
@@ -743,8 +746,8 @@
         '</div>' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-4 empty:hidden">' +
           '<p data-dock="engineHint" class="hidden th-text-muted" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
-          '<p data-dock="nameError" role="alert" aria-live="polite" class="hidden th-danger-text font-medium" data-i18n="nameError">Please type your name first.</p>' +
-          '<p data-dock="status" role="status" aria-live="polite" class="th-text-muted ml-auto"></p>' +
+          '<p id="dockNameError" data-dock="nameError" role="alert" class="hidden th-danger-text font-medium" data-i18n="nameError">Please type your name first.</p>' +
+          '<p data-dock="status" role="status" class="th-text-muted ml-auto"></p>' +
         '</div>' +
       '</div>' +
       '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-2">' +
@@ -1431,13 +1434,16 @@
       if (savedName) nameInput.value = savedName;
     } catch (e) {}
     nameInput.addEventListener('input', function () {
+      nameInput.removeAttribute('aria-invalid');
+      nameError.classList.add('hidden');
       try { localStorage.setItem('hearable_name', nameInput.value.trim()); } catch (e) {}
     });
 
     if (options.initialPin) pinInput.value = options.initialPin;
     if (options.showPinBox) pinBox.classList.remove('hidden');
 
-    pinBtn.addEventListener('click', function () {
+    pinBox.addEventListener('submit', function (ev) {
+      ev.preventDefault();
       if (options.onPinSubmit) options.onPinSubmit(pinInput.value.trim());
     });
 
@@ -1628,9 +1634,15 @@
 
     function setListening(on) {
       listening = on;
+      var focused = document.activeElement;
       idleEl.classList.toggle('hidden', on);
       liveEl.classList.toggle('hidden', !on);
       nameInput.disabled = on;
+      if (on && focused && idleEl.contains(focused)) {
+        stopBtn.focus();
+      } else if (!on && focused && liveEl.contains(focused)) {
+        talkBtn.focus();
+      }
       if (timerInterval) {
         clearInterval(timerInterval);
         timerInterval = null;
@@ -1670,7 +1682,9 @@
     talkBtn.addEventListener('click', function () {
       var t = getDict();
       if (requireName && !nameInput.value.trim()) {
+        nameInput.setAttribute('aria-invalid', 'true');
         nameError.classList.remove('hidden');
+        nameInput.focus();
         return;
       }
       nameError.classList.add('hidden');
@@ -1695,6 +1709,7 @@
       quickForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
         if (requireName && !nameInput.value.trim()) {
+          nameInput.setAttribute('aria-invalid', 'true');
           nameError.classList.remove('hidden');
           nameInput.focus();
           return;

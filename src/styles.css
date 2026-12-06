@@ -588,6 +588,33 @@ p {
   background: linear-gradient(180deg, rgba(16, 13, 11, 0.22) 0%, rgba(16, 13, 11, 0.62) 100%);
 }
 
+.cnl-video-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #f8f5f0;
+  background: rgba(16, 13, 11, 0.55);
+  border: 1px solid rgba(248, 245, 240, 0.3);
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+.cnl-video-toggle:hover {
+  background: rgba(16, 13, 11, 0.78);
+}
+
+.cnl-video-toggle:focus-visible {
+  outline: 2px solid var(--cnl-agent);
+  outline-offset: 2px;
+}
+
 /* Scenario Chips inside Vista */
 .cnl-chip {
   display: inline-flex;
@@ -705,13 +732,16 @@ p {
   padding: 1.5rem;
   opacity: 0;
   transform: translateY(14px) scale(0.98);
-  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
+  visibility: hidden;
+  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out), visibility 0s 0.55s;
   pointer-events: none;
 }
 
 .cnl-stage-card.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
+  visibility: visible;
+  transition: opacity 0.55s var(--ease-out), transform 0.55s var(--ease-out);
   pointer-events: auto;
 }
 

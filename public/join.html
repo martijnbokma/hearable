@@ -54,22 +54,22 @@
       </div>
 
       <div class="th-surface border th-border rounded-2xl p-6 space-y-4">
-        <form id="joinForm" class="space-y-4">
+        <form id="joinForm" class="space-y-4" novalidate>
           <div class="space-y-2">
             <label for="roomInput" class="block text-xs font-medium th-text-secondary" data-i18n="roomLabel">Kamercode
               of uitnodigingslink</label>
-            <input id="roomInput" type="text" required autofocus
+            <input id="roomInput" type="text" required autofocus aria-describedby="joinError"
               class="w-full th-input rounded-lg px-4 py-3 text-base outline-none hr-focus"
               data-i18n-placeholder="roomPlaceholder">
           </div>
           <div class="space-y-2">
             <label for="pinInput" class="block text-xs font-medium th-text-secondary" data-i18n="pinLabel">4-cijferige
               pincode</label>
-            <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required
+            <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required aria-describedby="joinError"
               class="w-full th-input rounded-lg px-4 py-3 text-base hr-mono tabular-nums tracking-[0.25em] text-center outline-none hr-focus"
               data-i18n-placeholder="pinPlaceholder">
           </div>
-          <p id="joinError" role="alert" aria-live="polite" class="hidden th-danger-text text-xs font-medium"
+          <p id="joinError" role="alert" class="hidden th-danger-text text-xs font-medium"
             data-i18n="joinError">Vul een geldige kamercode en 4-cijferige pincode in</p>
           <button type="submit"
             class="cursor-pointer w-full h-12 rounded-lg hr-btn-primary font-medium active:scale-[0.98] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100"
