@@ -2,7 +2,7 @@
       var I18N = Hearable.withBaseI18n({
         en: {
           metaTitle: "Hearable · live captions for everyone at the table",
-          metaDesc: "Hearable turns every speaker's own phone into live, color-coded captions. No app, no account, no audio storage.",
+          metaDesc: "Hearable turns every speaker’s own phone into live, color-coded captions. No app, no account, no audio storage.",
           skipLink: "Skip to main content",
           navHow: "How it works",
           navDemo: "Live demo",
@@ -21,7 +21,7 @@
           heroTitlePre: "Never feel",
           heroTitleEm: "left out",
           heroTitle2: "when the room gets loud.",
-          heroSub: "In a busy café, on the street, or in a full meeting, deaf and hard-of-hearing people hear less and less. Hearable turns every speaker's own phone into live, color-coded captions.",
+          heroSub: "In a busy café, on the street, or in a full meeting, deaf and hard-of-hearing people hear less and less. Hearable turns every speaker’s own phone into live, color-coded captions.",
           heroBen1Title: "Follow every joke and nuance",
           heroBen1Sub: "In busy cafés, on noisy streets, or in loud meeting rooms.",
           heroBen2Title: "See who says what at a glance",
@@ -92,11 +92,11 @@
           step2MockAi: "Local AI",
           step3Kicker: "03 · The transcript",
           step3Title: "Read every turn by speaker",
-          step3Body: "Every sentence appears live on your screen with the speaker's name and color. Adjust the text size with A+ or save the transcript locally.",
+          step3Body: "Every sentence appears live on your screen with the speaker’s name and color. Adjust the text size with A+ or save the transcript locally.",
           step3Tag1: "Speaker colors",
           step3Tag2: "A+ text size",
           step3Mock1: "What time should we meet?",
-          step3Mock2: "At two o'clock by the entrance",
+          step3Mock2: "At two o’clock by the entrance",
           step3Footer: "2 speakers · save locally",
           callKicker: "Listen in",
           callTitle: "Every speaker visible, even when the table moves fast",
@@ -125,9 +125,9 @@
           diffRightTitle: "Own phone per speaker",
           diffRightMeta: "separated · named",
           diffRightBadge: "3 signals",
-          diffBubble1: "Let's push the deadline back one week.",
+          diffBubble1: "Let’s push the deadline back one week.",
           diffBubble2: "Works for me, if review lands by Thursday.",
-          diffBubble3: "I'll schedule it right now.",
+          diffBubble3: "I’ll schedule it right now.",
           bento1Kicker: "02 · Privacy",
           feat2Title: "Privacy without audio storage",
           bento1Sub: "Nothing leaves the room.",
@@ -175,11 +175,11 @@
           sitBarrierLbl: "The barrier:",
           sitSolutionLbl: "With Hearable:",
           sit1Title: "Around the dinner table or at a party",
-          sit1Barrier: "Groups talk over each other and switch speakers fast. Hearing aids amplify background chatter too, leaving you on the sidelines hearing \"I'll tell you later\".",
+          sit1Barrier: "Groups talk over each other and switch speakers fast. Hearing aids amplify background chatter too, leaving you on the sidelines hearing “I’ll tell you later”.",
           sit1Body: "Everyone speaks close to their own phone. Each turn appears with name and color, so you follow jokes and rapid shifts live.",
           sit2Title: "On the move, in dim light, or walking",
           sit2Barrier: "Many hard-of-hearing people rely on lipreading. Wind, backlighting, dim restaurants, or walking side by side take that visual support away immediately.",
-          sit2Body: "A short link is enough to read along on your own screen, even when you cannot see each other's faces.",
+          sit2Body: "A short link is enough to read along on your own screen, even when you cannot see each other’s faces.",
           sit3Title: "At the doctor, pharmacy, or advisor",
           sit3Barrier: "Noisy waiting rooms, screens, or rushed explanations mean important details about diagnoses, dosages, or next steps get missed.",
           sit3Body: "Start a PIN-protected room, read every detail live, and save the transcript locally on your own device afterward.",
@@ -215,7 +215,7 @@
           faq2Q: "Does Hearable store audio or conversations on a server?",
           faq2A: "No. The server only relays text turns within the active room and never stores audio. As the host, you can save a transcript locally on your own device.",
           faq3Q: "What is the difference between Standard and Local AI?",
-          faq3A: "Standard uses your browser's built-in speech recognition and starts immediately. Local AI runs a Whisper model directly in your browser so audio never leaves your device.",
+          faq3A: "Standard uses your browser’s built-in speech recognition and starts immediately. Local AI runs a Whisper model directly in your browser so audio never leaves your device.",
           faq4Q: "How does it work in a noisy pub or crowded restaurant?",
           faq4A: "Because each speaker talks close to their own phone, every microphone picks up that one voice clearly instead of background noise around a single shared device.",
           faq5Q: "Can I review the conversation later and resize the text?",
@@ -223,7 +223,7 @@
           faq6Q: "Does Hearable also work for deaf sign language users?",
           faq6A: "Hearable transcribes spoken Dutch and English into text. That can help in brief everyday chats with hearing people, but for deaf individuals whose primary language is sign language, live captions do not replace a qualified sign language interpreter.",
           footerTicker: "// HEARABLE RELAY · NO AUDIO STORAGE · PRIVATE PIN ROOM · STANDARD & LOCAL AI · EN & NL · OPEN SOURCE",
-          footerHeadlinePre: "Live speech, captioned with care, so conversations aren't something you have to",
+          footerHeadlinePre: "Live speech, captioned with care, so conversations aren’t something you have to",
           footerHeadlineEm: "catch up to",
           footerMission: "A real-time speech relay for hard-of-hearing people and everyone at the table. Every voice appears on your screen by name and color.",
           footerPillAudio: "No audio storage",
@@ -402,7 +402,7 @@
           compRow4No: "Geen toegangscontrole",
           audKicker: "Voor wie en wanneer",
           audTitle: "Voor slechthorenden en iedereen die met hen praat",
-          audBody: "Hearable is ontworpen voor mensen die slechthorend of doof zijn en zelf een gesprek willen leiden vanaf hun telefoon, tablet of laptop. Familieleden, vrienden, collega's en zorgverleners doen binnen enkele seconden mee vanaf hun eigen toestel.",
+          audBody: "Hearable is ontworpen voor mensen die slechthorend of doof zijn en zelf een gesprek willen leiden vanaf hun telefoon, tablet of laptop. Familieleden, vrienden, collega’s en zorgverleners doen binnen enkele seconden mee vanaf hun eigen toestel.",
           audStat: "In Nederland leven naar schatting 1,5 miljoen mensen met een gehoorbeperking. Het probleem zit zelden alleen in volume, maar in achtergrondruis, spreektempo en momenten waarop liplezen wegvalt.",
           role1Title: "Voor jou als luisteraar (gespreksleider)",
           role1Body: "Houd regie over tekstgrootte, kamerslot en lokaal opgeslagen gespreksverslagen.",
@@ -415,7 +415,7 @@
           sitBarrierLbl: "De drempel:",
           sitSolutionLbl: "Met Hearable:",
           sit1Title: "Aan de eettafel, borrel of verjaardag",
-          sit1Barrier: "Groepen praten door elkaar en wisselen snel van spreker. Hoortoestellen versterken het geroezemoes mee, waardoor je toeschouwer wordt en te horen krijgt: \"ik vertel het straks wel\".",
+          sit1Barrier: "Groepen praten door elkaar en wisselen snel van spreker. Hoortoestellen versterken het geroezemoes mee, waardoor je toeschouwer wordt en te horen krijgt: “ik vertel het straks wel”.",
           sit1Body: "Iedereen praat dicht bij de eigen telefoon. Elke beurt verschijnt met naam en kleur, zodat je grappen en wisselingen live volgt.",
           sit2Title: "Onderweg, in het donker of bij het wandelen",
           sit2Barrier: "Veel slechthorenden leunen op liplezen. Bij wind, tegenlicht, in een schemerig restaurant of naast elkaar lopend valt die visuele steun direct weg.",
@@ -430,7 +430,7 @@
           sit4Note: "Tip: bewaar /new op je startscherm om aan een balie binnen enkele seconden een kamer te openen.",
           sit5Title: "Overleg op werk of studie",
           sit5Barrier: "In kantoortuinen en snelle overleggen kost continu gaten invullen extreme energie (luistermoeheid), wat vaak leidt tot beleefd ja-knikken en meelachen.",
-          sit5Body: "Collega's scannen binnen seconden mee, jij vergrendelt de kamer zodra iedereen binnen is en houdt de regie zonder uitputting.",
+          sit5Body: "Collega’s scannen binnen seconden mee, jij vergrendelt de kamer zodra iedereen binnen is en houdt de regie zonder uitputting.",
           sit6Badge: "Eerlijk over grenzen",
           sit6Title: "Gesproken taal vs. gebarentaal",
           sit6Barrier: "Niet iedereen communiceert primair in gesproken taal. In Nederland gebruiken circa 30.000 dove mensen Nederlandse Gebarentaal (NGT) als moedertaal.",
@@ -486,28 +486,28 @@
         nl: [
           {
             alert: "Vier mensen praten door elkaar in een druk restaurant. Normale apps mengen alles tot één tekstblok.",
-            voice: "\"Zullen we het voorgerecht delen?\"",
+            voice: "“Zullen we het voorgerecht delen?”",
             s1: "Sanne", l1: "Zullen we eerst het voorgerecht delen en daarna kijken wat iedereen wil?",
             s2: "Mark", l2: "Goed idee. Ik neem het brood met aioli, en voor mij een spa rood.",
             s4: "Lisa", l4: "Voor mij graag de gegrilde groenten als hoofdgerecht!"
           },
           {
             alert: "In de spreekkamer wil je geen enkel medisch detail missen terwijl arts en begeleider praten.",
-            voice: "\"We houden deze dosering zes weken aan.\"",
+            voice: "“We houden deze dosering zes weken aan.”",
             s1: "Dr. De Vries", l1: "De bloeddruk is netjes gedaald. We houden deze dosering nog zes weken aan.",
             s2: "Lotte", l2: "Moet mijn vader volgende keer opnieuw bloed laten prikken?",
             s4: "Dr. De Vries", l4: "Een week voor de controleafspraak graag."
           },
           {
             alert: "Een snel projectoverleg zonder ondertiteling of zaalmicrofoon.",
-            voice: "\"Ik pak de mobiele weergave op.\"",
+            voice: "“Ik pak de mobiele weergave op.”",
             s1: "Bram", l1: "Als we het ontwerp vrijdag afronden, kan het team maandag testen.",
             s2: "Noor", l2: "Ik pak de mobiele weergave op, dan lopen we maandag alles door.",
             s4: "Koen", l4: "Top, ik laat de kamer open zodat Tessa ook kan aansluiten."
           },
           {
             alert: "In een drukke kroeg met muziek om je heen praat iedereen dicht bij zijn eigen telefoon.",
-            voice: "\"Ik lees alles moeiteloos mee!\"",
+            voice: "“Ik lees alles moeiteloos mee!”",
             s1: "Sanne", l1: "Wat willen jullie drinken? Ik loop zo even naar de bar.",
             s2: "Jij", l2: "Doe mij maar een spa rood! Fijn dat ik zo gewoon mee kan praten.",
             s4: "Mark", l4: "Ik loop wel met je mee, Sanne!"
@@ -516,31 +516,31 @@
         en: [
           {
             alert: "Four people talking over each other at dinner. Standard apps merge every voice into one block.",
-            voice: "\"Shall we share the starter first?\"",
+            voice: "“Shall we share the starter first?”",
             s1: "Sanne", l1: "Shall we share the starter first and see what everyone wants next?",
-            s2: "Mark", l2: "Sounds good. I'll have the bread with aioli, and sparkling water for me.",
-            s4: "Lisa", l4: "I'd love the grilled vegetables for the main course!"
+            s2: "Mark", l2: "Sounds good. I’ll have the bread with aioli, and sparkling water for me.",
+            s4: "Lisa", l4: "I’d love the grilled vegetables for the main course!"
           },
           {
             alert: "During a medical visit, you do not want to miss a single detail between doctor and family.",
-            voice: "\"Let's keep this dosage for six weeks.\"",
-            s1: "Dr. De Vries", l1: "Blood pressure looks steady. Let's keep this dosage for another six weeks.",
+            voice: "“Let’s keep this dosage for six weeks.”",
+            s1: "Dr. De Vries", l1: "Blood pressure looks steady. Let’s keep this dosage for another six weeks.",
             s2: "Lotte", l2: "Does my dad need a new blood test before the next visit?",
             s4: "Dr. De Vries", l4: "About a week before the follow-up visit."
           },
           {
             alert: "A quick team check-in in a room with no captioning or shared microphones.",
-            voice: "\"I'll handle the mobile layout.\"",
+            voice: "“I’ll handle the mobile layout.”",
             s1: "Bram", l1: "If we wrap up the design on Friday, the team can test on Monday.",
-            s2: "Noor", l2: "I'll handle the mobile layout so we can review everything Monday.",
-            s4: "Koen", l4: "Great, I'll leave the room unlocked so Tessa can still join."
+            s2: "Noor", l2: "I’ll handle the mobile layout so we can review everything Monday.",
+            s4: "Koen", l4: "Great, I’ll leave the room unlocked so Tessa can still join."
           },
           {
             alert: "In a noisy pub with music playing, everyone speaks close to their own phone.",
-            voice: "\"I can follow everything clearly!\"",
-            s1: "Sanne", l1: "What would everyone like to drink? I'm heading to the bar.",
+            voice: "“I can follow everything clearly!”",
+            s1: "Sanne", l1: "What would everyone like to drink? I’m heading to the bar.",
             s2: "You", l2: "Sparkling water for me! Great that I can join right in like this.",
-            s4: "Mark", l4: "I'll come help you carry them, Sanne!"
+            s4: "Mark", l4: "I’ll come help you carry them, Sanne!"
           }
         ]
       };
@@ -553,10 +553,10 @@
           { who: "Sanne", c: "#0f7c6e", text: "Top, ik stuur het adres van het café ook nog even door." }
         ],
         en: [
-          { who: "Sanne", c: "#0f7c6e", text: "Shall we meet on Saturday at two o'clock by the museum entrance?" },
-          { who: "Mark", c: "#c2410c", text: "Sounds good, I'll bring the passes. Should we grab a coffee afterward?" },
+          { who: "Sanne", c: "#0f7c6e", text: "Shall we meet on Saturday at two o’clock by the museum entrance?" },
+          { who: "Mark", c: "#c2410c", text: "Sounds good, I’ll bring the passes. Should we grab a coffee afterward?" },
           { who: "You", c: "#6d28d9", text: "Yes please, I can follow everything right away." },
-          { who: "Sanne", c: "#0f7c6e", text: "Great, I'll share the cafe address as well." }
+          { who: "Sanne", c: "#0f7c6e", text: "Great, I’ll share the cafe address as well." }
         ]
       };
 
@@ -745,10 +745,10 @@
             exclusion: "De halve tafel lacht. Jij hoorde wel het gelach, maar niet de grap zelf.",
             live: "En toen stond hij daar ineens in de deuropening, kletsnat",
             fragments: [
-              { t: "\"...en toen liepen we ALLEMAAL...\"", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
+              { t: "“…en toen liepen we ALLEMAAL…”", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
               { t: "hahaha, niet waar!", x: "56%", y: "10%", blur: 1.8, op: 0.42, size: 12.5, delay: "-2.4s" },
-              { t: "\"...sorry, wat zei je?...\"", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
-              { t: "\"...je had erbij moeten zijn...\"", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
+              { t: "“…sorry, wat zei je?…”", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
+              { t: "“…je had erbij moeten zijn…”", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
             ],
             lines: [
               { name: "Sanne", color: "#0f7c6e", time: "0:12", text: "Mijn broer komt dus zeiknat binnenlopen, dwars door die regenbui gefietst." },
@@ -762,10 +762,10 @@
             exclusion: "Door verkeer en wind mis je de helft. Je loopt mee, maar kunt niet echt meedoen.",
             live: "De tram staat weer vast bij de brug, laten we via de markt lopen",
             fragments: [
-              { t: "\"...PAS OP DAAR...\"", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
-              { t: "\"...zie je op de hoek!...\"", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
-              { t: "\"sorry, WAT ZEI JE?\"", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
-              { t: "\"...wat een herrie vandaag...\"", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
+              { t: "“…PAS OP DAAR…”", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
+              { t: "“…zie je op de hoek!…”", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
+              { t: "“sorry, WAT ZEI JE?”", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
+              { t: "“…wat een herrie vandaag…”", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
             ],
             lines: [
               { name: "Sanne", color: "#0f7c6e", time: "0:07", text: "De tram staat vast bij de brug, laten we binnendoor via de markt lopen." },
@@ -779,10 +779,10 @@
             exclusion: "Het overleg gaat door terwijl jij de draad kwijtraakt. Op tijd reageren lukt steeds minder.",
             live: "De nieuwe cijfers zijn binnen en de klanttevredenheid blijft hoog",
             fragments: [
-              { t: "\"...dus de planning van...\"", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
-              { t: "\"...komen we op terug\"", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
-              { t: "\"ziet iedereen mijn scherm?\"", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
-              { t: "\"...ik pak dat punt op...\"", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
+              { t: "“…dus de planning van…”", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
+              { t: "“…komen we op terug”", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
+              { t: "“ziet iedereen mijn scherm?”", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
+              { t: "“…ik pak dat punt op…”", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
             ],
             lines: [
               { name: "Sanne", color: "#0f7c6e", time: "0:04", text: "De nieuwe cijfers zijn binnen en we liggen precies op schema." },
@@ -798,14 +798,14 @@
             exclusion: "Half the table is laughing. You caught the laugh, not the line that caused it.",
             live: "And then he just stood there in the doorway, soaking wet",
             fragments: [
-              { t: "\"...anyway so we ALL just...\"", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
+              { t: "“…anyway so we ALL just…”", x: "4%", y: "14%", blur: 2.5, op: 0.36, size: 12, delay: "0s" },
               { t: "hahaha, no way!", x: "56%", y: "10%", blur: 1.8, op: 0.42, size: 12.5, delay: "-2.4s" },
-              { t: "\"...sorry, what did you say?...\"", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
-              { t: "\"...you had to be there...\"", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
+              { t: "“…sorry, what did you say?…”", x: "10%", y: "62%", blur: 2.2, op: 0.3, size: 11.5, delay: "-4.1s" },
+              { t: "“…you had to be there…”", x: "58%", y: "58%", blur: 3, op: 0.25, size: 11.5, delay: "-1.2s" }
             ],
             lines: [
               { name: "Sanne", color: "#0f7c6e", time: "0:12", text: "So my brother turns up at the door completely soaked, biked straight through the storm." },
-              { name: "Mark", color: "#c2410c", time: "0:19", text: "No way. And he still ordered the biggest coffee on the menu, didn't he." },
+              { name: "Mark", color: "#c2410c", time: "0:19", text: "No way. And he still ordered the biggest coffee on the menu, didn’t he." },
               { name: "Lisa", color: "#6d28d9", time: "0:26", text: "He did. Then he asked whether we had already ordered his usual." }
             ]
           },
@@ -813,15 +813,15 @@
             db: "88",
             scene: "Rozengracht · traffic + crowd",
             exclusion: "Traffic and wind steal half the conversation. You walk together, yet cannot join in.",
-            live: "The tram is stuck at the bridge again, let's cut through the market",
+            live: "The tram is stuck at the bridge again, let’s cut through the market",
             fragments: [
-              { t: "\"...WATCH OUT...\"", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
-              { t: "\"...meet me at the corner!...\"", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
-              { t: "\"sorry, WHAT DID YOU SAY?\"", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
-              { t: "\"...traffic is loud today...\"", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
+              { t: "“…WATCH OUT…”", x: "6%", y: "12%", blur: 2, op: 0.38, size: 12.5, delay: "-1.4s" },
+              { t: "“…meet me at the corner!…”", x: "55%", y: "14%", blur: 2.5, op: 0.34, size: 12, delay: "-3.2s" },
+              { t: "“sorry, WHAT DID YOU SAY?”", x: "10%", y: "60%", blur: 2.8, op: 0.28, size: 11.5, delay: "-0.6s" },
+              { t: "“…traffic is loud today…”", x: "56%", y: "56%", blur: 3.2, op: 0.24, size: 11.5, delay: "-4.6s" }
             ],
             lines: [
-              { name: "Sanne", color: "#0f7c6e", time: "0:07", text: "The tram is stuck at the bridge again, let's cut through the market instead." },
+              { name: "Sanne", color: "#0f7c6e", time: "0:07", text: "The tram is stuck at the bridge again, let’s cut through the market instead." },
               { name: "Mark", color: "#c2410c", time: "0:13", text: "Fine by me, though we are already a bit late for the reservation." },
               { name: "Lisa", color: "#6d28d9", time: "0:18", text: "Then we walk faster. It is two blocks, not a marathon." }
             ]
@@ -832,10 +832,10 @@
             exclusion: "The meeting moves on while you lose the thread. Joining in gets harder and harder.",
             live: "The Q3 numbers are in and retention held at ninety-one percent",
             fragments: [
-              { t: "\"...so the Q3 numbers...\"", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
-              { t: "\"...circle back on that\"", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
-              { t: "\"can everyone see my screen?\"", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
-              { t: "\"...I'll take that action...\"", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
+              { t: "“…so the Q3 numbers…”", x: "5%", y: "14%", blur: 2.2, op: 0.34, size: 12, delay: "-2.2s" },
+              { t: "“…circle back on that”", x: "56%", y: "11%", blur: 2, op: 0.38, size: 12, delay: "-0.9s" },
+              { t: "“can everyone see my screen?”", x: "9%", y: "60%", blur: 2.6, op: 0.28, size: 11.5, delay: "-3.8s" },
+              { t: "“…I’ll take that action…”", x: "57%", y: "57%", blur: 3, op: 0.24, size: 11.5, delay: "-5.1s" }
             ],
             lines: [
               { name: "Sanne", color: "#0f7c6e", time: "0:04", text: "The Q3 numbers are in and retention held at ninety-one percent." },

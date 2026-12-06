@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=__ASSET_V__">
   <script src="/shared.js"></script>
@@ -26,7 +26,7 @@
 
 <body class="th-bg th-text min-h-screen">
 
-  <p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn't valid. Ask for a new one.</p>
+  <p id="invalidMsg" class="hidden th-danger-text text-center p-6 m-auto max-w-sm" data-i18n="invalidLink">This link isn’t valid. Ask for a new one.</p>
 
   <div id="app" class="hr-room-page">
     <div class="hr-room-shell">
@@ -275,7 +275,7 @@
         <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth">
           <!-- EMPTY STATE -->
           <div id="empty" class="hr-room-empty">
-            <h2 class="hr-serif text-[26px] sm:text-[38px] leading-[1.05] mb-2 th-text" data-i18n="emptyTitle">You're the first one here.</h2>
+            <h2 class="hr-serif text-[26px] sm:text-[38px] leading-[1.05] mb-2 th-text" data-i18n="emptyTitle">You’re the first one here.</h2>
             <p class="text-[14px] sm:text-[15px] th-text-muted leading-relaxed max-w-[56ch]" data-i18n="emptyHint">
               Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.
             </p>
@@ -423,7 +423,7 @@
     <div id="meetingsSearchWrap" class="px-4 pt-3 pb-1 max-w-3xl w-full mx-auto">
       <label for="meetingsSearch" class="sr-only" data-i18n="searchPlaceholder">Search saved meetings</label>
       <input id="meetingsSearch" type="search"
-        class="w-full th-input rounded-xl px-4 py-2.5 text-sm outline-none hr-focus"
+        class="w-full th-input rounded-xl px-4 py-2.5 text-base sm:text-sm outline-none hr-focus"
         data-i18n-placeholder="searchPlaceholder">
     </div>
     <div id="meetingsList" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 max-w-3xl w-full mx-auto"></div>

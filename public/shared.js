@@ -190,6 +190,7 @@
       var nameEl = document.createElement('span');
       nameEl.className = options.headClass || 'font-medium text-sm';
       nameEl.style.color = color;
+      nameEl.setAttribute('dir', 'auto');
       nameEl.textContent = name;
 
       head.appendChild(dot);
@@ -205,6 +206,7 @@
 
       var textEl = document.createElement('p');
       textEl.className = options.textClass || 'text';
+      textEl.setAttribute('dir', 'auto');
 
       body.appendChild(head);
       body.appendChild(textEl);
@@ -501,7 +503,7 @@
       engineWeb: "Standard",
       contextWordsLabel: "Extra context words",
       contextWordsPlaceholder: "Extra words: names, terms…",
-      invalidLink: "This link isn't valid. Ask for a new one.",
+      invalidLink: "This link isn’t valid. Ask for a new one.",
       invalidPin: "Invalid or missing PIN.",
       jumpLatest: "Jump to latest ↓",
       largerText: "Increase text size",
@@ -521,7 +523,7 @@
       smallerText: "Decrease text size",
       stop: "Stop",
       toggleTheme: "Switch light or dark theme",
-      unsupportedBrowser: "This browser doesn't support speech recognition. Try Local AI or Chrome/Safari."
+      unsupportedBrowser: "This browser doesn’t support speech recognition. Try Local AI or Chrome/Safari."
     },
     nl: {
       disconnStatus: "Opnieuw verbinden…",
@@ -711,7 +713,7 @@
             '<svg class="w-4 h-4 mr-2 th-accent-text flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
             '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
             '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done" aria-describedby="dockNameError"' +
-              ' class="w-full sm:w-36 bg-transparent text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
+              ' class="w-full sm:w-36 bg-transparent text-base sm:text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
               ' data-i18n-placeholder="namePlaceholder">' +
           '</div>' +
           '<div class="inline-flex items-center flex-none h-11 rounded-xl th-elevated border th-border p-1 text-xs font-semibold gap-0.5">' +
@@ -722,7 +724,7 @@
           '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-11 px-3.5 rounded-xl th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
           '<label for="dockContextWords" class="sr-only" data-i18n="contextWordsLabel">Extra context words</label>' +
           '<input id="dockContextWords" data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
-            ' class="hidden flex-1 min-w-[150px] h-11 px-3.5 rounded-xl th-elevated border th-border text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
+            ' class="hidden flex-1 min-w-[150px] h-11 px-3.5 rounded-xl th-elevated border th-border text-base sm:text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
             ' data-i18n-placeholder="contextWordsPlaceholder">' +
           '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
             '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true">' +
@@ -737,7 +739,7 @@
               '<svg class="w-4 h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
               '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
               '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
-                ' class="flex-1 min-w-0 bg-transparent text-[15px] th-text placeholder:th-text-muted outline-none"' +
+                ' class="flex-1 min-w-0 bg-transparent text-base sm:text-[15px] th-text placeholder:th-text-muted outline-none"' +
                 ' data-i18n-placeholder="quickPlaceholder">' +
               '<span class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border th-border text-[10.5px] hr-mono th-text-muted" aria-hidden="true">↵</span>' +
             '</div>' +

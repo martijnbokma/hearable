@@ -7,7 +7,7 @@
       textSizeGroup: "Transcript text size",
       langGroup: "Interface language",
       scanHint: "Scan to join as a speaker",
-      emptyTitle: "You're the first one here.",
+      emptyTitle: "You’re the first one here.",
       emptyHint: "Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.",
       copy: "Copy", save: "Save", keep: "Keep", clear: "Clear",
       clearConfirm: "Tap again to clear",
@@ -295,7 +295,7 @@
     onConfirm: function () { transcript.clear(); }
   });
 
-  // Saved meetings, kept only in this browser's IndexedDB
+  // Saved meetings, kept only in this browser’s IndexedDB
   var STOPWORDS = new Set([
     "the", "a", "an", "and", "or", "but", "is", "are", "was", "were", "be", "been", "to", "of", "in", "on", "at",
     "for", "with", "as", "by", "that", "this", "it", "its", "i", "you", "he", "she", "we", "they", "not", "have",
