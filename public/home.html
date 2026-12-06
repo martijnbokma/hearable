@@ -453,6 +453,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
         <!-- Left: Scroll-linked 3-step editorial rail -->
         <div class="lg:col-span-5 order-2 lg:order-1 cnl-step-rail" role="tablist" aria-label="Stappen" data-i18n-aria="stepsLabel">
+          <span class="cnl-step-rail-fill" id="stepRailFill" aria-hidden="true"></span>
           <div class="cnl-step-slot" data-step-slot="0">
             <button id="step-tab-0" type="button" role="tab" aria-selected="true" aria-controls="step-panel-0" tabindex="0"
               class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
@@ -690,9 +691,9 @@
 
             <!-- Bottom step pills inside stage -->
             <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--ink-deep)]/70 backdrop-blur-md border border-white/15 z-10" aria-hidden="true">
-              <span class="w-5 h-1.5 rounded-full transition-all" data-stage-dot="0" style="background: #d9480f;"></span>
-              <span class="w-2 h-1.5 rounded-full transition-all" data-stage-dot="1" style="background: rgba(255,255,255,0.3);"></span>
-              <span class="w-2 h-1.5 rounded-full transition-all" data-stage-dot="2" style="background: rgba(255,255,255,0.3);"></span>
+              <span class="w-5 h-1.5 rounded-full" data-stage-dot="0" style="background: #d9480f;"></span>
+              <span class="w-2 h-1.5 rounded-full" data-stage-dot="1" style="background: rgba(255,255,255,0.3);"></span>
+              <span class="w-2 h-1.5 rounded-full" data-stage-dot="2" style="background: rgba(255,255,255,0.3);"></span>
             </div>
           </div>
         </div>

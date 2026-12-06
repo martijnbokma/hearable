@@ -1161,6 +1161,7 @@
       function activateStepTab(idx, focusTab) {
         var numIdx = Number(idx);
         if (numIdx === activeStepIdx && !focusTab) return;
+        var prevStepIdx = activeStepIdx;
         activeStepIdx = numIdx;
         stepTabs.forEach(function (tBtn, tIdx) {
           var match = tIdx === numIdx;
@@ -1174,10 +1175,9 @@
           panel.classList.toggle("is-visible", isMatch);
           panel.setAttribute("aria-hidden", isMatch ? "false" : "true");
         });
-        if (stepRailFill && stepTabs.length > 1) {
-          var pct = (numIdx / (stepTabs.length - 1)) * 100;
-          stepRailFill.style.height = pct + "%";
-        }
+        stepPanels.forEach(function (panel) {
+          panel.classList.toggle("dir-up", prevStepIdx !== -1 && numIdx < prevStepIdx);
+        });
         if (stepStageLabel) {
           stepStageLabel.textContent = "0" + (numIdx + 1) + " / 0" + stepTabs.length;
         }
@@ -1208,34 +1208,35 @@
         });
       });
 
-      if ("IntersectionObserver" in window && stepSlots.length) {
-        var stepObserver = null;
-        var stepDesktopMq = window.matchMedia("(min-width: 1024px)");
-        function buildStepObserver() {
-          if (stepObserver) stepObserver.disconnect();
-          stepObserver = new IntersectionObserver(function (entries) {
-            var bestEntry = null;
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting && (!bestEntry || entry.intersectionRatio > bestEntry.intersectionRatio)) {
-                bestEntry = entry;
-              }
-            });
-            if (bestEntry) {
-              var slotIdx = bestEntry.target.getAttribute("data-step-slot");
-              if (slotIdx !== null) activateStepTab(slotIdx, false);
-            }
-          }, {
-            threshold: [0.25, 0.5, 0.75],
-            rootMargin: stepDesktopMq.matches ? "-28% 0px -28% 0px" : "-55% 0px -18% 0px"
-          });
-          stepSlots.forEach(function (slot) { stepObserver.observe(slot); });
-        }
-        buildStepObserver();
-        if (stepDesktopMq.addEventListener) {
-          stepDesktopMq.addEventListener("change", buildStepObserver);
+      // Scroll-driven step activation: the slot whose center is nearest the
+      // reading line (40% viewport) is active; the rail fill scrubs scaleY.
+      var stepRail = document.querySelector(".cnl-step-rail");
+      var stepScrollRaf = 0;
+      function updateStepProgress() {
+        stepScrollRaf = 0;
+        if (!stepSlots.length) return;
+        var railRect = stepRail ? stepRail.getBoundingClientRect() : null;
+        var readLine = window.innerHeight * 0.4;
+        var bestIdx = 0;
+        var bestDist = Infinity;
+        stepSlots.forEach(function (slot, sIdx) {
+          var r = slot.getBoundingClientRect();
+          var d = Math.abs(r.top + r.height * 0.5 - readLine);
+          if (d < bestDist) { bestDist = d; bestIdx = sIdx; }
+        });
+        activateStepTab(stepTabs[bestIdx].getAttribute("data-step-tab"), false);
+        if (stepRailFill && railRect) {
+          var p = (readLine - railRect.top) / railRect.height;
+          p = Math.min(1, Math.max(0, p));
+          stepRailFill.style.transform = "scaleY(" + p.toFixed(4) + ")";
         }
       }
-      activateStepTab("0", false);
+      function queueStepProgress() {
+        if (!stepScrollRaf) stepScrollRaf = requestAnimationFrame(updateStepProgress);
+      }
+      window.addEventListener("scroll", queueStepProgress, { passive: true });
+      window.addEventListener("resize", queueStepProgress);
+      updateStepProgress();
 
       var demoEngStd = document.getElementById("demoEngStd");
       var demoEngAi = document.getElementById("demoEngAi");
