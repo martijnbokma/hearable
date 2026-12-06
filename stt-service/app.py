@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import parse_qs, urlparse
 
 import numpy as np
+import torch
 from faster_whisper import WhisperModel
 from silero_vad import load_silero_vad
 import websockets
@@ -299,7 +300,9 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
             while session.pending_pcm.size >= VAD_WINDOW_SAMPLES:
                 frame = session.pending_pcm[:VAD_WINDOW_SAMPLES]
                 session.pending_pcm = session.pending_pcm[VAD_WINDOW_SAMPLES:]
-                prob = float(vad_model(frame, SAMPLE_RATE).item())
+                prob = float(
+                    vad_model(torch.from_numpy(frame), SAMPLE_RATE).item()
+                )
                 for event in session.ingest_frame(frame, prob):
                     if event == "speech-start":
                         await emit({"type": "speaking", "speaking": True})
