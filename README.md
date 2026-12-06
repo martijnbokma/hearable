@@ -23,6 +23,19 @@ bun run dev
 
 The server listens on `http://localhost:8080` by default (override with `PORT=<port>`).
 
+## Self-hosting (Docker / Dokploy)
+
+`docker-compose.yml` runs the full stack: the Bun relay plus the optional Python STT service that powers the **Server AI** speaker engine.
+
+```bash
+docker compose up -d --build
+```
+
+- `relay` serves the app on `HTTP_PORT` (default `8080`) and proxies `/ws-stt` to `stt` over the internal network (`STT_WS_URL=ws://stt:8765`, never public).
+- `stt` keeps model downloads (~0.5-2 GB) in the `stt-cache` volume across restarts. Needs ~2 GB RAM for `STT_MODEL=small`; more for `large-v3-turbo`.
+- Tunables via environment or `.env`: `STT_MODEL`, `STT_DENOISE` (`1` enables GTCRN for the "Noisy room" toggle), `STT_CORRECT` (`1` enables local LLM post-correction, needs ~4 GB extra RAM).
+- **Dokploy:** create a Compose app from this repo, then attach a domain to the `relay` service on port `8080`. Traefik terminates TLS; WebSocket upgrade needs no extra config.
+
 ### Scripts
 
 | Command | Description |

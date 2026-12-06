@@ -1,0 +1,8 @@
+.git
+node_modules
+tests
+stt-service
+scripts
+*.md
+.project.yaml
+.env*

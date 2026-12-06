@@ -1,0 +1,29 @@
+services:
+  stt:
+    build: ./stt-service
+    environment:
+      STT_MODEL: ${STT_MODEL:-small}
+      STT_DEVICE: ${STT_DEVICE:-cpu}
+      STT_COMPUTE_TYPE: ${STT_COMPUTE_TYPE:-int8}
+      STT_THREADS: ${STT_THREADS:-4}
+      STT_DENOISE: ${STT_DENOISE:-1}
+      STT_CORRECT: ${STT_CORRECT:-0}
+      STT_CACHE_DIR: /cache
+    volumes:
+      - stt-cache:/cache
+    restart: unless-stopped
+
+  relay:
+    build: .
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      STT_WS_URL: ws://stt:8765
+    depends_on:
+      - stt
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    restart: unless-stopped
+
+volumes:
+  stt-cache:

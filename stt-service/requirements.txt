@@ -1,3 +1,6 @@
+# CPU-only torch wheels: PyPI torch drags in several GB of NVIDIA CUDA
+# packages on linux; silero-vad only needs the CPU build.
+--extra-index-url https://download.pytorch.org/whl/cpu
 faster-whisper>=1.1.0
 numpy>=1.26.0
 onnxruntime>=1.18.0
