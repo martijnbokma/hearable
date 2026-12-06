@@ -227,7 +227,7 @@ describe('Hearable WebSocket relay', () => {
 
       const hostConn = await connectWs(`${relayWsBase}/ws?room=${roomId}&role=host&key=${hostKey}`);
       const sttConn = await connectWs(
-        `${relayWsBase}/ws-stt?room=${roomId}&role=sender&pin=${pin}&lang=nl&noisy=1&name=Sanne&names=Sanne%2C%20Martijn`
+        `${relayWsBase}/ws-stt?room=${roomId}&role=sender&pin=${pin}&lang=nl&noisy=1&enhance=1&name=Sanne&names=Sanne%2C%20Martijn`
       );
       expect(sttConn.closed).toBe(false);
 
@@ -237,6 +237,7 @@ describe('Hearable WebSocket relay', () => {
       expect(receivedBinarySizes[0]).toBe(4096);
       expect(receivedUrls[0]).toContain('lang=nl');
       expect(receivedUrls[0]).toContain('noisy=1');
+      expect(receivedUrls[0]).toContain('enhance=1');
       expect(decodeURIComponent(receivedUrls[0])).toContain('names=Sanne, Martijn');
       expect(hostConn.messages.some((m) => m.type === 'speaking' && m.naam === 'Sanne')).toBe(true);
 

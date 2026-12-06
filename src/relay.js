@@ -24,10 +24,12 @@ const ROOM_IDLE_TTL_MS = 60 * 60 * 1000;
 function attachSttProxy(ws, url) {
   const lang = url.searchParams.get('lang') === 'en' ? 'en' : 'nl';
   const noisy = url.searchParams.get('noisy') === '1';
+  const enhance = url.searchParams.get('enhance') === '1';
   const speakerName = (url.searchParams.get('name') || 'Speaker').slice(0, 64);
   const names = (url.searchParams.get('names') || '').slice(0, 200);
   const sep = STT_WS_URL.includes('?') ? '&' : '?';
   const targetUrl = `${STT_WS_URL}${sep}lang=${lang}&noisy=${noisy ? '1' : '0'}` +
+    `&enhance=${enhance ? '1' : '0'}` +
     (names ? `&names=${encodeURIComponent(names)}` : '');
 
   const upstream = new WebSocket(targetUrl);

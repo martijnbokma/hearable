@@ -42,7 +42,7 @@ Add a **Pro** speaker engine that streams audio to Hearable's own zero-storage S
 - **Model tiers:**
   - CPU (Hetzner): `faster-whisper` `small`/`int8`, modest quality gain over browser.
   - GPU (EU node): `large-v3-turbo` `int8_float16`, the real accuracy jump (~5–8% WER in noisy rooms vs ~15%+ for phone-sized models).
-  - Front-end chain: Silero VAD v5 → optional GTCRN 16 kHz denoiser (`enhance=1` / "Noisy room" toggle) → STT.
+  - Front-end chain, shipped: Silero VAD v5 → GTCRN 16 kHz denoiser (`enhance=1`, driven by the "Noisy room" toggle) → STT. The streaming ONNX model is downloaded once into `STT_CACHE_DIR` (SHA-256 pinned) and can be disabled via `STT_DENOISE=0`.
 - **Already shipped since:** sender UI opt-in via the engine switcher in the talk dock (`Server AI` appears only when `/api/capabilities.serverStt` is true, privacy hint under the switcher), streaming partial forwarding, and the "Noisy room" toggle (`noisy=1`).
 - **Remaining work:** GPU node deployment.
 - **Privacy contract:** audio is never written to disk; the UI explicitly distinguishes on-device (`Local AI`) from streamed (`Pro`) modes; `result`/`speaking` broadcast contracts stay unchanged for reading screens.
@@ -52,7 +52,7 @@ The levers that turn "a transcriber" into "a smart tool", in order of impact per
 - **Context bias (biggest remaining error class: proper nouns), shipped:** participant names are harvested from room broadcasts (`talkDock.noteParticipant`), always including the speaker's own name. Local AI sends them as `prompt_ids` (tokenizer-encoded, no special tokens) per transcribe call; the Pro path forwards a `names` list via `/ws-stt` query param and live `config` messages to the STT service, which applies them as `initial_prompt` in faster-whisper. The "Extra words" field (visible for Local/Server AI) adds speaker-entered terms, persisted per room in localStorage and merged into the bias list. Remaining: prompt context for Voxtral.
 - **Confidence signaling, shipped (server path):** `stt-service` emits a normalized `confidence` (0–1, from segment `avg_logprob`) on every `result`; the relay forwards it and room history keeps it. Finals below 0.55 render with a dotted ember underline + localized tooltip ("Unsure transcription" / "Onzekere transcriptie"). transformers.js does not expose logprobs, so the Local AI path is unmarked for now; interim results are intentionally unmarked (already styled as ephemeral).
 - **Post-correction:** a small LLM pass over finalized turns to fix punctuation, casing, and obvious misrecognitions using sentence context. Server-side first (paired with Pro mode); a small in-browser LM via transformers.js is a later option for the local path.
-- **Neural denoise:** GTCRN ONNX (16 kHz, ~16 ms latency, RTF ~0.07) as the optional front-end stage in noisy rooms, already designed into the `stt-service` architecture.
+- **Neural denoise, shipped:** GTCRN ONNX (16 kHz, ~16 ms hop, RTF ~0.07) is the optional front-end stage in `stt-service` (`denoise.py`), active when a speaker enables "Noisy room". It denoises each utterance with a fresh streaming state before Whisper, so VAD gating and the broadcast contract are unchanged.
 
 ### Phase 3: Host PWA and Screen-Awake Resilience
 Improve reliability for the hard-of-hearing host reading across a table:

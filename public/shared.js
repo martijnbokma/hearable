@@ -1289,6 +1289,7 @@
       var qs = 'room=' + encodeURIComponent(info.roomId) +
         '&lang=' + encodeURIComponent(deps.getLang()) +
         '&noisy=' + (deps.isNoisy() ? '1' : '0') +
+        '&enhance=' + (deps.isNoisy() ? '1' : '0') +
         '&name=' + encodeURIComponent(deps.speakerName());
       if (p.role) qs += '&role=' + encodeURIComponent(p.role);
       if (p.key) qs += '&key=' + encodeURIComponent(p.key);
@@ -1384,6 +1385,7 @@
             type: 'config',
             lang: deps.getLang(),
             noisy: deps.isNoisy(),
+            enhance: deps.isNoisy(),
             names: deps.getContextNames ? deps.getContextNames() : []
           }));
         } catch (e) {}

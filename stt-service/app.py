@@ -19,6 +19,7 @@ from faster_whisper import WhisperModel
 from silero_vad import load_silero_vad
 import websockets
 
+from denoise import load_denoiser
 from filters import clean_transcript
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
@@ -30,6 +31,10 @@ MODEL_NAME = os.getenv("STT_MODEL", "small")
 DEVICE = os.getenv("STT_DEVICE", "cpu")
 COMPUTE_TYPE = os.getenv("STT_COMPUTE_TYPE", "int8")
 CPU_THREADS = int(os.getenv("STT_THREADS", "4"))
+DENOISE_ENABLED = os.getenv("STT_DENOISE", "1").lower() not in ("0", "false", "no")
+CACHE_DIR = os.getenv(
+    "STT_CACHE_DIR", os.path.join(os.path.expanduser("~"), ".cache", "hearable-stt")
+)
 
 SAMPLE_RATE = 16000
 VAD_WINDOW_SAMPLES = 512
@@ -53,10 +58,26 @@ whisper_model = WhisperModel(
 vad_model = load_silero_vad(onnx=True)
 executor = ThreadPoolExecutor(max_workers=int(os.getenv("STT_WORKERS", "2")))
 
+denoiser = None
+if DENOISE_ENABLED:
+    try:
+        denoiser = load_denoiser(CACHE_DIR)
+        logger.info("GTCRN denoise stage ready (cache=%s)", CACHE_DIR)
+    except Exception:
+        logger.exception("GTCRN denoise unavailable, enhance requests pass through raw audio")
 
-def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "") -> tuple[str, float | None]:
+
+def transcribe_pcm(
+    audio_f32: np.ndarray,
+    lang: str,
+    noisy: bool,
+    names: str = "",
+    enhance: bool = False,
+) -> tuple[str, float | None]:
     if audio_f32.size < int(SAMPLE_RATE * 0.25):
         return "", None
+    if enhance and denoiser is not None:
+        audio_f32 = denoiser.enhance(audio_f32)
     vad_thresh = 0.62 if noisy else 0.48
     segments, _ = whisper_model.transcribe(
         audio_f32,
@@ -90,10 +111,11 @@ def transcribe_pcm(audio_f32: np.ndarray, lang: str, noisy: bool, names: str = "
 
 
 class UtteranceSession:
-    def __init__(self, lang: str, noisy: bool, names: str = "") -> None:
+    def __init__(self, lang: str, noisy: bool, names: str = "", enhance: bool = False) -> None:
         self.lang = "nl" if lang == "nl" else "en"
         self.noisy = noisy
         self.names = names
+        self.enhance = enhance
         self.vad_threshold = 0.65 if noisy else 0.48
         self.min_speech_frames = 5 if noisy else 3
         self.pending_pcm = np.zeros(0, dtype=np.float32)
@@ -162,7 +184,8 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
     lang = params.get("lang", ["nl"])[0]
     noisy = params.get("noisy", ["0"])[0] in ("1", "true", "yes")
     names = params.get("names", [""])[0][:200]
-    session = UtteranceSession(lang=lang, noisy=noisy, names=names)
+    enhance = params.get("enhance", ["0"])[0] in ("1", "true", "yes")
+    session = UtteranceSession(lang=lang, noisy=noisy, names=names, enhance=enhance)
     loop = asyncio.get_running_loop()
 
     async def emit(payload: dict) -> None:
@@ -180,7 +203,13 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
         audio = np.concatenate(session.speech_chunks)
         session.reset_utterance()
         text, confidence = await loop.run_in_executor(
-            executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
+            executor,
+            transcribe_pcm,
+            audio,
+            session.lang,
+            session.noisy,
+            session.names,
+            session.enhance,
         )
         if text:
             payload = {"type": "result", "tekst": text, "isFinal": True}
@@ -197,7 +226,13 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
         audio = np.concatenate(session.speech_chunks)
         try:
             text, confidence = await loop.run_in_executor(
-                executor, transcribe_pcm, audio, session.lang, session.noisy, session.names
+                executor,
+                transcribe_pcm,
+                audio,
+                session.lang,
+                session.noisy,
+                session.names,
+                session.enhance,
             )
             if text and session.is_speaking:
                 payload = {"type": "result", "tekst": text, "isFinal": False}
@@ -223,6 +258,8 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
                         session.noisy = bool(ctrl["noisy"])
                         session.vad_threshold = 0.65 if session.noisy else 0.48
                         session.min_speech_frames = 5 if session.noisy else 3
+                    if "enhance" in ctrl:
+                        session.enhance = bool(ctrl["enhance"])
                     if "names" in ctrl:
                         raw_names = ctrl["names"]
                         if isinstance(raw_names, list):

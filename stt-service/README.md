@@ -6,6 +6,7 @@ Zero-storage WebSocket Speech-to-Text microservice built on **Silero VAD v5 (ONN
 
 - Processes 16 kHz mono `int16` PCM frames strictly in memory (no disk writes).
 - Gates noise and clatter with Silero VAD v5 (`noisy=1` raises threshold to `0.65` and requires 5 voiced frames).
+- Optional GTCRN neural denoise front-end (`enhance=1`, wired to the sender's "Noisy room" toggle): a ~0.5 MB streaming ONNX model (16 kHz native, RTF ~0.07) enhances each utterance before Whisper. Downloaded once to `STT_CACHE_DIR`, SHA-256 pinned, MIT licensed. Disable with `STT_DENOISE=0`.
 - Disables cross-window conditioning (`condition_on_previous_text=False`) and enforces `no_speech_threshold=0.6` and `compression_ratio_threshold=2.4` to prevent Whisper hallucinations in babble noise.
 - Emits `speaking`, partial `result` (`isFinal: false`), and finalized `result` (`isFinal: true`) JSON messages.
 
