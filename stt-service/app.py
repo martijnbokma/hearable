@@ -19,6 +19,7 @@ from faster_whisper import WhisperModel
 from silero_vad import load_silero_vad
 import websockets
 
+from correct import load_corrector
 from denoise import load_denoiser
 from filters import clean_transcript
 
@@ -32,6 +33,8 @@ DEVICE = os.getenv("STT_DEVICE", "cpu")
 COMPUTE_TYPE = os.getenv("STT_COMPUTE_TYPE", "int8")
 CPU_THREADS = int(os.getenv("STT_THREADS", "4"))
 DENOISE_ENABLED = os.getenv("STT_DENOISE", "1").lower() not in ("0", "false", "no")
+CORRECT_ENABLED = os.getenv("STT_CORRECT", "0").lower() in ("1", "true", "yes")
+CORRECT_THREADS = int(os.getenv("STT_CORRECT_THREADS", "4"))
 CACHE_DIR = os.getenv(
     "STT_CACHE_DIR", os.path.join(os.path.expanduser("~"), ".cache", "hearable-stt")
 )
@@ -65,6 +68,19 @@ if DENOISE_ENABLED:
         logger.info("GTCRN denoise stage ready (cache=%s)", CACHE_DIR)
     except Exception:
         logger.exception("GTCRN denoise unavailable, enhance requests pass through raw audio")
+
+corrector = None
+if CORRECT_ENABLED:
+    try:
+        corrector = load_corrector(
+            CACHE_DIR,
+            repo=os.getenv("STT_CORRECT_REPO", ""),
+            filename=os.getenv("STT_CORRECT_FILE", ""),
+            threads=CORRECT_THREADS,
+        )
+        logger.info("Transcript post-correction ready (threads=%d)", CORRECT_THREADS)
+    except Exception:
+        logger.exception("Post-correction unavailable, finals pass through raw text")
 
 
 def transcribe_pcm(
@@ -211,6 +227,10 @@ async def handle_client(ws: websockets.ServerConnection) -> None:
             session.names,
             session.enhance,
         )
+        if text and corrector is not None:
+            text = await loop.run_in_executor(
+                executor, corrector.correct, text, session.lang, session.names
+            )
         if text:
             payload = {"type": "result", "tekst": text, "isFinal": True}
             if confidence is not None:

@@ -3,3 +3,7 @@ numpy>=1.26.0
 onnxruntime>=1.18.0
 silero-vad>=5.1.2
 websockets>=13.0
+# optional: transcript post-correction (STT_CORRECT=1)
+# PyPI ships only sdists; prebuilt CPU wheels come from the upstream index
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python>=0.3.2
