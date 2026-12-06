@@ -101,6 +101,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Fixed product-mock palette: the simulated dark UI keeps its own
+   constants in both themes, lifted here so values live in one place. */
+:root {
+  --mock-ink: #f3eee8;
+  --mock-mute: #a89f96;
+  --mock-label: #cdc5bc;
+  --mock-live: #2dd4bf;
+  --mock-ember-ink: #fb923c;
+  --ink-deep: #141210;
+  --paper-ink: #231c17;
+  --paper-mute: #5c5751;
+}
+
 h1,
 h2,
 h3 {
@@ -994,7 +1007,7 @@ p {
 }
 
 .diff-glow-ember {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--cnl-accent) 32%, transparent), 0 12px 36px -14px color-mix(in oklab, var(--cnl-accent) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--cnl-accent) 24%, transparent), 0 12px 32px -16px color-mix(in oklab, var(--cnl-accent) 14%, transparent);
 }
 
 .diff-wave {
