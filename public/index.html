@@ -31,6 +31,10 @@
   <div id="app" class="hr-room-page">
     <div class="hr-room-shell">
 
+      <a href="#transcript"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--accent)] focus:text-white focus:font-medium"
+        data-i18n="skipTranscript">Skip to transcript</a>
+
       <!-- ================= TOP BAR ================= -->
       <header class="hr-room-topbar">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -72,7 +76,7 @@
 
         <!-- Host Room Actions (Desktop lg+) -->
         <div id="hostNavActions" class="hidden lg:flex items-center gap-2">
-          <button id="inviteBtn" type="button" aria-expanded="false"
+          <button id="inviteBtn" type="button" aria-expanded="false" aria-controls="inviteSection"
             class="hr-room-btn hr-room-btn-teal hr-focus">
             <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
@@ -103,13 +107,12 @@
 
         <!-- Reading & Display Controls -->
         <div class="flex items-center gap-1.5 sm:gap-2">
-          <div class="inline-flex items-center gap-0.5 h-9 px-1 rounded-[11px] th-elevated border th-border" role="group" aria-label="Transcript text size">
+          <div class="inline-flex items-center gap-0.5 h-9 px-1 rounded-[11px] th-elevated border th-border" role="group" aria-label="Transcript text size" data-i18n-aria="textSizeGroup">
             <button id="aMinus" type="button"
               class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
               aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
-            <span id="sizeBadge"
-              class="hidden sm:inline-block min-w-[44px] text-center hr-mono text-[11.5px] tabular-nums th-text"
-              aria-hidden="true">30px</span>
+            <span id="sizeBadge" role="status"
+              class="hidden sm:inline-block min-w-[44px] text-center hr-mono text-[11.5px] tabular-nums th-text">30px</span>
             <button id="aPlus" type="button"
               class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
               aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
@@ -131,7 +134,7 @@
                 class="hr-room-btn w-9 !px-0 hr-focus"
                 aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
 
-              <div class="inline-flex th-elevated border th-border rounded-[11px] p-[3px] gap-0.5 h-9" role="group" aria-label="Interface language">
+              <div class="inline-flex th-elevated border th-border rounded-[11px] p-[3px] gap-0.5 h-9" role="group" aria-label="Interface language" data-i18n-aria="langGroup">
                 <button id="langEnBtn" type="button" data-lang-choice="en"
                   class="cursor-pointer px-2.5 rounded-lg text-xs font-semibold tracking-wider transition-colors hr-focus">EN</button>
                 <button id="langNlBtn" type="button" data-lang-choice="nl"
@@ -153,7 +156,7 @@
 
             <!-- Mobile & Tablet Host Actions -->
             <div id="hostMobileActions" class="hr-more-group lg:hidden">
-              <button id="inviteBtnMobile" type="button" aria-expanded="false"
+              <button id="inviteBtnMobile" type="button" aria-expanded="false" aria-controls="inviteSection"
                 class="hr-room-btn hr-room-btn-teal !h-9 text-xs hr-focus" data-i18n="invite">Invite</button>
               <button id="lockBtnMobile" type="button"
                 class="hr-room-btn !h-9 text-xs hr-focus" data-i18n="lock">Lock</button>
@@ -162,7 +165,7 @@
             </div>
           </div>
 
-          <button id="moreMenuBtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="moreMenu"
+          <button id="moreMenuBtn" type="button" aria-expanded="false" aria-controls="moreMenu"
             class="lg:hidden hr-room-btn w-9 !px-0 hr-focus"
             aria-label="Menu" data-i18n-aria="menu">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -178,7 +181,7 @@
       <section id="inviteSection" class="hidden px-4 sm:px-7 py-4 border-b th-border th-surface">
         <div class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div class="bg-white rounded-xl p-2 w-24 h-24 flex-shrink-0 shadow-sm">
-            <div class="qr-wrap w-full h-full">__QR_SVG__</div>
+            <div class="qr-wrap w-full h-full" aria-hidden="true">__QR_SVG__</div>
           </div>
           <div class="text-sm min-w-0 flex-1 space-y-2">
             <p class="font-semibold text-base" data-i18n="scanHint">Scan to join as a speaker</p>
@@ -376,7 +379,9 @@
           </div>
 
           <!-- TRANSCRIPT LOG -->
-          <main id="transcript" role="log" aria-live="polite" aria-relevant="additions text"></main>
+          <main>
+            <div id="transcript" role="log" aria-live="polite" aria-relevant="additions text" tabindex="-1"></div>
+          </main>
         </div>
 
         <button id="jumpLatestBtn" type="button"

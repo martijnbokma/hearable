@@ -14,6 +14,9 @@
           navStart: "New conversation",
           menuOpen: "Open menu",
           menuClose: "Close menu",
+          menuDialog: "Menu",
+          videoPause: "Pause background video",
+          videoPlay: "Play background video",
           heroBadge: "No app install · Private PIN room",
           heroTitlePre: "Never feel",
           heroTitleEm: "left out",
@@ -251,6 +254,9 @@
           navStart: "Nieuw gesprek",
           menuOpen: "Menu openen",
           menuClose: "Menu sluiten",
+          menuDialog: "Menu",
+          videoPause: "Achtergrondvideo pauzeren",
+          videoPlay: "Achtergrondvideo afspelen",
           heroBadge: "Geen app nodig · Privékamer met pincode",
           heroTitlePre: "Niet meer",
           heroTitleEm: "buitengesloten",
@@ -557,6 +563,7 @@
       var activeScenario = 0;
       var currentLang = /** @type {string} */ (Hearable.detectLang());
       var currentDict = I18N[currentLang];
+      var videoToggleBtns = [];
 
       function updateRolls() {
         document.querySelectorAll("[data-roll]").forEach(function (el) {
@@ -995,6 +1002,9 @@
         setupScrubTriggers();
         renderScenario();
         renderHeroEnv();
+        videoToggleBtns.forEach(function (entry) {
+          entry.btn.setAttribute("aria-label", entry.paused ? dict.videoPlay : dict.videoPause);
+        });
       });
 
       // Vista and hover videos: motion only when the visitor allows it
@@ -1002,8 +1012,45 @@
         var reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
         if (reducedMq.matches) return;
 
+        var PAUSE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+        var PLAY_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        var userPaused = new WeakSet();
+
+        function syncVideoToggle(entry) {
+          entry.btn.innerHTML = entry.paused ? PLAY_SVG : PAUSE_SVG;
+          entry.btn.setAttribute("aria-label", entry.paused ? currentDict.videoPlay : currentDict.videoPause);
+        }
+
         var vistaVideos = document.querySelectorAll("video[data-vista-video]");
         if (vistaVideos.length) {
+          vistaVideos.forEach(function (el) {
+            var v = /** @type {HTMLVideoElement} */ (el);
+            var host = v.closest(".cnl-vista") || v.parentElement;
+            if (!host) return;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cnl-video-toggle";
+            var entry = { btn: btn, video: v, paused: false };
+            syncVideoToggle(entry);
+            btn.addEventListener("click", function () {
+              entry.paused = !entry.paused;
+              if (entry.paused) {
+                userPaused.add(v);
+                v.pause();
+              } else {
+                userPaused.delete(v);
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+              }
+              syncVideoToggle(entry);
+            });
+            v.addEventListener("ended", function () {
+              entry.paused = true;
+              syncVideoToggle(entry);
+            });
+            host.appendChild(btn);
+            videoToggleBtns.push(entry);
+          });
           if ("IntersectionObserver" in window) {
             var played = new WeakSet();
             var io = new IntersectionObserver(function (entries) {
@@ -1011,6 +1058,7 @@
                 var v = /** @type {HTMLVideoElement} */ (entry.target);
                 var once = v.getAttribute("data-vista-video") === "once";
                 if (entry.isIntersecting) {
+                  if (userPaused.has(v)) return;
                   if (once && played.has(v)) return;
                   if (once) played.add(v);
                   var p = v.play();
