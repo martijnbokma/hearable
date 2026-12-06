@@ -110,11 +110,17 @@
   var t = I18N[lang];
   Hearable.initTheme(document.getElementById("themeToggle"));
 
-  var HOST_KEY = "__HOST_KEY__";
-  var IS_HOST = !!HOST_KEY;
   var params = new URLSearchParams(location.search);
-  var ROOM_ID = IS_HOST ? "__ROOM_ID__" : (params.get("room") || "");
+  var roomMatch = location.pathname.match(/^\/r\/([^/]+)$/);
+  var HOST_KEY = roomMatch ? (params.get("key") || "") : "";
+  var IS_HOST = !!roomMatch && !!HOST_KEY;
+  var ROOM_ID = IS_HOST ? roomMatch[1] : (params.get("room") || "");
   var roomPin = IS_HOST ? "" : (params.get("pin") || "");
+
+  function senderUrl() {
+    var link = /** @type {HTMLAnchorElement | null} */ (document.querySelector('a[href*="/sender?room="]'));
+    return link ? link.href : "";
+  }
 
   var toastEl = document.getElementById("toast");
   var toastTextEl = document.getElementById("toastText");
@@ -616,12 +622,12 @@
 
   if (copyInviteBtn) {
     copyInviteBtn.addEventListener("click", function () {
-      copyWithFeedback(copyInviteBtn, "__SENDER_URL__", function () { return t.copyLink; });
+      copyWithFeedback(copyInviteBtn, senderUrl(), function () { return t.copyLink; });
     });
   }
   if (emptyCopyBtn) {
     emptyCopyBtn.addEventListener("click", function () {
-      copyWithFeedback(emptyCopyBtn, "__SENDER_URL__", function () { return t.copyLink; });
+      copyWithFeedback(emptyCopyBtn, senderUrl(), function () { return t.copyLink; });
     });
   }
 
