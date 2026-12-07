@@ -129,7 +129,7 @@
 
       <div class="flex items-center gap-2.5">
         <a href="/join"
-          class="inline-block text-[13px] sm:text-[13.5px] px-2.5 py-1.5 rounded-lg transition-colors hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+          class="inline-block text-[13px] sm:text-[13.5px] px-3 py-2.5 rounded-lg transition-colors hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
           style="color: var(--cnl-mute);" data-i18n="navJoin">Deelnemen</a>
         <button id="themeToggle" type="button"
           class="cursor-pointer w-10 h-10 rounded-full flex items-center justify-center border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
@@ -251,13 +251,13 @@
               <span class="hidden sm:inline text-xs cnl-mono mr-1" style="color: var(--cnl-faint);" data-i18n="heroEnvPrompt">Situatie</span>
               <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Rumoerige situaties" data-i18n-aria="heroEnvGroup">
                 <button type="button" data-hero-env="0" aria-pressed="true"
-                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                   data-i18n="heroEnv0">Druk café</button>
                 <button type="button" data-hero-env="1" aria-pressed="false"
-                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                   data-i18n="heroEnv1">Drukke straat</button>
                 <button type="button" data-hero-env="2" aria-pressed="false"
-                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                  class="hero-env-tab cursor-pointer rounded-lg px-3 py-2.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                   data-i18n="heroEnv2">Vergaderruimte</button>
               </div>
             </div>
@@ -323,7 +323,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(45, 212, 191, 0.14); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.34);">S</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Sanne</p>
-                        <p class="cnl-mono truncate text-[12px] text-[var(--mock-live)]/80" data-i18n="heroSp1">Spreker 01</p>
+                        <p class="cnl-mono truncate hidden sm:block text-[12px] text-[var(--mock-live)]/80" data-i18n="heroSp1">Spreker 01</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -341,7 +341,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(217, 72, 15, 0.14); color: #fb923c; border: 1px solid rgba(217, 72, 15, 0.36);">M</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Mark</p>
-                        <p class="cnl-mono truncate text-[12px] text-[var(--mock-ember-ink)]/85" data-i18n="heroSp2">Spreker 02</p>
+                        <p class="cnl-mono truncate hidden sm:block text-[12px] text-[var(--mock-ember-ink)]/85" data-i18n="heroSp2">Spreker 02</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -359,7 +359,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(167, 139, 250, 0.14); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.36);">L</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Lisa</p>
-                        <p class="cnl-mono truncate text-[12px] text-[#a78bfa]/85" data-i18n="heroSp3">Spreker 03</p>
+                        <p class="cnl-mono truncate hidden sm:block text-[12px] text-[#a78bfa]/85" data-i18n="heroSp3">Spreker 03</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -1250,15 +1250,15 @@
               class="flex flex-wrap gap-2">
               <button id="sit-tab-0" type="button" role="tab" aria-selected="true" aria-controls="sit-panel-0"
                 tabindex="0" data-sit-tab="0"
-                class="hero-env-tab cursor-pointer px-4 py-2 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                class="hero-env-tab cursor-pointer px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                 data-i18n="sitTab0">Sociaal &amp; thuis</button>
               <button id="sit-tab-1" type="button" role="tab" aria-selected="false" aria-controls="sit-panel-1"
                 tabindex="-1" data-sit-tab="1"
-                class="hero-env-tab cursor-pointer px-4 py-2 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                class="hero-env-tab cursor-pointer px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                 data-i18n="sitTab1">Zorg &amp; balies</button>
               <button id="sit-tab-2" type="button" role="tab" aria-selected="false" aria-controls="sit-panel-2"
                 tabindex="-1" data-sit-tab="2"
-                class="hero-env-tab cursor-pointer px-4 py-2 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
+                class="hero-env-tab cursor-pointer px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
                 data-i18n="sitTab2">Werk &amp; grenzen</button>
             </div>
 
@@ -1634,19 +1634,19 @@
           <h2 class="cnl-mono text-xs mb-5" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
           <ul class="space-y-2.5">
             <li>
-              <a href="/new" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="startBtn">Nieuw gesprek starten</a>
+              <a href="/new" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="startBtn">Nieuw gesprek starten</a>
             </li>
             <li>
-              <a href="/join" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="joinJumpBtn">Deelnemen als spreker</a>
+              <a href="/join" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="joinJumpBtn">Deelnemen als spreker</a>
             </li>
             <li>
-              <a href="#hoe-het-werkt" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navHow">Hoe het werkt</a>
+              <a href="#hoe-het-werkt" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navHow">Hoe het werkt</a>
             </li>
             <li>
-              <a href="#luister-mee" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navDemo">Live demo</a>
+              <a href="#luister-mee" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navDemo">Live demo</a>
             </li>
             <li>
-              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navUnique">Waarom Hearable</a>
+              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navUnique">Waarom Hearable</a>
             </li>
           </ul>
         </div>
@@ -1656,16 +1656,16 @@
           <h2 class="cnl-mono text-xs mb-5" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
           <ul class="space-y-2.5">
             <li>
-              <a href="#situaties" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navSituations">Situaties</a>
+              <a href="#situaties" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navSituations">Situaties</a>
             </li>
             <li>
-              <a href="#faq" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navFaq">Vragen</a>
+              <a href="#faq" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navFaq">Vragen</a>
             </li>
             <li>
-              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="footerLinkAi">Standaard &amp; Lokale AI</a>
+              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="footerLinkAi">Standaard &amp; Lokale AI</a>
             </li>
             <li>
-              <a href="#open-source" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navOpenSource">Open source</a>
+              <a href="#open-source" class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navOpenSource">Open source</a>
             </li>
           </ul>
         </div>
@@ -1676,11 +1676,11 @@
           <ul class="space-y-2.5">
             <li>
               <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
-                class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnRepo">Bekijk op GitHub</a>
+                class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnRepo">Bekijk op GitHub</a>
             </li>
             <li>
               <a href="https://github.com/martijnbokma/hearable/issues" target="_blank" rel="noopener noreferrer"
-                class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnIssues">Deel een idee of feedback</a>
+                class="cnl-mute-link text-sm rounded inline-block py-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnIssues">Deel een idee of feedback</a>
             </li>
           </ul>
         </div>
