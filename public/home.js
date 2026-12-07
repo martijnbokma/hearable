@@ -113,7 +113,7 @@
           diffKicker: "What sets Hearable apart",
           diffTitle: "One mic on the table turns talk into a wall of text",
           diffSub: "Every voice lands in the same stream, so you read the words but miss the conversation: who agreed, who jumped in, who was joking. Hearable gives each speaker their own mic: their phone. Every turn arrives with a name and a color, even when people talk over each other.",
-          diffSplitKicker: "01 · Problem & fix",
+          diffSplitKicker: "01 · Problem & solution",
           diffSplitSide: "side-by-side",
           diffLeftTitle: "Single shared mic",
           diffLeftBadge: "1 signal",
