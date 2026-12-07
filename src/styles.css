@@ -1184,7 +1184,148 @@ p {
   opacity: 0.95;
 }
 
+/* Problem & solution playback states */
+.diff-wall .diff-wall-line {
+  transition: opacity 0.45s ease, transform 0.5s var(--ease-out);
+}
+.diff-wall.is-armed .diff-wall-line {
+  opacity: 0;
+  transform: scaleX(0.55);
+  transform-origin: left;
+}
+.diff-wall.is-armed .diff-wall-line.is-in {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+#diffBubbles .diff-bubble {
+  transition: opacity 0.4s ease, transform 0.45s var(--ease-out), border-color 0.28s ease;
+}
+#diffBubbles.is-armed .diff-bubble {
+  opacity: 0;
+  transform: translateY(12px);
+}
+#diffBubbles.is-armed .diff-bubble.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.diff-phone.is-live {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+  transform: translateY(-5px);
+}
+.diff-phone.is-live .diff-phone-screen {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 70%, transparent);
+}
+.diff-phone.is-live .diff-phone-glow {
+  opacity: 0.55;
+}
+.diff-phone.is-live .diff-phone-tag {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+}
+
+.diff-phone.is-linked,
+.diff-bubble.is-linked {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+}
+.diff-bubble.is-linked {
+  transform: translateX(4px);
+}
+
+@keyframes diff-jitter {
+  0% { transform: scaleY(0.55); }
+  100% { transform: scaleY(1.18); }
+}
+
+@keyframes diff-scramble {
+  0%, 100% { transform: scaleX(1) translateX(0); filter: blur(3px); }
+  30% { transform: scaleX(0.96) translateX(4px); filter: blur(5px); }
+  60% { transform: scaleX(1.03) translateX(-4px); filter: blur(6px); }
+  80% { transform: scaleX(0.98) translateX(2px); filter: blur(4px); }
+}
+
+.diff-wall-line.is-scramble {
+  animation: diff-scramble 0.9s ease-in-out 2;
+}
+
+/* Bento tile micro-interactions */
+.diff-pin {
+  cursor: pointer;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.diff-pin-digit {
+  background: var(--cnl-bg);
+  border-color: var(--cnl-line);
+  transition: transform 0.25s var(--ease-out), opacity 0.25s ease,
+    background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.diff-pin-digit.is-hot {
+  background: color-mix(in oklab, var(--cnl-accent) 14%, transparent);
+  border-color: color-mix(in oklab, var(--cnl-accent) 45%, transparent);
+  color: var(--cnl-accent-ink);
+  font-weight: 500;
+}
+.diff-pin:hover .diff-pin-digit,
+.diff-pin:focus-visible .diff-pin-digit {
+  transform: translateY(-2px);
+}
+.diff-pin:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--cnl-accent) 55%, transparent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.diff-pin-hint {
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+}
+.cnl-feature-card:hover .diff-pin-hint {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes diff-pin-jitter {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-2px); opacity: 0.5; }
+}
+
+#diffLangPreview {
+  transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+}
+#diffLangPreview.is-swapping {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.diff-contrast-btn {
+  cursor: pointer;
+}
+
+.bento-mic {
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+.bento-reply .cnl-badge-dot { background: var(--cnl-agent); }
+.bento-reply .cnl-badge-dot::after { border-color: var(--cnl-agent); }
+
 @media (prefers-reduced-motion: no-preference) {
+  .diff-pin.is-shuffling .diff-pin-digit {
+    animation: diff-pin-jitter 0.13s linear infinite;
+  }
+
+  .cnl-feature-card:hover .bento-ai-wave span {
+    animation: diff-jitter 0.5s ease-in-out infinite alternate;
+  }
+
+  .bento-reply:hover .bento-mic {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--cnl-agent) 14%, transparent);
+  }
+
   .diff-wave span {
     animation: diff-breathe 3.2s ease-in-out infinite;
   }
@@ -1198,6 +1339,17 @@ p {
   .diff-feed-dot {
     animation: diff-fall 2.6s linear infinite;
   }
+
+  .diff-feed-dot.is-live {
+    animation-duration: 0.9s;
+  }
+
+  .diff-wave.is-live span {
+    animation: diff-jitter 0.55s ease-in-out infinite alternate;
+  }
+  .diff-wave.is-live span:nth-child(3n) { animation-duration: 0.42s; }
+  .diff-wave.is-live span:nth-child(4n) { animation-duration: 0.7s; }
+  .diff-wave.is-overlap span { animation-duration: 0.3s; }
 
   .cnl-badge-dot::after {
     animation: cnl-ping 2.6s var(--ease-out) infinite;
