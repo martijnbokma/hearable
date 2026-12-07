@@ -111,7 +111,7 @@
           callMetaAccess: "Access",
           callMetaNote: "Every turn is saved locally on your reading screen so you can review the conversation afterward.",
           diffKicker: "What sets Hearable apart",
-          diffTitle: "Built for multi-person conversations, not a single shared mic",
+          diffTitle: "Every speaker gets their own mic",
           diffSub: "Every speaker joins from their own phone. Named turns, local-first AI, and table-ready text.",
           diffSplitKicker: "01 · The difference",
           diffSplitSide: "side-by-side",
@@ -140,8 +140,8 @@
           bento2ScaleLabel: "Text scale",
           bento2Sample: "Pass the salt, please.",
           bento2ContrastLabel: "High contrast",
-          bento2Dark: "DARK",
-          bento2Light: "LIGHT",
+          bento2Dark: "Dark",
+          bento2Light: "Light",
           bento2Hello: "Hello",
           bento3Kicker: "04 · Bilingual",
           feat4Title: "Bilingual EN & NL",
@@ -222,23 +222,13 @@
           faq5A: "Yes. On the reading screen you can adjust text size anytime with A- and A+, lock the room once everyone has joined, and save the transcript locally in your browser.",
           faq6Q: "Does Hearable also work for deaf sign language users?",
           faq6A: "Hearable transcribes spoken Dutch and English into text. That can help in brief everyday chats with hearing people, but for deaf individuals whose primary language is sign language, live captions do not replace a qualified sign language interpreter.",
-          footerTicker: "// HEARABLE RELAY · NO AUDIO STORAGE · PRIVATE PIN ROOM · STANDARD & LOCAL AI · EN & NL · OPEN SOURCE",
-          footerHeadlinePre: "Live speech, captioned with care, so conversations aren’t something you have to",
-          footerHeadlineEm: "catch up to",
           footerMission: "A real-time speech relay for hard-of-hearing people and everyone at the table. Every voice appears on your screen by name and color.",
-          footerPillAudio: "No audio storage",
-          footerPillPrivate: "Private by default",
           footerColProduct: "Product",
           footerColInfo: "Using Hearable",
           footerColCommunity: "Open source",
           footerLinkAi: "Standard & Local AI",
-          footerRelayStatus: "Private room · Code & PIN",
           footerCraft: "built for direct, accessible table conversations",
-          footerBottomLeft: "NO APP · NO ACCOUNT",
-          footerBottomMid: "SPEAK · READ · SAVE LOCALLY",
-          footerBottomRight: "EN & NL",
-          footerBackTop: "Back to top",
-          footerNote: "Hearable, no server-side audio storage, private by default via room code and PIN"
+          footerBackTop: "Back to top"
         },
         nl: {
           metaTitle: "Hearable · live ondertiteling voor iedereen aan tafel",
@@ -351,7 +341,7 @@
           callMetaAccess: "Toegang",
           callMetaNote: "Elke beurt wordt lokaal opgeslagen op het leesscherm, zodat je het gesprek na afloop rustig kunt nalezen.",
           diffKicker: "Wat Hearable onderscheidt",
-          diffTitle: "Gebouwd voor echte gesprekken, niet voor een enkele microfoon",
+          diffTitle: "Elke spreker krijgt een eigen microfoon",
           diffSub: "Iedereen praat via zijn eigen telefoon. Duidelijke namen, lokale AI en direct leesbaar aan tafel.",
           diffSplitKicker: "01 · Het verschil",
           diffSplitSide: "naast elkaar",
@@ -380,8 +370,8 @@
           bento2ScaleLabel: "Tekstgrootte",
           bento2Sample: "Geef het zout eens door.",
           bento2ContrastLabel: "Hoog contrast",
-          bento2Dark: "DONKER",
-          bento2Light: "LICHT",
+          bento2Dark: "Donker",
+          bento2Light: "Licht",
           bento2Hello: "Hallo",
           bento3Kicker: "04 · Tweetalig",
           feat4Title: "Direct in NL & EN",
@@ -462,23 +452,13 @@
           faq5A: "Ja. Op het leesscherm stel je met A- en A+ op elk moment de tekstgrootte in, vergrendel je de kamer zodra iedereen er is, en sla je het verslag lokaal op in je browser.",
           faq6Q: "Werkt Hearable ook voor dove gebarentaalgebruikers?",
           faq6A: "Hearable zet gesproken Nederlands en Engels om naar tekst. Voor een kort 1-op-1-gesprek met een horende gesprekspartner kan dat uitkomst bieden, maar voor dove mensen met Nederlandse Gebarentaal (NGT) als moedertaal vervangt live ondertiteling geen gekwalificeerde tolk gebarentaal.",
-          footerTicker: "// HEARABLE RELAY · GEEN AUDIO-OPSLAG · PRIVÉKAMER MET PINCODE · STANDAARD & LOKALE AI · NL & EN · OPEN SOURCE",
-          footerHeadlinePre: "Live spraak, met zorg ondertiteld, zodat je een gesprek nooit hoeft",
-          footerHeadlineEm: "bij te benen",
           footerMission: "Een directe spraak-naar-tekst-verbinding voor slechthorenden en iedereen aan tafel. Elke stem verschijnt per naam en kleur op jouw eigen scherm.",
-          footerPillAudio: "Geen audio-opslag",
-          footerPillPrivate: "Standaard privé",
           footerColProduct: "Product",
           footerColInfo: "Gebruik",
           footerColCommunity: "Open source",
           footerLinkAi: "Standaard & Lokale AI",
-          footerRelayStatus: "Privékamer · Code & PIN",
           footerCraft: "gemaakt voor directe, toegankelijke gesprekken",
-          footerBottomLeft: "GEEN APP · GEEN ACCOUNT",
-          footerBottomMid: "SPREEK · LEES · BEWAAR LOKAAL",
-          footerBottomRight: "NL & EN",
-          footerBackTop: "Terug naar boven",
-          footerNote: "Hearable, geen audio-opslag op servers, standaard privé met code en pincode"
+          footerBackTop: "Terug naar boven"
         }
       });
 
@@ -1477,8 +1457,6 @@
             }
           });
 
-          var fw = document.querySelector("[data-foot-word]");
-          if (fw) gsap.fromTo(fw, { yPercent: 65 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: fw.parentElement, start: "top bottom", end: "bottom bottom", scrub: true } });
         });
       });
     })();

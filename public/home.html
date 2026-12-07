@@ -198,11 +198,9 @@
           <!-- LEFT: Copy, Problem vs Solution, CTAs -->
           <div class="lg:col-span-5 cnl-hero-copy flex flex-col justify-center">
             <a href="#hoe-het-werkt" data-intro
-              class="inline-flex items-center gap-2 self-start h-8 px-3 rounded-lg text-xs font-medium cnl-mono border transition-colors mb-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
-              style="background: var(--accent-soft); border-color: rgba(45, 212, 191, 0.25); color: var(--accent-text);">
-              <span class="cnl-badge-dot" aria-hidden="true"></span>
+              class="cnl-mute-link cnl-mono inline-flex items-center gap-1.5 self-start text-xs mb-5 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]">
               <span data-i18n="heroBadge">Geen app nodig · Privékamer met pincode</span>
-              <svg viewBox="0 0 16 16" class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5"
+              <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 3l5 5-5 5" />
               </svg>
@@ -233,17 +231,14 @@
             </div>
 
             <!-- Trust strip -->
-            <ul data-intro class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs" style="color: var(--cnl-mute);">
-              <li class="inline-flex items-center gap-1.5">
-                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[var(--mock-live)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
-                <span data-i18n="trust1">Geen app of account</span>
-              </li>
-              <li class="inline-flex items-center gap-1.5">
-                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[var(--mock-live)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+            <ul data-intro class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs" style="color: var(--cnl-mute);">
+              <li data-i18n="trust1">Geen app of account</li>
+              <li class="inline-flex items-center gap-4">
+                <span aria-hidden="true" style="color: var(--cnl-faint);">·</span>
                 <span data-i18n="trust2">Naam en kleur per spreker</span>
               </li>
-              <li class="inline-flex items-center gap-1.5">
-                <svg viewBox="0 0 16 16" class="w-3.5 h-3.5 text-[var(--mock-live)] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg>
+              <li class="inline-flex items-center gap-4">
+                <span aria-hidden="true" style="color: var(--cnl-faint);">·</span>
                 <span data-i18n="trust3">Geen audio-opslag op server</span>
               </li>
             </ul>
@@ -328,7 +323,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(45, 212, 191, 0.14); color: #2dd4bf; border: 1px solid rgba(45, 212, 191, 0.34);">S</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Sanne</p>
-                        <p class="cnl-mono truncate text-[12px] uppercase text-[var(--mock-live)]/80" data-i18n="heroSp1">Spreker 01</p>
+                        <p class="cnl-mono truncate text-[12px] text-[var(--mock-live)]/80" data-i18n="heroSp1">Spreker 01</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -346,7 +341,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(217, 72, 15, 0.14); color: #fb923c; border: 1px solid rgba(217, 72, 15, 0.36);">M</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Mark</p>
-                        <p class="cnl-mono truncate text-[12px] uppercase text-[var(--mock-ember-ink)]/85" data-i18n="heroSp2">Spreker 02</p>
+                        <p class="cnl-mono truncate text-[12px] text-[var(--mock-ember-ink)]/85" data-i18n="heroSp2">Spreker 02</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -364,7 +359,7 @@
                       <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg text-[12px] cnl-mono font-bold" style="background: rgba(167, 139, 250, 0.14); color: #a78bfa; border: 1px solid rgba(167, 139, 250, 0.36);">L</div>
                       <div class="min-w-0">
                         <p class="truncate text-[11.5px] font-semibold text-[var(--mock-ink)]">Lisa</p>
-                        <p class="cnl-mono truncate text-[12px] uppercase text-[#a78bfa]/85" data-i18n="heroSp3">Spreker 03</p>
+                        <p class="cnl-mono truncate text-[12px] text-[#a78bfa]/85" data-i18n="heroSp3">Spreker 03</p>
                       </div>
                     </div>
                     <div class="mt-2 flex items-end gap-[2px] h-2.5" aria-hidden="true">
@@ -459,14 +454,15 @@
               class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
               data-step-tab="0">
               <span class="cnl-step-dot" aria-hidden="true"></span>
-              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-[0.2em] uppercase mb-2.5" data-i18n="step1Kicker">01 · De kamer</div>
+              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-wider mb-2.5" data-i18n="step1Kicker">01 · De kamer</div>
               <h3 class="cnl-step-title cnl-serif text-3xl sm:text-4xl leading-[1.08]" data-i18n="step1Title">Open een privékamer</h3>
               <p class="cnl-step-desc text-sm sm:text-[15px] leading-relaxed mt-3" style="color: var(--cnl-mute);" data-i18n="step1Body">
                 Tik op Nieuw gesprek starten. Je krijgt direct een leesscherm met een unieke link, een QR-code en een
                 4-cijferige pincode.
               </p>
-              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2.5 cnl-mono text-[12px]" style="color: var(--cnl-faint);">
-                <span class="px-3 py-1 rounded-full border" style="border-color: var(--cnl-line);" data-i18n="step1Tag1">Geen account</span>
+              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2 cnl-mono text-[12px]" style="color: var(--cnl-faint);">
+                <span data-i18n="step1Tag1">Geen account</span>
+                <span aria-hidden="true">·</span>
                 <span data-i18n="step1Tag2">Direct klaar</span>
               </div>
             </button>
@@ -477,15 +473,16 @@
               class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
               data-step-tab="1">
               <span class="cnl-step-dot" aria-hidden="true"></span>
-              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-[0.2em] uppercase mb-2.5" data-i18n="step2Kicker">02 · De microfoon</div>
+              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-wider mb-2.5" data-i18n="step2Kicker">02 · De microfoon</div>
               <h3 class="cnl-step-title cnl-serif text-3xl sm:text-4xl leading-[1.08]" data-i18n="step2Title">Sprekers scannen en praten</h3>
               <p class="cnl-step-desc text-sm sm:text-[15px] leading-relaxed mt-3" style="color: var(--cnl-mute);" data-i18n="step2Body">
                 Tafelgenoten scannen de QR-code met hun eigen telefoon, vullen hun naam in en tikken op Praten. Ze kiezen
                 zelf tussen Standaard of Lokale AI.
               </p>
-              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2.5 cnl-mono text-[12px]">
-                <span class="px-3 py-1 rounded-full border border-[var(--cnl-agent)]/45 text-[var(--mock-live)]" data-i18n="step2Tag1">Browser of Lokale AI</span>
-                <span style="color: var(--cnl-faint);" data-i18n="step2Tag2">Geen app nodig</span>
+              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2 cnl-mono text-[12px]" style="color: var(--cnl-faint);">
+                <span data-i18n="step2Tag1">Browser of Lokale AI</span>
+                <span aria-hidden="true">·</span>
+                <span data-i18n="step2Tag2">Geen app nodig</span>
               </div>
             </button>
           </div>
@@ -495,14 +492,15 @@
               class="cnl-step cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
               data-step-tab="2">
               <span class="cnl-step-dot" aria-hidden="true"></span>
-              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-[0.2em] uppercase mb-2.5" data-i18n="step3Kicker">03 · Het transcript</div>
+              <div class="cnl-step-kicker cnl-mono text-[12px] tracking-wider mb-2.5" data-i18n="step3Kicker">03 · Het transcript</div>
               <h3 class="cnl-step-title cnl-serif text-3xl sm:text-4xl leading-[1.08]" data-i18n="step3Title">Lees elk woord per spreker</h3>
               <p class="cnl-step-desc text-sm sm:text-[15px] leading-relaxed mt-3" style="color: var(--cnl-mute);" data-i18n="step3Body">
                 Alle zinnen verschijnen live op jouw scherm met naam en kleur per persoon. Vergroot de tekst met A+ of sla
                 het gesprek lokaal op.
               </p>
-              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2.5 cnl-mono text-[12px]" style="color: var(--cnl-faint);">
-                <span class="px-3 py-1 rounded-full border" style="border-color: var(--cnl-line);" data-i18n="step3Tag1">Kleur per spreker</span>
+              <div class="cnl-step-desc mt-4 flex flex-wrap items-center gap-2 cnl-mono text-[12px]" style="color: var(--cnl-faint);">
+                <span data-i18n="step3Tag1">Kleur per spreker</span>
+                <span aria-hidden="true">·</span>
                 <span data-i18n="step3Tag2">A+ tekstgrootte</span>
               </div>
             </button>
@@ -512,11 +510,8 @@
         <!-- Right: Sticky visual stage -->
         <div class="cnl-step-stage lg:col-span-7 order-1 lg:order-2 sticky top-[72px] lg:top-24 z-20 lg:z-auto -mx-5 px-5 pb-4 sm:-mx-7 sm:px-7 lg:mx-0 lg:px-0 lg:pb-0">
           <!-- Stage top bar -->
-          <div class="flex items-center justify-between mb-3 px-1 cnl-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);">
-            <span class="inline-flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[#d9480f]" aria-hidden="true"></span>
-              <span>Preview · <span id="stepStageLabel">01 / 03</span></span>
-            </span>
+          <div class="flex items-center justify-between mb-3 px-1 cnl-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);">
+            <span>Preview · <span id="stepStageLabel">01 / 03</span></span>
             <span style="color: var(--cnl-faint);">hearable · 4829</span>
           </div>
 
@@ -544,7 +539,7 @@
             <div id="step-panel-0" role="tabpanel" aria-labelledby="step-tab-0" data-step-panel="0" class="cnl-stage-card is-visible">
               <div class="w-full max-w-[340px] bg-[#f8f5f0] text-[var(--ink-deep)] rounded-3xl p-6 shadow-2xl">
                 <div class="flex items-center justify-between mb-5">
-                  <span class="cnl-mono text-[12px] tracking-[0.2em] text-[var(--paper-mute)] uppercase" data-i18n="step1MockTitle">Privékamer klaar</span>
+                  <span class="cnl-mono text-[12px] tracking-wider text-[var(--paper-mute)]" data-i18n="step1MockTitle">Privékamer klaar</span>
                   <div class="flex gap-1" aria-hidden="true">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#0f7c6e]"></span>
                     <span class="w-1.5 h-1.5 rounded-full bg-[var(--ink-deep)]/20"></span>
@@ -567,7 +562,7 @@
                     </svg>
                   </div>
                   <div>
-                    <div class="cnl-mono text-[12px] tracking-widest text-[var(--paper-mute)] uppercase mb-1">Pin</div>
+                    <div class="cnl-mono text-[12px] tracking-wider text-[var(--paper-mute)] mb-1">Pin</div>
                     <div class="cnl-mono text-[32px] leading-none tracking-tight text-[var(--ink-deep)]">4829</div>
                     <div class="mt-2 text-[12px] text-[var(--paper-mute)]" data-i18n="previewPin">PIN 4829</div>
                   </div>
@@ -593,7 +588,7 @@
                 <div class="flex items-center justify-between mb-4">
                   <span class="inline-flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[var(--mock-live)]" aria-hidden="true"></span>
-                    <span class="cnl-mono text-[12px] tracking-[0.18em] uppercase text-[var(--mock-mute)]" data-i18n="step2CardConn">Verbonden</span>
+                    <span class="cnl-mono text-[12px] tracking-wider text-[var(--mock-mute)]" data-i18n="step2CardConn">Verbonden</span>
                   </span>
                   <span class="cnl-mono text-[12px] text-[var(--mock-mute)]">4829</span>
                 </div>
@@ -608,7 +603,7 @@
                 </div>
 
                 <div class="text-center mb-1">
-                  <div class="cnl-mono text-[12px] tracking-widest text-[var(--mock-mute)] uppercase mb-1" data-i18n="step2SpeakingAs">Spreken als</div>
+                  <div class="cnl-mono text-[12px] tracking-wider text-[var(--mock-mute)] mb-1" data-i18n="step2SpeakingAs">Spreken als</div>
                   <div class="cnl-serif text-3xl text-[#f8f5f0]">Sanne</div>
                 </div>
 
@@ -645,7 +640,7 @@
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--ink-deep)]/10">
                   <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-[#d9480f]" aria-hidden="true"></span>
-                    <span class="cnl-mono text-[12px] tracking-[0.2em] uppercase text-[var(--ink-deep)]" data-i18n="previewLive">Live</span>
+                    <span class="cnl-mono text-[12px] tracking-wider text-[var(--ink-deep)]" data-i18n="previewLive">Live</span>
                     <span class="text-[var(--paper-mute)] text-xs">·</span>
                     <span class="cnl-mono text-[12px] text-[var(--paper-mute)]">30px · A+</span>
                   </div>
@@ -679,7 +674,7 @@
                   </div>
                 </div>
 
-                <div class="pt-3 border-t border-[var(--ink-deep)]/10 flex items-center justify-between cnl-mono text-[12px] uppercase tracking-wider text-[var(--paper-mute)]">
+                <div class="pt-3 border-t border-[var(--ink-deep)]/10 flex items-center justify-between cnl-mono text-[12px] tracking-wider text-[var(--paper-mute)]">
                   <span data-i18n="step3Footer">2 sprekers · lokaal op te slaan</span>
                   <span class="inline-flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-[#0f7c6e]" aria-hidden="true"></span>
@@ -776,7 +771,7 @@
             <!-- Room Memory / Attribution Card -->
             <div class="lg:col-span-4 bg-[var(--ink-deep)]/92 text-[#f8f5f0] rounded-2xl p-5 sm:p-6 shadow-2xl border border-white/15 backdrop-blur-md flex flex-col justify-between gap-5">
               <div class="space-y-4">
-                <div class="text-[12px] cnl-mono uppercase tracking-wider text-[var(--mock-mute)]" data-i18n="callMetaTitle">
+                <div class="text-[12px] cnl-mono tracking-wider text-[var(--mock-mute)]" data-i18n="callMetaTitle">
                   Kamerstatus
                 </div>
                 <ul class="space-y-2.5 text-sm">
@@ -820,7 +815,7 @@
         <div data-reveal class="rounded-2xl p-5 sm:p-7 border space-y-5"
           style="background: var(--cnl-card); border-color: var(--cnl-line);">
           <div class="flex items-center justify-between px-1">
-            <span class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="diffSplitKicker">01 · Het verschil</span>
+            <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="diffSplitKicker">01 · Het verschil</span>
             <span class="font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="diffSplitSide">naast elkaar</span>
           </div>
 
@@ -839,9 +834,9 @@
                     </span>
                     <h3 class="cnl-serif text-2xl leading-tight" style="color: var(--cnl-mute);" data-i18n="diffLeftTitle">Eén gedeelde microfoon</h3>
                   </div>
-                  <p class="mt-2 font-mono text-[12px] uppercase tracking-[0.16em]" style="color: var(--cnl-faint);" data-i18n="diffLeftMeta">samengevoegd · zonder namen</p>
+                  <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-faint);" data-i18n="diffLeftMeta">samengevoegd · zonder namen</p>
                 </div>
-                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-wider"
+                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
                   style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffLeftBadge">1 signaal</span>
               </div>
 
@@ -864,7 +859,7 @@
                 <div class="absolute inset-0 pointer-events-none"
                   style="background: linear-gradient(180deg, transparent 35%, var(--cnl-bg) 96%);"></div>
                 <div class="absolute inset-x-0 bottom-4 flex items-center justify-center">
-                  <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-wider"
+                  <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[12px] tracking-wider"
                     style="background: var(--cnl-card); border-color: var(--cnl-line); color: var(--cnl-faint);">
                     <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>
@@ -882,7 +877,7 @@
             </div>
 
             <!-- RIGHT: Hearable -->
-            <div class="rounded-2xl p-5 sm:p-6 border diff-glow-ember flex flex-col justify-between"
+            <div class="rounded-2xl p-5 sm:p-6 border flex flex-col justify-between"
               style="background: var(--cnl-card-elev); border-color: color-mix(in oklab, var(--cnl-accent) 32%, transparent);">
               <div class="flex items-start justify-between gap-4">
                 <div>
@@ -894,17 +889,16 @@
                     </span>
                     <h3 class="cnl-serif text-2xl leading-tight" data-i18n="diffRightTitle">Eigen telefoon per spreker</h3>
                   </div>
-                  <p class="mt-2 font-mono text-[12px] uppercase tracking-[0.16em]" style="color: var(--cnl-accent-ink);" data-i18n="diffRightMeta">gescheiden · met naam</p>
+                  <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-accent-ink);" data-i18n="diffRightMeta">gescheiden · met naam</p>
                 </div>
-                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] uppercase tracking-wider font-medium"
-                  style="border-color: color-mix(in oklab, var(--cnl-accent) 40%, transparent); background: color-mix(in oklab, var(--cnl-accent) 12%, transparent); color: var(--cnl-accent-ink);" data-i18n="diffRightBadge">3 signalen</span>
+                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
+                  style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffRightBadge">3 signalen</span>
               </div>
 
               <!-- Three mini phone frames -->
               <div class="relative mt-7 flex items-start justify-center gap-4 sm:gap-7" aria-hidden="true">
-                <div class="diff-phone diff-float-slow" style="--diff-c: #fb923c;">
+                <div class="diff-phone" style="--diff-c: #fb923c;">
                   <div class="diff-phone-screen">
-                    <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
                       <div class="diff-wave h-9" data-diff-wave="11" data-diff-seed="3" style="color: #fb923c;"></div>
                       <div class="h-[3px] w-full rounded-full opacity-20" style="background: var(--cnl-ink);"></div>
@@ -913,9 +907,8 @@
                   <div class="diff-phone-tag">Sanne</div>
                 </div>
 
-                <div class="diff-phone diff-float-slow" style="--diff-c: #2dd4bf; animation-delay: 0.9s;">
+                <div class="diff-phone" style="--diff-c: #2dd4bf;">
                   <div class="diff-phone-screen">
-                    <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
                       <div class="diff-wave h-9" data-diff-wave="11" data-diff-seed="7" style="color: #2dd4bf;"></div>
                       <div class="h-[3px] w-full rounded-full opacity-20" style="background: var(--cnl-ink);"></div>
@@ -924,9 +917,8 @@
                   <div class="diff-phone-tag">Mark</div>
                 </div>
 
-                <div class="diff-phone diff-float-slow" style="--diff-c: #e9a23b; animation-delay: 1.7s;">
+                <div class="diff-phone" style="--diff-c: #e9a23b;">
                   <div class="diff-phone-screen">
-                    <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
                       <div class="diff-wave h-9" data-diff-wave="11" data-diff-seed="11" style="color: #e9a23b;"></div>
                       <div class="h-[3px] w-full rounded-full opacity-20" style="background: var(--cnl-ink);"></div>
@@ -936,21 +928,11 @@
                 </div>
               </div>
 
-              <!-- Animated feed connectors -->
-              <div class="diff-feed mt-6" aria-hidden="true">
-                <div class="diff-feed-line" style="left: 22%;"></div>
-                <div class="diff-feed-line" style="left: 50%;"></div>
-                <div class="diff-feed-line" style="left: 78%;"></div>
-                <div class="diff-feed-dot" style="left: 22%; color: #d9480f; animation-delay: 0s;"></div>
-                <div class="diff-feed-dot" style="left: 50%; color: #2dd4bf; animation-delay: 0.85s;"></div>
-                <div class="diff-feed-dot" style="left: 78%; color: #e9a23b; animation-delay: 1.7s;"></div>
-              </div>
-
               <!-- Clean attributed transcript bubbles -->
               <div class="space-y-2.5">
                 <div class="diff-bubble" style="--diff-c: #fb923c;">
                   <div class="flex items-center gap-2">
-                    <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #fb923c;">Sanne</span>
+                    <span class="font-mono text-[12px] tracking-wider font-medium" style="color: #fb923c;">Sanne</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:04</span>
                   </div>
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble1">Zullen we de deadline een week opschuiven?</p>
@@ -958,7 +940,7 @@
 
                 <div class="diff-bubble" style="--diff-c: #2dd4bf;">
                   <div class="flex items-center gap-2">
-                    <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #2dd4bf;">Mark</span>
+                    <span class="font-mono text-[12px] tracking-wider font-medium" style="color: #2dd4bf;">Mark</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:07</span>
                   </div>
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble2">Prima, als de review donderdag af is.</p>
@@ -966,7 +948,7 @@
 
                 <div class="diff-bubble" style="--diff-c: #e9a23b;">
                   <div class="flex items-center gap-2">
-                    <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #e9a23b;">Lisa</span>
+                    <span class="font-mono text-[12px] tracking-wider font-medium" style="color: #e9a23b;">Lisa</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:11</span>
                   </div>
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble3">Ik plan het meteen in.</p>
@@ -983,7 +965,7 @@
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
             <div class="space-y-1">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="bento1Kicker">02 · Privacy</span>
+                <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento1Kicker">02 · Privacy</span>
                 <svg class="w-4 h-4" style="color: var(--cnl-agent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>
                 </svg>
@@ -995,7 +977,7 @@
             <div class="space-y-3">
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="flex items-center justify-between mb-2.5">
-                  <span class="font-mono text-[12px] tracking-wider uppercase" style="color: var(--cnl-mute);" data-i18n="bento1PinLabel">Kamerpincode</span>
+                  <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento1PinLabel">Kamerpincode</span>
                   <svg class="w-3.5 h-3.5" style="color: var(--cnl-agent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
                   </svg>
@@ -1029,7 +1011,7 @@
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
             <div class="space-y-1">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="bento2Kicker">03 · Leesbaarheid</span>
+                <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento2Kicker">03 · Leesbaarheid</span>
                 <svg class="w-4 h-4" style="color: var(--cnl-mute);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
                   <path d="M4 7h16M4 12h16M4 17h10"/>
                 </svg>
@@ -1041,7 +1023,7 @@
             <div class="space-y-3">
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="flex items-center justify-between mb-2.5">
-                  <span class="font-mono text-[12px] tracking-wider uppercase" style="color: var(--cnl-mute);" data-i18n="bento2ScaleLabel">Tekstgrootte</span>
+                  <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento2ScaleLabel">Tekstgrootte</span>
                   <div class="flex gap-1">
                     <button type="button" class="diff-scale-btn w-8 h-8 rounded-md border font-mono text-[12px] transition-colors" data-diff-scale="sm" aria-pressed="false"
                       style="border-color: var(--cnl-line); color: var(--cnl-mute);">A-</button>
@@ -1055,14 +1037,14 @@
               </div>
 
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
-                <div class="font-mono text-[12px] tracking-wider uppercase mb-2.5" style="color: var(--cnl-mute);" data-i18n="bento2ContrastLabel">Hoog contrast</div>
+                <div class="font-mono text-[12px] tracking-wider mb-2.5" style="color: var(--cnl-mute);" data-i18n="bento2ContrastLabel">Hoog contrast</div>
                 <div class="grid grid-cols-2 gap-2">
                   <div class="rounded-lg p-2.5 border" style="background: #100d0b; border-color: rgba(255,255,255,0.14);">
-                    <div class="font-mono text-[12px] text-[var(--mock-mute)] mb-0.5" data-i18n="bento2Dark">DONKER</div>
+                    <div class="font-mono text-[12px] text-[var(--mock-mute)] mb-0.5" data-i18n="bento2Dark">Donker</div>
                     <div class="text-sm font-medium text-[var(--mock-ink)]" data-i18n="bento2Hello">Hallo</div>
                   </div>
                   <div class="rounded-lg p-2.5 border" style="background: #f8f5f0; border-color: rgba(20,18,16,0.14);">
-                    <div class="font-mono text-[12px] text-[var(--paper-mute)] mb-0.5" data-i18n="bento2Light">LICHT</div>
+                    <div class="font-mono text-[12px] text-[var(--paper-mute)] mb-0.5" data-i18n="bento2Light">Licht</div>
                     <div class="text-sm font-medium text-[var(--ink-deep)]" data-i18n="bento2Hello">Hallo</div>
                   </div>
                 </div>
@@ -1075,7 +1057,7 @@
             style="background: var(--cnl-card); border-color: var(--cnl-line);">
             <div class="space-y-1">
               <div class="flex items-center justify-between mb-3">
-                <span class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="bento3Kicker">04 · Tweetalig</span>
+                <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento3Kicker">04 · Tweetalig</span>
                 <span class="font-mono text-[12px]" style="color: var(--cnl-mute);">EN ↔ NL</span>
               </div>
               <h3 class="cnl-serif text-2xl leading-tight" data-i18n="feat4Title">Direct in NL &amp; EN</h3>
@@ -1084,7 +1066,7 @@
 
             <div class="space-y-3">
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
-                <div class="font-mono text-[12px] tracking-wider uppercase mb-2.5" style="color: var(--cnl-mute);" data-i18n="bento3SwitchLabel">Spraak &amp; UI</div>
+                <div class="font-mono text-[12px] tracking-wider mb-2.5" style="color: var(--cnl-mute);" data-i18n="bento3SwitchLabel">Spraak &amp; UI</div>
                 <div class="flex items-center gap-2">
                   <button type="button" class="diff-lang-btn flex-1 py-1.5 rounded-lg border font-mono text-xs transition-colors" data-diff-lang="en" aria-pressed="false"
                     style="border-color: var(--cnl-line); color: var(--cnl-mute);">EN</button>
@@ -1099,7 +1081,7 @@
 
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="font-mono text-[12px] tracking-wider uppercase" style="color: var(--cnl-mute);" data-i18n="bento3ReplyLabel">Terugspreken</span>
+                  <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="bento3ReplyLabel">Terugspreken</span>
                   <span class="w-2 h-2 rounded-full" style="background: var(--cnl-agent);"></span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -1123,7 +1105,7 @@
         <div data-reveal class="rounded-2xl p-5 sm:p-7 border space-y-5"
           style="background: var(--cnl-card); border-color: var(--cnl-line);">
           <div class="flex items-center justify-between px-1">
-            <h3 class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="compTitle">05 · In een oogopslag</h3>
+            <h3 class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="compTitle">05 · In een oogopslag</h3>
             <span class="font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="compVs">gedeelde mic vs hearable</span>
           </div>
 
@@ -1155,10 +1137,12 @@
               </ul>
             </div>
 
-            <div class="rounded-xl border p-4 sm:p-5 space-y-3 diff-glow-ember"
+            <div class="rounded-xl border p-4 sm:p-5 space-y-3"
               style="background: var(--cnl-card-elev); border-color: color-mix(in oklab, var(--cnl-accent) 32%, transparent);">
               <div class="flex items-center gap-2">
-                <span class="w-4 h-4 rounded" style="background: var(--cnl-accent);" aria-hidden="true"></span>
+                <svg class="w-4 h-4" style="color: var(--cnl-agent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 8v8M8 5v14M12 9v6M16 4v16M20 8v8"/>
+                </svg>
                 <span class="text-sm font-semibold">Hearable</span>
               </div>
               <ul class="space-y-2.5 text-sm">
@@ -1587,178 +1571,96 @@
     </section>
   </main>
 
-  <footer id="footer" class="relative w-full overflow-hidden border-t" style="border-color: var(--border-strong); background: var(--cnl-bg);">
-    <div class="max-w-7xl mx-auto px-5 sm:px-7 pt-14 md:pt-20 relative z-10">
-      <!-- Masthead row -->
+  <footer id="footer" class="w-full border-t" style="border-color: var(--cnl-line); background: var(--cnl-bg);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-7 py-14 md:py-16">
       <div class="cnl-foot-grid">
-        <!-- Logo + Editorial Mission -->
+        <!-- Brand -->
         <div class="cnl-foot-brand">
           <a href="#top"
             class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]">
-            <svg viewBox="0 0 24 24" class="w-7 h-7 flex-shrink-0" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="w-6 h-6 flex-shrink-0" fill="none" aria-hidden="true">
               <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
               <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
               <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
             </svg>
-            <span class="cnl-serif text-2xl tracking-tight">Hearable</span>
+            <span class="cnl-serif text-xl tracking-tight">Hearable</span>
           </a>
 
-          <p class="cnl-serif text-2xl md:text-[28px] leading-[1.22] mt-7 max-w-md">
-            <span data-i18n="footerHeadlinePre">Live spraak, met zorg ondertiteld, zodat je een gesprek nooit hoeft</span>
-            <em class="italic" style="color: var(--cnl-agent);" data-i18n="footerHeadlineEm">bij te benen</em>.
-          </p>
-
-          <p class="text-sm mt-5 max-w-sm leading-relaxed" style="color: var(--cnl-mute);" data-i18n="footerMission">
+          <p class="text-sm mt-4 max-w-xs leading-relaxed" style="color: var(--cnl-mute);" data-i18n="footerMission">
             Een directe spraak-naar-tekst-verbinding voor slechthorenden en iedereen aan tafel. Elke stem verschijnt per naam en kleur op jouw eigen scherm.
           </p>
-
-          <!-- Privacy badges -->
-          <div class="mt-7 flex flex-wrap gap-3">
-            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border"
-              style="border-color: var(--border-strong); background: color-mix(in oklab, var(--accent-text) 6%, transparent);">
-              <span class="cnl-status-dot" aria-hidden="true"></span>
-              <span class="cnl-mono text-xs" data-i18n="footerPillAudio">Geen audio-opslag</span>
-            </div>
-
-            <div class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border"
-              style="border-color: var(--border-strong); background: color-mix(in oklab, var(--ember) 6%, transparent);">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M6 1.2 L10 2.8 V6 C10 8.6 6 10.8 6 10.8 C6 10.8 2 8.6 2 6 V2.8 Z" stroke="#d9480f" stroke-width="1.1" stroke-linejoin="round" />
-              </svg>
-              <span class="cnl-mono text-xs" data-i18n="footerPillPrivate">Standaard privé</span>
-            </div>
-          </div>
         </div>
 
         <!-- Product column -->
         <div>
-          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
-          <ul class="space-y-3">
+          <h2 class="cnl-mono text-xs mb-5" style="color: var(--cnl-faint);" data-i18n="footerColProduct">Product</h2>
+          <ul class="space-y-2.5">
             <li>
-              <a href="/new" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="startBtn">Nieuw gesprek starten</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="/new" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="startBtn">Nieuw gesprek starten</a>
             </li>
             <li>
-              <a href="/join" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="joinJumpBtn">Deelnemen als spreker</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="/join" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="joinJumpBtn">Deelnemen als spreker</a>
             </li>
             <li>
-              <a href="#hoe-het-werkt" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navHow">Hoe het werkt</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#hoe-het-werkt" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navHow">Hoe het werkt</a>
             </li>
             <li>
-              <a href="#luister-mee" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navDemo">Live demo</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#luister-mee" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navDemo">Live demo</a>
             </li>
             <li>
-              <a href="#onderscheidend" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navUnique">Waarom Hearable</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navUnique">Waarom Hearable</a>
             </li>
           </ul>
         </div>
 
         <!-- Resources column -->
         <div>
-          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
-          <ul class="space-y-3">
+          <h2 class="cnl-mono text-xs mb-5" style="color: var(--cnl-faint);" data-i18n="footerColInfo">Gebruik</h2>
+          <ul class="space-y-2.5">
             <li>
-              <a href="#situaties" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navSituations">Situaties</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#situaties" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navSituations">Situaties</a>
             </li>
             <li>
-              <a href="#faq" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navFaq">Vragen</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#faq" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navFaq">Vragen</a>
             </li>
             <li>
-              <a href="#onderscheidend" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="footerLinkAi">Standaard &amp; Lokale AI</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#onderscheidend" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="footerLinkAi">Standaard &amp; Lokale AI</a>
             </li>
             <li>
-              <a href="#open-source" class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="navOpenSource">Open source</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+              <a href="#open-source" class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="navOpenSource">Open source</a>
             </li>
           </ul>
         </div>
 
         <!-- Open source column -->
         <div class="cnl-foot-col-wide">
-          <h2 class="cnl-mono text-xs mb-6" style="color: var(--cnl-faint);" data-i18n="footerColCommunity">Open source</h2>
-          <ul class="space-y-3">
+          <h2 class="cnl-mono text-xs mb-5" style="color: var(--cnl-faint);" data-i18n="footerColCommunity">Open source</h2>
+          <ul class="space-y-2.5">
             <li>
               <a href="https://github.com/martijnbokma/hearable" target="_blank" rel="noopener noreferrer"
-                class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="osBtnRepo">Bekijk op GitHub</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+                class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnRepo">Bekijk op GitHub</a>
             </li>
             <li>
               <a href="https://github.com/martijnbokma/hearable/issues" target="_blank" rel="noopener noreferrer"
-                class="cnl-foot-link flex items-center gap-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded">
-                <span class="cnl-foot-dot h-1 rounded-full" aria-hidden="true"></span>
-                <span class="flex-1" data-i18n="osBtnIssues">Deel een idee of feedback</span>
-                <span class="cnl-foot-arrow text-xs opacity-50" aria-hidden="true">→</span>
-              </a>
+                class="cnl-mute-link text-sm rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]" data-i18n="osBtnIssues">Deel een idee of feedback</a>
             </li>
           </ul>
-
-          <div class="mt-7 pt-5 border-t" style="border-color: var(--cnl-line);">
-            <div class="flex items-center gap-2 cnl-mono text-xs" style="color: var(--cnl-faint);">
-              <span class="cnl-status-dot !w-[5px] !h-[5px]" aria-hidden="true"></span>
-              <span data-i18n="footerRelayStatus">Privékamer · Code &amp; PIN</span>
-            </div>
-          </div>
         </div>
       </div>
 
       <!-- Bottom bar -->
-      <div class="mt-14 md:mt-16 py-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 relative z-10"
-        style="border-color: var(--border-strong);">
-        <span class="cnl-serif italic text-sm" style="color: var(--cnl-mute);" data-i18n="footerCraft">gemaakt voor directe, toegankelijke gesprekken</span>
+      <div class="mt-12 pt-6 border-t flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        style="border-color: var(--cnl-line);">
+        <span class="cnl-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="footerCraft">gemaakt voor directe, toegankelijke gesprekken</span>
 
         <button id="backTopBtn" type="button"
-          class="cnl-back-top cursor-pointer group inline-flex items-center gap-3 py-1.5 pr-4 pl-1.5 rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
-          style="border-color: var(--border-strong); background: var(--cnl-soft);">
-          <span class="cnl-bt-ring flex items-center justify-center w-8 h-8 rounded-md border" style="border-color: var(--border-strong);">
-            <svg class="cnl-bt-icon w-4 h-4" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 11 V3 M3 7 L7 3 L11 7" />
-            </svg>
-          </span>
-          <span class="cnl-bt-label cnl-mono text-xs" style="color: var(--cnl-mute);" data-i18n="footerBackTop">Terug naar boven</span>
+          class="cnl-mute-link cnl-mono text-xs inline-flex items-center gap-1.5 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]">
+          <span data-i18n="footerBackTop">Terug naar boven</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 11 V3 M3 7 L7 3 L11 7" />
+          </svg>
         </button>
       </div>
-    </div>
-
-    <!-- Oversized editorial wordmark -->
-    <div class="relative w-full mt-6 md:mt-10 overflow-hidden" aria-hidden="true">
-      <div class="cnl-foot-word text-center -mb-[2vw] md:-mb-[3vw]" data-foot-word>Hearable</div>
     </div>
   </footer>
 
