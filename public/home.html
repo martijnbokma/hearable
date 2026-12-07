@@ -231,14 +231,14 @@
             </div>
 
             <!-- Trust strip -->
-            <ul data-intro class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs" style="color: var(--cnl-mute);">
+            <ul data-intro class="mt-5 flex flex-col items-start gap-1.5 text-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4" style="color: var(--cnl-mute);">
               <li data-i18n="trust1">Geen app of account</li>
               <li class="inline-flex items-center gap-4">
-                <span aria-hidden="true" style="color: var(--cnl-faint);">·</span>
+                <span aria-hidden="true" class="hidden sm:inline" style="color: var(--cnl-faint);">·</span>
                 <span data-i18n="trust2">Naam en kleur per spreker</span>
               </li>
               <li class="inline-flex items-center gap-4">
-                <span aria-hidden="true" style="color: var(--cnl-faint);">·</span>
+                <span aria-hidden="true" class="hidden sm:inline" style="color: var(--cnl-faint);">·</span>
                 <span data-i18n="trust3">Geen audio-opslag op server</span>
               </li>
             </ul>
@@ -417,11 +417,11 @@
             </div>
 
             <div class="mt-3 flex flex-col items-start gap-1.5 px-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-              <span class="text-xs cnl-mono" style="color: var(--cnl-faint);" data-i18n="heroCompareCaption">
-                ↑ Wat er in het rumoer gebeurt · ↓ Weer samen in gesprek
+              <span class="text-xs cnl-mono leading-relaxed" style="color: var(--cnl-faint);">
+                <span class="block sm:inline" data-i18n="heroCompareUp">↑ Wat er in het rumoer gebeurt</span><span class="hidden sm:inline" aria-hidden="true"> · </span><span class="block sm:inline" data-i18n="heroCompareDown">↓ Weer samen in gesprek</span>
               </span>
               <a href="#hoe-het-werkt"
-                class="self-end sm:self-auto whitespace-nowrap inline-flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded-full px-2 py-0.5"
+                class="self-start sm:self-auto whitespace-nowrap inline-flex items-center gap-1 text-xs font-medium transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)] rounded-full px-2 py-0.5"
                 style="color: var(--accent-text);">
                 <span data-i18n="heroScrollCue">Ontdek hoe het werkt</span>
                 <svg viewBox="0 0 16 16" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -814,12 +814,12 @@
         <!-- 1) Visual Split: Single shared mic vs Hearable -->
         <div data-reveal class="rounded-2xl p-5 sm:p-7 border space-y-5"
           style="background: var(--cnl-card); border-color: var(--cnl-line);">
-          <div class="flex items-center justify-between px-1">
-            <span class="font-mono text-[12px] tracking-wider" style="color: var(--cnl-mute);" data-i18n="diffSplitKicker">01 · Probleem &amp; oplossing</span>
-            <div class="flex items-center gap-3">
-              <span class="font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="diffSplitSide">naast elkaar</span>
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-1">
+            <span class="font-mono text-[12px] tracking-wider whitespace-nowrap" style="color: var(--cnl-mute);" data-i18n="diffSplitKicker">01 · Probleem &amp; oplossing</span>
+            <div class="flex items-center gap-3 ml-auto">
+              <span class="hidden lg:inline font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="diffSplitSide">naast elkaar</span>
               <button id="diffPlayBtn" type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[12px] tracking-wider transition-colors cursor-pointer hover:opacity-90"
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[12px] tracking-wider whitespace-nowrap transition-colors cursor-pointer hover:opacity-90"
                 style="border-color: var(--cnl-line); color: var(--cnl-mute); background: var(--cnl-card-elev);">
                 <span id="diffPlayIcon" aria-hidden="true">▶</span>
                 <span id="diffPlayText" data-i18n="diffPlay">Vergelijking afspelen</span>
@@ -831,9 +831,9 @@
             <!-- LEFT: Single shared mic -->
             <div class="rounded-2xl p-5 sm:p-6 border flex flex-col justify-between space-y-5"
               style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="flex items-center gap-2.5">
+              <div>
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-8 rounded-full border flex items-center justify-center shrink-0"
                       style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-mute);" aria-hidden="true">
                       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
@@ -842,10 +842,10 @@
                     </span>
                     <h3 class="cnl-serif text-2xl leading-tight" style="color: var(--cnl-mute);" data-i18n="diffLeftTitle">Eén gedeelde microfoon</h3>
                   </div>
-                  <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-faint);" data-i18n="diffLeftMeta">samengevoegd · zonder namen</p>
+                  <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
+                    style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffLeftBadge">1 signaal</span>
                 </div>
-                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
-                  style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffLeftBadge">1 signaal</span>
+                <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-faint);" data-i18n="diffLeftMeta">samengevoegd · zonder namen</p>
               </div>
 
               <!-- Single grey merged waveform -->
@@ -887,9 +887,9 @@
             <!-- RIGHT: Hearable -->
             <div class="rounded-2xl p-5 sm:p-6 border flex flex-col justify-between"
               style="background: var(--cnl-card-elev); border-color: color-mix(in oklab, var(--cnl-accent) 32%, transparent);">
-              <div class="flex items-start justify-between gap-4">
-                <div>
-                  <div class="flex items-center gap-2.5">
+              <div>
+                <div class="flex items-start justify-between gap-4">
+                  <div class="flex items-center gap-2.5 min-w-0">
                     <span class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-white" style="background: var(--cnl-accent);" aria-hidden="true">
                       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
                         <path d="M4 8v8M8 5v14M12 9v6M16 4v16M20 8v8"/>
@@ -897,10 +897,10 @@
                     </span>
                     <h3 class="cnl-serif text-2xl leading-tight" data-i18n="diffRightTitle">Eigen telefoon per spreker</h3>
                   </div>
-                  <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-accent-ink);" data-i18n="diffRightMeta">gescheiden · met naam</p>
+                  <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
+                    style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffRightBadge">3 signalen</span>
                 </div>
-                <span class="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[12px] tracking-wider"
-                  style="border-color: var(--cnl-line); background: var(--cnl-bg); color: var(--cnl-faint);" data-i18n="diffRightBadge">3 signalen</span>
+                <p class="mt-2 font-mono text-[12px] tracking-wider" style="color: var(--cnl-accent-ink);" data-i18n="diffRightMeta">gescheiden · met naam</p>
               </div>
 
               <!-- Three mini phone frames -->
