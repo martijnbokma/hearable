@@ -427,6 +427,53 @@ p {
   color: var(--text);
 }
 
+/* Mobile sheet: the overlay only fades; the links carry the motion
+   in a decaying cascade. --menu-d is the per-item delay. */
+#mobileSheet {
+  animation: menu-sheet-in 0.22s var(--ease-out) both;
+}
+
+#mobileSheet.is-closing {
+  animation: menu-sheet-out 0.16s ease-in both;
+}
+
+#mobileSheet nav a,
+#mobileSheet .mobile-sheet-foot {
+  animation: menu-item-in 0.32s var(--ease-out) both;
+  animation-delay: var(--menu-d, 0ms);
+}
+
+#mobileSheet nav a:nth-child(1) { --menu-d: 60ms; }
+#mobileSheet nav a:nth-child(2) { --menu-d: 110ms; }
+#mobileSheet nav a:nth-child(3) { --menu-d: 150ms; }
+#mobileSheet nav a:nth-child(4) { --menu-d: 185ms; }
+#mobileSheet nav a:nth-child(5) { --menu-d: 215ms; }
+#mobileSheet .mobile-sheet-foot { --menu-d: 250ms; }
+
+@keyframes menu-sheet-in {
+  from { opacity: 0; }
+}
+
+@keyframes menu-sheet-out {
+  to { opacity: 0; }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobileSheet nav a,
+  #mobileSheet .mobile-sheet-foot {
+    animation-name: menu-sheet-in;
+    animation-duration: 0.18s;
+    animation-delay: 0ms;
+  }
+}
+
 /* Signature Rolling-Text Pill Button */
 .cnl-pill {
   position: relative;

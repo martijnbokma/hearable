@@ -161,7 +161,15 @@
   <div id="mobileSheet" role="dialog" aria-modal="true" aria-label="Menu" data-i18n-aria="menuDialog"
     class="hidden fixed inset-0 z-50 flex flex-col p-5 sm:p-7" style="background: var(--cnl-bg);">
     <div class="flex items-center justify-between h-11">
-      <span class="text-lg font-semibold tracking-tight">Hearable</span>
+      <a href="#top"
+        class="mobile-nav-link inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]">
+        <svg viewBox="0 0 24 24" class="w-6 h-6 flex-shrink-0" fill="none" aria-hidden="true">
+          <rect x="4" y="16.5" width="16" height="3.5" rx="1.75" fill="currentColor" opacity="0.5" />
+          <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
+          <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
+        </svg>
+        <span class="text-lg font-medium tracking-tight">Hearable</span>
+      </a>
       <button id="menuCloseBtn" type="button"
         class="cursor-pointer w-11 h-11 rounded-full border flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cnl-agent)]"
         style="background: var(--cnl-soft); border-color: var(--cnl-line);" aria-label="Menu sluiten"
@@ -180,7 +188,7 @@
       <a href="#situaties" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navSituations">Situaties</a>
       <a href="#open-source" class="mobile-nav-link cnl-serif text-4xl py-1.5" data-i18n="navOpenSource">Open source</a>
     </nav>
-    <div class="mt-auto flex flex-col gap-3">
+    <div class="mobile-sheet-foot mt-auto flex flex-col gap-3">
       <a href="/new" class="cnl-pill is-lg" data-i18n="startBtn">Nieuw gesprek starten</a>
       <a href="/join"
         class="inline-flex items-center justify-center h-12 rounded-full border font-medium text-sm"

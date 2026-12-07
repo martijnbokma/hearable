@@ -1536,24 +1536,35 @@
         });
         document.body.style.overflow = on ? "hidden" : "";
       }
+      var menuCloseTimer = null;
       function openMenu() {
+        if (menuCloseTimer) {
+          clearTimeout(menuCloseTimer);
+          menuCloseTimer = null;
+        }
+        mobileSheet.classList.remove("is-closing");
         mobileSheet.classList.remove("hidden");
         menuOpenBtn.setAttribute("aria-expanded", "true");
         setBackgroundInert(true);
         menuCloseBtn.focus();
       }
       function closeMenu() {
-        if (mobileSheet.classList.contains("hidden")) return;
-        mobileSheet.classList.add("hidden");
+        if (mobileSheet.classList.contains("hidden") || mobileSheet.classList.contains("is-closing")) return;
+        mobileSheet.classList.add("is-closing");
         menuOpenBtn.setAttribute("aria-expanded", "false");
         setBackgroundInert(false);
         menuOpenBtn.focus();
+        menuCloseTimer = setTimeout(function () {
+          menuCloseTimer = null;
+          mobileSheet.classList.add("hidden");
+          mobileSheet.classList.remove("is-closing");
+        }, 170);
       }
       menuOpenBtn.addEventListener("click", openMenu);
       menuCloseBtn.addEventListener("click", closeMenu);
       document.querySelectorAll(".mobile-nav-link").forEach(function (l) { l.addEventListener("click", closeMenu); });
       document.addEventListener("keydown", function (ev) {
-        if (mobileSheet.classList.contains("hidden")) return;
+        if (mobileSheet.classList.contains("hidden") || mobileSheet.classList.contains("is-closing")) return;
         if (ev.key === "Escape") {
           closeMenu();
           return;
