@@ -507,6 +507,7 @@
       invalidPin: "Invalid or missing PIN.",
       jumpLatest: "Jump to latest ↓",
       largerText: "Increase text size",
+      learnedContext: "Picked up",
       listening: "Listening…",
       loadingModel: "Loading Local AI…",
       micError: "Allow the microphone and tap again.",
@@ -523,6 +524,8 @@
       smallerText: "Decrease text size",
       stop: "Stop",
       toggleTheme: "Switch light or dark theme",
+      tuneRecognition: "Improve recognition",
+      tuneWordsHint: "Words the transcriber often misses, like names or jargon.",
       unsupportedBrowser: "This browser doesn’t support speech recognition. Try Local AI or Chrome/Safari."
     },
     nl: {
@@ -538,6 +541,7 @@
       invalidPin: "Ongeldige of ontbrekende pincode.",
       jumpLatest: "Naar nieuwste ↓",
       largerText: "Tekst vergroten",
+      learnedContext: "Meegenomen",
       listening: "Aan het luisteren…",
       loadingModel: "Lokale AI laden…",
       micError: "Sta de microfoon toe en tik opnieuw.",
@@ -554,6 +558,8 @@
       smallerText: "Tekst verkleinen",
       stop: "Stop",
       toggleTheme: "Wissel licht of donker thema",
+      tuneRecognition: "Herkenning verbeteren",
+      tuneWordsHint: "Woorden die de herkenning vaak mist, zoals namen of jargon.",
       unsupportedBrowser: "Deze browser ondersteunt geen spraakherkenning. Probeer Lokale AI of Chrome/Safari."
     }
   };
@@ -721,11 +727,6 @@
             '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
             '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
           '</div>' +
-          '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="hidden cursor-pointer h-11 px-3.5 rounded-xl th-elevated border th-border text-xs font-medium th-text-muted hr-focus" data-i18n="noisyRoom">Noisy room</button>' +
-          '<label for="dockContextWords" class="sr-only" data-i18n="contextWordsLabel">Extra context words</label>' +
-          '<input id="dockContextWords" data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
-            ' class="hidden flex-1 min-w-[150px] h-11 px-3.5 rounded-xl th-elevated border th-border text-base sm:text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
-            ' data-i18n-placeholder="contextWordsPlaceholder">' +
           '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
             '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true">' +
               '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
@@ -749,7 +750,22 @@
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-4 empty:hidden">' +
           '<p data-dock="engineHint" class="hidden th-text-muted" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
           '<p id="dockNameError" data-dock="nameError" role="alert" class="hidden th-danger-text font-medium" data-i18n="nameError">Please type your name first.</p>' +
+          '<button data-dock="tuneToggle" type="button" aria-expanded="false" aria-controls="dockTunePanel" class="hidden cursor-pointer flex items-center gap-1 px-1.5 py-1 -my-1 rounded-md font-medium th-text-muted hover:th-text transition-colors hr-focus">' +
+            '<span data-i18n="tuneRecognition">Improve recognition</span>' +
+            '<svg data-dock="tuneChevron" class="w-3.5 h-3.5 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+          '</button>' +
           '<p data-dock="status" role="status" class="th-text-muted ml-auto"></p>' +
+        '</div>' +
+        '<div id="dockTunePanel" data-dock="tunePanel" class="hidden flex flex-col gap-2 rounded-xl border th-border th-elevated px-3 py-2.5">' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<button data-dock="noisyBtn" type="button" aria-pressed="false" class="cursor-pointer h-9 px-3 rounded-lg text-xs font-medium transition-colors hr-focus th-elevated border th-border th-text-muted" data-i18n="noisyRoom">Noisy room</button>' +
+            '<label for="dockContextWords" class="sr-only" data-i18n="contextWordsLabel">Extra context words</label>' +
+            '<input id="dockContextWords" data-dock="contextWords" type="text" autocomplete="off" enterkeyhint="done"' +
+              ' class="flex-1 min-w-[150px] h-9 px-3 rounded-lg th-elevated border th-border text-base sm:text-xs th-text placeholder:th-text-muted outline-none focus:border-[var(--accent-text)] transition-colors hr-focus"' +
+              ' data-i18n-placeholder="contextWordsPlaceholder">' +
+          '</div>' +
+          '<p class="th-text-muted text-xs leading-relaxed" data-i18n="tuneWordsHint">Words the transcriber often misses, like names or jargon.</p>' +
+          '<p data-dock="learnedNames" class="hidden th-text-muted text-xs leading-relaxed"></p>' +
         '</div>' +
       '</div>' +
       '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-2">' +
@@ -780,6 +796,10 @@
       engineServerBtn: q('engineServer'),
       noisyBtn: q('noisyBtn'),
       contextWordsEl: /** @type {HTMLInputElement} */ (q('contextWords')),
+      tuneToggle: /** @type {HTMLButtonElement} */ (q('tuneToggle')),
+      tuneChevron: q('tuneChevron'),
+      tunePanel: q('tunePanel'),
+      learnedNamesEl: q('learnedNames'),
       engineHint: q('engineHint'),
       talkBtn: /** @type {HTMLButtonElement} */ (q('talkBtn')),
       stopBtn: q('stopBtn'),
@@ -1423,6 +1443,10 @@
     var engineServerBtn = dom.engineServerBtn;
     var noisyBtn = dom.noisyBtn;
     var contextWordsEl = dom.contextWordsEl;
+    var tuneToggle = dom.tuneToggle;
+    var tuneChevron = dom.tuneChevron;
+    var tunePanel = dom.tunePanel;
+    var learnedNamesEl = dom.learnedNamesEl;
     var engineHint = dom.engineHint;
     var talkBtn = dom.talkBtn;
     var stopBtn = dom.stopBtn;
@@ -1439,6 +1463,7 @@
       nameInput.removeAttribute('aria-invalid');
       nameError.classList.add('hidden');
       try { localStorage.setItem('hearable_name', nameInput.value.trim()); } catch (e) {}
+      syncLearnedNames();
     });
 
     if (options.initialPin) pinInput.value = options.initialPin;
@@ -1492,6 +1517,7 @@
     if (contextWordsEl) {
       contextWordsEl.addEventListener('input', function () {
         try { localStorage.setItem(wordsStorageKey(), contextWordsEl.value); } catch (e) {}
+        syncLearnedNames();
       });
       contextWordsEl.addEventListener('change', function () {
         if (listening && engine === 'server' && serverStt) serverStt.updateConfig();
@@ -1501,12 +1527,21 @@
 
     function applyNoisyUi() {
       if (!noisyBtn) return;
-      var showNoisy = engine === 'server' || engine === 'local';
-      noisyBtn.classList.toggle('hidden', !showNoisy);
       noisyBtn.setAttribute('aria-pressed', noisyMode ? 'true' : 'false');
-      noisyBtn.className = (showNoisy ? '' : 'hidden ') +
+      noisyBtn.className =
         'cursor-pointer h-9 px-3 rounded-lg text-xs font-medium transition-colors hr-focus ' +
         (noisyMode ? 'bg-[#d9480f] text-white' : 'th-elevated border th-border th-text-muted');
+    }
+
+    var tuneOpen = false;
+    function applyTuneUi() {
+      if (!tuneToggle || !tunePanel) return;
+      var show = engine === 'server' || engine === 'local';
+      tuneToggle.classList.toggle('hidden', !show);
+      tuneToggle.setAttribute('aria-expanded', tuneOpen ? 'true' : 'false');
+      tunePanel.classList.toggle('hidden', !(show && tuneOpen));
+      if (tuneChevron) tuneChevron.classList.toggle('rotate-180', tuneOpen && show);
+      if (tuneOpen && show) syncLearnedNames();
     }
 
     function applyEngineUi() {
@@ -1535,10 +1570,8 @@
       } else {
         engineHint.classList.add('hidden');
       }
-      if (contextWordsEl) {
-        contextWordsEl.classList.toggle('hidden', !(isLocal || isServer));
-      }
       applyNoisyUi();
+      applyTuneUi();
       if (!SpeechRecognition && isWeb) {
         statusEl.textContent = t.unsupportedBrowser || '';
       } else if (statusEl.textContent === t.unsupportedBrowser) {
@@ -1586,6 +1619,12 @@
         if (listening && engine === 'server' && serverStt) serverStt.updateConfig();
       });
     }
+    if (tuneToggle) {
+      tuneToggle.addEventListener('click', function () {
+        tuneOpen = !tuneOpen;
+        applyTuneUi();
+      });
+    }
 
     var listening = false;
     var timerInterval = null;
@@ -1601,6 +1640,7 @@
       if (participantOrder.length > 24) {
         delete participantSeen[participantOrder.shift()];
       }
+      syncLearnedNames();
     }
     function getContextNames() {
       var own = speakerName();
@@ -1611,6 +1651,26 @@
       }
       list.unshift(own);
       return list.slice(0, 24);
+    }
+
+    function syncLearnedNames() {
+      if (!learnedNamesEl) return;
+      var custom = {};
+      customWords().forEach(function (w) { custom[w.toLowerCase()] = true; });
+      var own = nameInput.value.trim();
+      var list = own ? [own] : [];
+      for (var i = 0; i < participantOrder.length; i++) {
+        var n = participantOrder[i];
+        if (n !== own && !custom[n.toLowerCase()]) list.push(n);
+      }
+      if (!list.length) {
+        learnedNamesEl.textContent = '';
+        learnedNamesEl.classList.add('hidden');
+        return;
+      }
+      var t = getDict();
+      learnedNamesEl.textContent = (t.learnedContext || 'Picked up') + ': ' + list.join(', ');
+      learnedNamesEl.classList.remove('hidden');
     }
 
     function speakerName() {
@@ -1780,6 +1840,7 @@
         var conn = getConn();
         if (conn && connLabel) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
         if (engine === 'web' && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser || '';
+        syncLearnedNames();
         if (listening && engine === 'server' && serverStt) {
           serverStt.updateConfig();
         } else if (listening && engine === 'web' && webSpeech) {

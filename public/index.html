@@ -272,7 +272,7 @@
           </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth">
+        <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth flex flex-col">
           <!-- EMPTY STATE -->
           <div id="empty" class="hr-room-empty">
             <h2 class="hr-serif text-[26px] sm:text-[38px] leading-[1.05] mb-2 th-text" data-i18n="emptyTitle">You’re the first one here.</h2>
@@ -288,7 +288,7 @@
                     <div class="hr-mono text-base sm:text-lg font-semibold tracking-wider mt-0.5 th-text truncate">__ROOM_ID__</div>
                   </div>
                   <button type="button" data-copy-value="__ROOM_ID__" aria-label="Copy room code"
-                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    class="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -302,7 +302,7 @@
                     <div class="hr-mono text-base sm:text-lg font-semibold tracking-widest mt-0.5 th-text">__PIN__</div>
                   </div>
                   <button type="button" data-copy-value="__PIN__" aria-label="Copy PIN"
-                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    class="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -316,7 +316,7 @@
                     <div class="hr-mono text-xs sm:text-sm font-medium mt-1 th-text truncate">__SENDER_URL__</div>
                   </div>
                   <button type="button" data-copy-value="__SENDER_URL__" aria-label="Copy invite link"
-                    class="cursor-pointer w-9 h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
+                    class="cursor-pointer w-10 h-10 sm:w-9 sm:h-9 rounded-[10px] border th-border-strong th-text-muted hover:th-accent-text transition-colors grid place-items-center flex-none hr-focus">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <rect x="9" y="9" width="13" height="13" rx="2" />
                       <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
@@ -379,7 +379,7 @@
           </div>
 
           <!-- TRANSCRIPT LOG -->
-          <main>
+          <main class="shrink-0">
             <div id="transcript" role="log" aria-live="polite" aria-relevant="additions text" tabindex="-1"></div>
           </main>
         </div>

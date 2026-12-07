@@ -1688,7 +1688,8 @@ p {
 
 .hr-room-empty {
   max-width: 820px;
-  margin: 4px auto 0;
+  margin: auto;
+  flex-shrink: 0;
   background:
     radial-gradient(120% 130% at 12% -10%, var(--accent-soft), transparent 62%),
     var(--surface-elevated);
