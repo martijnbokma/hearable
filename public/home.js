@@ -137,6 +137,7 @@
           feat2Title: "Privacy without audio storage",
           bento1Sub: "Nothing leaves the room.",
           bento1PinLabel: "Room PIN",
+          bento1PinHint: "new PIN",
           bento1Whisper: "Local AI in browser",
           bento1WhisperSub: "no audio sent to server",
           bento2Kicker: "03 · Readability",
@@ -382,6 +383,7 @@
           feat2Title: "Privacy zonder audio-opslag",
           bento1Sub: "Niets verlaat de kamer.",
           bento1PinLabel: "Kamerpincode",
+          bento1PinHint: "nieuwe pin",
           bento1Whisper: "Lokale AI in browser",
           bento1WhisperSub: "geen audio naar server",
           bento2Kicker: "03 · Leesbaarheid",
@@ -1136,17 +1138,68 @@
 
         var langPreview = document.getElementById("diffLangPreview");
         var langBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".diff-lang-btn"));
+        var replyEl = document.getElementById("diffReplySample");
         var samples = { en: "Could you repeat that?", nl: "Kun je dat herhalen?" };
+        var replies = { en: "Talking back from the reading screen.", nl: "Ik praat mee vanaf het leesscherm." };
         langBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
             var code = btn.getAttribute("data-diff-lang") || "nl";
-            if (langPreview) langPreview.textContent = samples[code] || samples.nl;
+            if (langPreview) {
+              langPreview.classList.add("is-swapping");
+              setTimeout(function () {
+                langPreview.textContent = samples[code] || samples.nl;
+                langPreview.classList.remove("is-swapping");
+              }, 220);
+            }
+            if (replyEl) replyEl.textContent = replies[code] || replies.nl;
             langBtns.forEach(function (b) {
               var active = b === btn;
               b.setAttribute("aria-pressed", active ? "true" : "false");
               b.style.borderColor = active ? "var(--cnl-accent)" : "var(--cnl-line)";
               b.style.color = active ? "var(--cnl-accent-ink)" : "var(--cnl-mute)";
               b.style.background = active ? "color-mix(in oklab, var(--cnl-accent) 12%, transparent)" : "transparent";
+            });
+          });
+        });
+
+        // PIN reroll: every room gets a fresh code
+        var pinBtn = document.getElementById("diffPinBtn");
+        if (pinBtn) {
+          var pinDigits = pinBtn.querySelectorAll(".diff-pin-digit");
+          var pinTimer = null;
+          var pinLabels = { en: "Generate a new room PIN", nl: "Genereer een nieuwe kamerpincode" };
+          pinBtn.setAttribute("aria-label", document.documentElement.lang === "en" ? pinLabels.en : pinLabels.nl);
+          pinBtn.addEventListener("click", function () {
+            if (pinTimer) return;
+            pinBtn.classList.add("is-shuffling");
+            var steps = 0;
+            pinTimer = setInterval(function () {
+              steps += 1;
+              pinDigits.forEach(function (d) {
+                d.textContent = String(Math.floor(Math.random() * 10));
+                d.classList.remove("is-hot");
+              });
+              if (steps > 9) {
+                clearInterval(pinTimer);
+                pinTimer = null;
+                pinBtn.classList.remove("is-shuffling");
+                var hot = Math.floor(Math.random() * pinDigits.length);
+                var hotEl = pinDigits[hot];
+                if (hotEl) hotEl.classList.add("is-hot");
+              }
+            }, 70);
+          });
+        }
+
+        // Contrast pick in the readability tile
+        var contrastBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".diff-contrast-btn"));
+        contrastBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            contrastBtns.forEach(function (b) {
+              var active = b === btn;
+              b.setAttribute("aria-pressed", active ? "true" : "false");
+              b.style.opacity = active ? "1" : "0.55";
+              b.style.boxShadow = active ? "0 0 0 2px color-mix(in oklab, var(--cnl-accent) 55%, transparent)" : "none";
             });
           });
         });

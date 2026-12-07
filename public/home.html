@@ -1014,17 +1014,24 @@
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="flex items-center justify-between mb-2.5">
                   <span class="font-mono text-[12px] tracking-wider uppercase" style="color: var(--cnl-mute);" data-i18n="bento1PinLabel">Kamerpincode</span>
-                  <svg class="w-3.5 h-3.5" style="color: var(--cnl-agent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-                  </svg>
+                  <span class="flex items-center gap-2">
+                    <span class="diff-pin-hint font-mono text-[11px] flex items-center gap-1" style="color: var(--cnl-faint);">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+                      </svg>
+                      <span data-i18n="bento1PinHint">nieuwe pin</span>
+                    </span>
+                    <svg class="w-3.5 h-3.5" style="color: var(--cnl-agent);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                  </span>
                 </div>
-                <div class="grid grid-cols-4 gap-2" aria-hidden="true">
-                  <div class="h-11 rounded-lg border flex items-center justify-center font-mono text-lg" style="background: var(--cnl-bg); border-color: var(--cnl-line);">4</div>
-                  <div class="h-11 rounded-lg border flex items-center justify-center font-mono text-lg" style="background: var(--cnl-bg); border-color: var(--cnl-line);">8</div>
-                  <div class="h-11 rounded-lg border flex items-center justify-center font-mono text-lg" style="background: var(--cnl-bg); border-color: var(--cnl-line);">2</div>
-                  <div class="h-11 rounded-lg border flex items-center justify-center font-mono text-lg font-medium"
-                    style="background: color-mix(in oklab, var(--cnl-accent) 14%, transparent); border-color: color-mix(in oklab, var(--cnl-accent) 45%, transparent); color: var(--cnl-accent-ink);">9</div>
-                </div>
+                <button type="button" id="diffPinBtn" class="diff-pin grid grid-cols-4 gap-2 w-full">
+                  <span class="diff-pin-digit h-11 rounded-lg border flex items-center justify-center font-mono text-lg">4</span>
+                  <span class="diff-pin-digit h-11 rounded-lg border flex items-center justify-center font-mono text-lg">8</span>
+                  <span class="diff-pin-digit h-11 rounded-lg border flex items-center justify-center font-mono text-lg">2</span>
+                  <span class="diff-pin-digit is-hot h-11 rounded-lg border flex items-center justify-center font-mono text-lg">9</span>
+                </button>
               </div>
 
               <div class="rounded-xl border p-3.5 flex items-center gap-3" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
@@ -1038,6 +1045,7 @@
                   <div class="text-sm font-medium" data-i18n="bento1Whisper">Lokale AI in browser</div>
                   <div class="font-mono text-[12px]" style="color: var(--cnl-mute);" data-i18n="bento1WhisperSub">geen audio naar server</div>
                 </div>
+                <div class="diff-wave bento-ai-wave ml-auto h-4 w-14 shrink-0" data-diff-wave="7" data-diff-seed="3" style="color: var(--cnl-agent);" aria-hidden="true"></div>
               </div>
             </div>
           </article>
@@ -1075,14 +1083,16 @@
               <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="font-mono text-[12px] tracking-wider uppercase mb-2.5" style="color: var(--cnl-mute);" data-i18n="bento2ContrastLabel">Hoog contrast</div>
                 <div class="grid grid-cols-2 gap-2">
-                  <div class="rounded-lg p-2.5 border" style="background: #100d0b; border-color: rgba(255,255,255,0.14);">
-                    <div class="font-mono text-[12px] text-[var(--mock-mute)] mb-0.5" data-i18n="bento2Dark">DONKER</div>
-                    <div class="text-sm font-medium text-[var(--mock-ink)]" data-i18n="bento2Hello">Hallo</div>
-                  </div>
-                  <div class="rounded-lg p-2.5 border" style="background: #f8f5f0; border-color: rgba(20,18,16,0.14);">
-                    <div class="font-mono text-[12px] text-[var(--paper-mute)] mb-0.5" data-i18n="bento2Light">LICHT</div>
-                    <div class="text-sm font-medium text-[var(--ink-deep)]" data-i18n="bento2Hello">Hallo</div>
-                  </div>
+                  <button type="button" class="diff-contrast-btn rounded-lg p-2.5 border text-left transition-all duration-200" data-diff-contrast="dark" aria-pressed="true"
+                    style="background: #100d0b; border-color: rgba(255,255,255,0.14); box-shadow: 0 0 0 2px color-mix(in oklab, var(--cnl-accent) 55%, transparent);">
+                    <span class="block font-mono text-[12px] text-[var(--mock-mute)] mb-0.5" data-i18n="bento2Dark">DONKER</span>
+                    <span class="block text-sm font-medium text-[var(--mock-ink)]" data-i18n="bento2Hello">Hallo</span>
+                  </button>
+                  <button type="button" class="diff-contrast-btn rounded-lg p-2.5 border text-left transition-all duration-200" data-diff-contrast="light" aria-pressed="false"
+                    style="background: #f8f5f0; border-color: rgba(20,18,16,0.14); opacity: 0.55;">
+                    <span class="block font-mono text-[12px] text-[var(--paper-mute)] mb-0.5" data-i18n="bento2Light">LICHT</span>
+                    <span class="block text-sm font-medium text-[var(--ink-deep)]" data-i18n="bento2Hello">Hallo</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -1115,20 +1125,20 @@
                 <div id="diffLangPreview" class="mt-2.5 text-sm font-medium">Kun je dat herhalen?</div>
               </div>
 
-              <div class="rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
+              <div class="bento-reply rounded-xl border p-3.5" style="background: var(--cnl-card-elev); border-color: var(--cnl-line);">
                 <div class="flex items-center justify-between mb-2">
                   <span class="font-mono text-[12px] tracking-wider uppercase" style="color: var(--cnl-mute);" data-i18n="bento3ReplyLabel">Terugspreken</span>
-                  <span class="w-2 h-2 rounded-full" style="background: var(--cnl-agent);"></span>
+                  <span class="cnl-badge-dot" aria-hidden="true"></span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-full border flex items-center justify-center shrink-0"
+                  <span class="bento-mic w-7 h-7 rounded-full border flex items-center justify-center shrink-0"
                     style="background: color-mix(in oklab, var(--cnl-agent) 12%, transparent); border-color: color-mix(in oklab, var(--cnl-agent) 30%, transparent); color: var(--cnl-agent);" aria-hidden="true">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                       <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/>
                     </svg>
                   </span>
-                  <div class="rounded-xl rounded-br-sm px-3 py-1.5 text-xs border"
-                    style="background: color-mix(in oklab, var(--cnl-agent) 10%, transparent); border-color: color-mix(in oklab, var(--cnl-agent) 30%, transparent);" data-i18n="bento3ReplySample">
+                  <div id="diffReplySample" class="rounded-xl rounded-br-sm px-3 py-1.5 text-xs border"
+                    style="background: color-mix(in oklab, var(--cnl-agent) 10%, transparent); border-color: color-mix(in oklab, var(--cnl-agent) 30%, transparent);">
                     Ik praat mee vanaf het leesscherm.
                   </div>
                 </div>

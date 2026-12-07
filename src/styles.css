@@ -1248,7 +1248,84 @@ p {
   animation: diff-scramble 0.9s ease-in-out 2;
 }
 
+/* Bento tile micro-interactions */
+.diff-pin {
+  cursor: pointer;
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.diff-pin-digit {
+  background: var(--cnl-bg);
+  border-color: var(--cnl-line);
+  transition: transform 0.25s var(--ease-out), opacity 0.25s ease,
+    background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.diff-pin-digit.is-hot {
+  background: color-mix(in oklab, var(--cnl-accent) 14%, transparent);
+  border-color: color-mix(in oklab, var(--cnl-accent) 45%, transparent);
+  color: var(--cnl-accent-ink);
+  font-weight: 500;
+}
+.diff-pin:hover .diff-pin-digit,
+.diff-pin:focus-visible .diff-pin-digit {
+  transform: translateY(-2px);
+}
+.diff-pin:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--cnl-accent) 55%, transparent);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+.diff-pin-hint {
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
+}
+.cnl-feature-card:hover .diff-pin-hint {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes diff-pin-jitter {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50% { transform: translateY(-2px); opacity: 0.5; }
+}
+
+#diffLangPreview {
+  transition: opacity 0.22s ease, transform 0.22s var(--ease-out);
+}
+#diffLangPreview.is-swapping {
+  opacity: 0;
+  transform: translateY(5px);
+}
+
+.diff-contrast-btn {
+  cursor: pointer;
+}
+
+.bento-mic {
+  transition: transform 0.3s var(--ease-out), box-shadow 0.3s ease;
+}
+
+.bento-reply .cnl-badge-dot { background: var(--cnl-agent); }
+.bento-reply .cnl-badge-dot::after { border-color: var(--cnl-agent); }
+
 @media (prefers-reduced-motion: no-preference) {
+  .diff-pin.is-shuffling .diff-pin-digit {
+    animation: diff-pin-jitter 0.13s linear infinite;
+  }
+
+  .cnl-feature-card:hover .bento-ai-wave span {
+    animation: diff-jitter 0.5s ease-in-out infinite alternate;
+  }
+
+  .bento-reply:hover .bento-mic {
+    transform: scale(1.1);
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--cnl-agent) 14%, transparent);
+  }
+
   .diff-wave span {
     animation: diff-breathe 3.2s ease-in-out infinite;
   }
