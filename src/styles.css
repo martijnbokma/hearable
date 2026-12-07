@@ -810,6 +810,16 @@ p {
     background: linear-gradient(to bottom, var(--cnl-bg) 82%, transparent 100%);
   }
 
+  .cnl-step-slot {
+    min-height: 52vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .cnl-step-slot:last-child {
+    min-height: 32vh;
+  }
+
   .cnl-stage-card {
     padding: 1rem;
   }

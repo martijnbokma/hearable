@@ -1363,14 +1363,20 @@
       });
 
       // Scroll-driven step activation: the slot whose center is nearest the
-      // reading line (40% viewport) is active; the rail fill scrubs scaleY.
+      // reading line is active; the rail fill scrubs scaleY. On mobile the
+      // reading line sits just below the sticky stage (covered zone).
       var stepRail = document.querySelector(".cnl-step-rail");
+      var stepStage = document.querySelector(".cnl-step-stage");
       var stepScrollRaf = 0;
       function updateStepProgress() {
         stepScrollRaf = 0;
         if (!stepSlots.length) return;
         var railRect = stepRail ? stepRail.getBoundingClientRect() : null;
         var readLine = window.innerHeight * 0.4;
+        if (window.innerWidth < 1024 && stepStage) {
+          var stageBottom = stepStage.getBoundingClientRect().bottom;
+          readLine = Math.min(Math.max(readLine, stageBottom + 120), window.innerHeight - 80);
+        }
         var bestIdx = 0;
         var bestDist = Infinity;
         stepSlots.forEach(function (slot, sIdx) {
