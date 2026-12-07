@@ -27,7 +27,8 @@ Image grading: warm tungsten and natural evening light, rich espresso shadows (`
 
 ## Spacing & layout
 - Base unit `4px`; section padding `80–128px` desktop (`py-20 sm:py-28` / `py-24 sm:py-32`), `64px` mobile
-- Container max-width `1152px` (`max-w-6xl`) for content, `1280px` (`max-w-7xl`) for navbar and vistas; 12-column grid with `16–40px` gaps
+- Container max-width `1152px` (`max-w-6xl`) for content, `1280px` (`max-w-7xl`) for navbar and vistas, `896px` (`max-w-4xl`) for prose sections (FAQ accordion); 12-column grid with `16–40px` gaps
+- Horizontal gutter `20px` mobile (`px-5`), `28px` at ≥640px (`sm:px-7`), identical across all width tiers so section edges align on mobile
 
 ## Shape
 - Radius: card `14–16px`, vista `16px` (scroll-expanding hero `clip-path` `14px` to `0px`), pill `999px`
