@@ -111,27 +111,33 @@
           callMetaAccess: "Access",
           callMetaNote: "Every turn is saved locally on your reading screen so you can review the conversation afterward.",
           diffKicker: "What sets Hearable apart",
-          diffTitle: "Every speaker gets their own mic",
-          diffSub: "Every speaker joins from their own phone. Named turns, local-first AI, and table-ready text.",
-          diffSplitKicker: "01 · The difference",
+          diffTitle: "One mic on the table turns talk into a wall of text",
+          diffSub: "Every voice lands in the same stream, so you read the words but miss the conversation: who agreed, who jumped in, who was joking. Hearable gives each speaker their own mic: their phone. Every turn arrives with a name and a color, even when people talk over each other.",
+          diffSplitKicker: "01 · Problem & solution",
           diffSplitSide: "side-by-side",
           diffLeftTitle: "Single shared mic",
           diffLeftBadge: "1 signal",
           diffLeftMeta: "merged · unattributed",
-          diffLeftWarn: "no speaker attribution",
-          diffLeftTag1: "merged text",
+          diffLeftWarn: "who said what stays a guess",
+          diffLeftTag1: "one stream, no names",
           diffLeftTag2: "who said what?",
-          diffLeftTag3: "crosstalk lost",
+          diffLeftTag3: "loudest voice wins",
+          diffSplitCaption: "Same conversation. One side leaves you guessing; the other names every turn.",
           diffRightTitle: "Own phone per speaker",
           diffRightMeta: "separated · named",
           diffRightBadge: "3 signals",
           diffBubble1: "Let’s push the deadline back one week.",
           diffBubble2: "Works for me, if review lands by Thursday.",
           diffBubble3: "I’ll schedule it right now.",
+          diffBubble4: "Deal.",
+          diffPlay: "Play comparison",
+          diffPlaying: "Playing…",
+          diffReplay: "Replay",
           bento1Kicker: "02 · Privacy",
           feat2Title: "Privacy without audio storage",
           bento1Sub: "Nothing leaves the room.",
           bento1PinLabel: "Room PIN",
+          bento1PinHint: "new PIN",
           bento1Whisper: "Local AI in browser",
           bento1WhisperSub: "no audio sent to server",
           bento2Kicker: "03 · Readability",
@@ -341,27 +347,33 @@
           callMetaAccess: "Toegang",
           callMetaNote: "Elke beurt wordt lokaal opgeslagen op het leesscherm, zodat je het gesprek na afloop rustig kunt nalezen.",
           diffKicker: "Wat Hearable onderscheidt",
-          diffTitle: "Elke spreker krijgt een eigen microfoon",
-          diffSub: "Iedereen praat via zijn eigen telefoon. Duidelijke namen, lokale AI en direct leesbaar aan tafel.",
-          diffSplitKicker: "01 · Het verschil",
+          diffTitle: "Eén microfoon op tafel maakt van een gesprek een muur van tekst",
+          diffSub: "Alle stemmen belanden in dezelfde stroom. Je leest de woorden maar mist het gesprek: wie instemde, wie erin hakte, wie de grap maakte. Hearable geeft elke spreker een eigen microfoon: de eigen telefoon. Elke beurt komt binnen met naam en kleur, ook als mensen door elkaar praten.",
+          diffSplitKicker: "01 · Probleem & oplossing",
           diffSplitSide: "naast elkaar",
           diffLeftTitle: "Eén gedeelde microfoon",
           diffLeftBadge: "1 signaal",
           diffLeftMeta: "samengevoegd · zonder namen",
-          diffLeftWarn: "geen sprekerherkenning",
-          diffLeftTag1: "samengevoegd",
+          diffLeftWarn: "wie wat zei blijft een gok",
+          diffLeftTag1: "één stroom, geen namen",
           diffLeftTag2: "wie zei wat?",
-          diffLeftTag3: "ruis & overlap",
+          diffLeftTag3: "luidste stem wint",
+          diffSplitCaption: "Hetzelfde gesprek. De ene kant laat je gokken, de andere noemt elke beurt bij naam.",
           diffRightTitle: "Eigen telefoon per spreker",
           diffRightMeta: "gescheiden · met naam",
           diffRightBadge: "3 signalen",
           diffBubble1: "Zullen we de deadline een week opschuiven?",
           diffBubble2: "Prima, als de review donderdag af is.",
           diffBubble3: "Ik plan het meteen in.",
+          diffBubble4: "Afgesproken.",
+          diffPlay: "Vergelijking afspelen",
+          diffPlaying: "Speelt af…",
+          diffReplay: "Opnieuw",
           bento1Kicker: "02 · Privacy",
           feat2Title: "Privacy zonder audio-opslag",
           bento1Sub: "Niets verlaat de kamer.",
           bento1PinLabel: "Kamerpincode",
+          bento1PinHint: "nieuwe pin",
           bento1Whisper: "Lokale AI in browser",
           bento1WhisperSub: "geen audio naar server",
           bento2Kicker: "03 · Leesbaarheid",
@@ -1106,11 +1118,20 @@
 
         var langPreview = document.getElementById("diffLangPreview");
         var langBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".diff-lang-btn"));
+        var replyEl = document.getElementById("diffReplySample");
         var samples = { en: "Could you repeat that?", nl: "Kun je dat herhalen?" };
+        var replies = { en: "Talking back from the reading screen.", nl: "Ik praat mee vanaf het leesscherm." };
         langBtns.forEach(function (btn) {
           btn.addEventListener("click", function () {
             var code = btn.getAttribute("data-diff-lang") || "nl";
-            if (langPreview) langPreview.textContent = samples[code] || samples.nl;
+            if (langPreview) {
+              langPreview.classList.add("is-swapping");
+              setTimeout(function () {
+                langPreview.textContent = samples[code] || samples.nl;
+                langPreview.classList.remove("is-swapping");
+              }, 220);
+            }
+            if (replyEl) replyEl.textContent = replies[code] || replies.nl;
             langBtns.forEach(function (b) {
               var active = b === btn;
               b.setAttribute("aria-pressed", active ? "true" : "false");
@@ -1118,6 +1139,159 @@
               b.style.color = active ? "var(--cnl-accent-ink)" : "var(--cnl-mute)";
               b.style.background = active ? "color-mix(in oklab, var(--cnl-accent) 12%, transparent)" : "transparent";
             });
+          });
+        });
+
+        // PIN reroll: every room gets a fresh code
+        var pinBtn = document.getElementById("diffPinBtn");
+        if (pinBtn) {
+          var pinDigits = pinBtn.querySelectorAll(".diff-pin-digit");
+          var pinTimer = null;
+          var pinLabels = { en: "Generate a new room PIN", nl: "Genereer een nieuwe kamerpincode" };
+          pinBtn.setAttribute("aria-label", document.documentElement.lang === "en" ? pinLabels.en : pinLabels.nl);
+          pinBtn.addEventListener("click", function () {
+            if (pinTimer) return;
+            pinBtn.classList.add("is-shuffling");
+            var steps = 0;
+            pinTimer = setInterval(function () {
+              steps += 1;
+              pinDigits.forEach(function (d) {
+                d.textContent = String(Math.floor(Math.random() * 10));
+                d.classList.remove("is-hot");
+              });
+              if (steps > 9) {
+                clearInterval(pinTimer);
+                pinTimer = null;
+                pinBtn.classList.remove("is-shuffling");
+                var hot = Math.floor(Math.random() * pinDigits.length);
+                var hotEl = pinDigits[hot];
+                if (hotEl) hotEl.classList.add("is-hot");
+              }
+            }, 70);
+          });
+        }
+
+        // Contrast pick in the readability tile
+        var contrastBtns = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll(".diff-contrast-btn"));
+        contrastBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            contrastBtns.forEach(function (b) {
+              var active = b === btn;
+              b.setAttribute("aria-pressed", active ? "true" : "false");
+              b.style.opacity = active ? "1" : "0.55";
+              b.style.boxShadow = active ? "0 0 0 2px color-mix(in oklab, var(--cnl-accent) 55%, transparent)" : "none";
+            });
+          });
+        });
+      })();
+
+      // Synchronized problem-vs-solution playback on the split card
+      (function initDiffCompare() {
+        var btn = document.getElementById("diffPlayBtn");
+        var icon = document.getElementById("diffPlayIcon");
+        var text = document.getElementById("diffPlayText");
+        var wall = document.getElementById("diffWall");
+        var leftWave = document.getElementById("diffLeftWave");
+        var phonesWrap = document.getElementById("diffPhones");
+        var bubblesWrap = document.getElementById("diffBubbles");
+        var warnEl = /** @type {HTMLElement | null} */ (document.querySelector(".diff-warn"));
+        if (!btn || !icon || !text || !wall || !leftWave || !phonesWrap || !bubblesWrap) return;
+
+        var phones = phonesWrap.querySelectorAll(".diff-phone");
+        var bubbles = bubblesWrap.querySelectorAll(".diff-bubble");
+        var wallLines = wall.querySelectorAll(".diff-wall-line");
+        var feedDots = document.querySelectorAll("#diffFeed .diff-feed-dot");
+        var timers = [];
+        var playing = false;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var warnStyles = null;
+
+        function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+        function setLivePhones(indices) {
+          phones.forEach(function (p, i) { p.classList.toggle("is-live", indices.indexOf(i) !== -1); });
+          feedDots.forEach(function (d, i) { d.classList.toggle("is-live", indices.indexOf(i) !== -1); });
+        }
+
+        function setBtn(iconTxt, label) {
+          icon.textContent = iconTxt;
+          text.textContent = label;
+        }
+
+        function finish() {
+          playing = false;
+          timers = [];
+          setLivePhones([]);
+          leftWave.classList.remove("is-live", "is-overlap");
+          if (warnEl && warnStyles) {
+            warnEl.style.borderColor = warnStyles[0];
+            warnEl.style.color = warnStyles[1];
+            warnStyles = null;
+          }
+          wall.classList.remove("is-armed");
+          bubblesWrap.classList.remove("is-armed");
+          wallLines.forEach(function (l) { l.classList.remove("is-in", "is-scramble"); });
+          bubbles.forEach(function (b) { b.classList.remove("is-in"); });
+          setBtn("↺", currentDict.diffReplay);
+        }
+
+        function play() {
+          if (playing) return;
+          playing = true;
+          wall.classList.add("is-armed");
+          bubblesWrap.classList.add("is-armed");
+          setBtn("❚❚", currentDict.diffPlaying);
+          if (reduced) { finish(); return; }
+
+          leftWave.classList.add("is-live");
+          setLivePhones([0]);
+          later(500, function () { if (wallLines[0]) wallLines[0].classList.add("is-in"); });
+          later(800, function () { if (bubbles[0]) bubbles[0].classList.add("is-in"); });
+          later(1900, function () {
+            setLivePhones([1]);
+            if (wallLines[1]) wallLines[1].classList.add("is-in");
+            if (wallLines[2]) wallLines[2].classList.add("is-in");
+          });
+          later(2200, function () { if (bubbles[1]) bubbles[1].classList.add("is-in"); });
+          later(3300, function () {
+            setLivePhones([2]);
+            if (wallLines[3]) wallLines[3].classList.add("is-in");
+          });
+          later(3600, function () { if (bubbles[2]) bubbles[2].classList.add("is-in"); });
+          later(4700, function () {
+            setLivePhones([0, 1]);
+            leftWave.classList.add("is-overlap");
+            if (wallLines[4]) wallLines[4].classList.add("is-in");
+            if (wallLines[5]) wallLines[5].classList.add("is-in", "is-scramble");
+            if (warnEl) {
+              warnStyles = [warnEl.style.borderColor, warnEl.style.color];
+              warnEl.style.borderColor = "#e05d38";
+              warnEl.style.color = "#f0a28e";
+            }
+          });
+          later(5400, function () { if (bubbles[3]) bubbles[3].classList.add("is-in"); });
+          later(6800, finish);
+        }
+
+        btn.addEventListener("click", play);
+      })();
+
+      // Hover pairing between speaker phones and their transcript bubbles
+      (function initDiffSpeakerLinks() {
+        var wrap = document.getElementById("diffPhones");
+        var list = document.getElementById("diffBubbles");
+        if (!wrap || !list) return;
+
+        function linkFor(name, on) {
+          wrap.querySelectorAll('[data-speaker="' + name + '"]').forEach(function (el) { el.classList.toggle("is-linked", on); });
+          list.querySelectorAll('[data-speaker="' + name + '"]').forEach(function (el) { el.classList.toggle("is-linked", on); });
+        }
+
+        [wrap, list].forEach(function (root) {
+          root.querySelectorAll("[data-speaker]").forEach(function (el) {
+            var name = el.getAttribute("data-speaker");
+            el.addEventListener("pointerenter", function () { linkFor(name, true); });
+            el.addEventListener("pointerleave", function () { linkFor(name, false); });
           });
         });
       })();
