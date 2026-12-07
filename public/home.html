@@ -821,7 +821,15 @@
           style="background: var(--cnl-card); border-color: var(--cnl-line);">
           <div class="flex items-center justify-between px-1">
             <span class="font-mono text-[12px] tracking-[0.18em] uppercase" style="color: var(--cnl-mute);" data-i18n="diffSplitKicker">01 · Probleem &amp; oplossing</span>
-            <span class="font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="diffSplitSide">naast elkaar</span>
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-[12px]" style="color: var(--cnl-faint);" data-i18n="diffSplitSide">naast elkaar</span>
+              <button id="diffPlayBtn" type="button"
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-wider transition-colors cursor-pointer hover:opacity-90"
+                style="border-color: var(--cnl-line); color: var(--cnl-mute); background: var(--cnl-card-elev);">
+                <span id="diffPlayIcon" aria-hidden="true">▶</span>
+                <span id="diffPlayText" data-i18n="diffPlay">Vergelijking afspelen</span>
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -847,13 +855,13 @@
 
               <!-- Single grey merged waveform -->
               <div class="h-[68px] w-full opacity-50" style="color: var(--cnl-mute);" aria-hidden="true">
-                <div class="diff-wave" data-diff-wave="42" data-diff-seed="2"></div>
+                <div class="diff-wave" id="diffLeftWave" data-diff-wave="42" data-diff-seed="2"></div>
               </div>
 
               <!-- Blurred skeleton wall -->
               <div class="relative h-[182px] overflow-hidden rounded-2xl border p-5"
                 style="background: var(--cnl-bg); border-color: var(--cnl-line);" aria-hidden="true">
-                <div class="space-y-3.5">
+                <div id="diffWall" class="diff-wall space-y-3.5">
                   <div class="diff-wall-line w-[92%]"></div>
                   <div class="diff-wall-line w-[74%]"></div>
                   <div class="diff-wall-line w-[86%]"></div>
@@ -864,7 +872,7 @@
                 <div class="absolute inset-0 pointer-events-none"
                   style="background: linear-gradient(180deg, transparent 35%, var(--cnl-bg) 96%);"></div>
                 <div class="absolute inset-x-0 bottom-4 flex items-center justify-center">
-                  <span class="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-wider"
+                  <span class="diff-warn inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[12px] uppercase tracking-wider"
                     style="background: var(--cnl-card); border-color: var(--cnl-line); color: var(--cnl-faint);">
                     <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                       <circle cx="12" cy="12" r="10"/><path d="M4.9 4.9l14.2 14.2"/>
@@ -901,8 +909,8 @@
               </div>
 
               <!-- Three mini phone frames -->
-              <div class="relative mt-7 flex items-start justify-center gap-4 sm:gap-7" aria-hidden="true">
-                <div class="diff-phone diff-float-slow" style="--diff-c: #fb923c;">
+              <div id="diffPhones" class="relative mt-7 flex items-start justify-center gap-4 sm:gap-7" aria-hidden="true">
+                <div class="diff-phone diff-float-slow" data-speaker="sanne" style="--diff-c: #fb923c;">
                   <div class="diff-phone-screen">
                     <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
@@ -913,7 +921,7 @@
                   <div class="diff-phone-tag">Sanne</div>
                 </div>
 
-                <div class="diff-phone diff-float-slow" style="--diff-c: #2dd4bf; animation-delay: 0.9s;">
+                <div class="diff-phone diff-float-slow" data-speaker="mark" style="--diff-c: #2dd4bf; animation-delay: 0.9s;">
                   <div class="diff-phone-screen">
                     <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
@@ -924,7 +932,7 @@
                   <div class="diff-phone-tag">Mark</div>
                 </div>
 
-                <div class="diff-phone diff-float-slow" style="--diff-c: #e9a23b; animation-delay: 1.7s;">
+                <div class="diff-phone diff-float-slow" data-speaker="lisa" style="--diff-c: #e9a23b; animation-delay: 1.7s;">
                   <div class="diff-phone-screen">
                     <div class="diff-phone-glow"></div>
                     <div class="relative flex h-full flex-col justify-end gap-1 p-2">
@@ -937,7 +945,7 @@
               </div>
 
               <!-- Animated feed connectors -->
-              <div class="diff-feed mt-6" aria-hidden="true">
+              <div id="diffFeed" class="diff-feed mt-6" aria-hidden="true">
                 <div class="diff-feed-line" style="left: 22%;"></div>
                 <div class="diff-feed-line" style="left: 50%;"></div>
                 <div class="diff-feed-line" style="left: 78%;"></div>
@@ -947,8 +955,8 @@
               </div>
 
               <!-- Clean attributed transcript bubbles -->
-              <div class="space-y-2.5">
-                <div class="diff-bubble" style="--diff-c: #fb923c;">
+              <div id="diffBubbles" class="space-y-2.5">
+                <div class="diff-bubble" data-speaker="sanne" style="--diff-c: #fb923c;">
                   <div class="flex items-center gap-2">
                     <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #fb923c;">Sanne</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:04</span>
@@ -956,7 +964,7 @@
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble1">Zullen we de deadline een week opschuiven?</p>
                 </div>
 
-                <div class="diff-bubble" style="--diff-c: #2dd4bf;">
+                <div class="diff-bubble" data-speaker="mark" style="--diff-c: #2dd4bf;">
                   <div class="flex items-center gap-2">
                     <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #2dd4bf;">Mark</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:07</span>
@@ -964,12 +972,20 @@
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble2">Prima, als de review donderdag af is.</p>
                 </div>
 
-                <div class="diff-bubble" style="--diff-c: #e9a23b;">
+                <div class="diff-bubble" data-speaker="lisa" style="--diff-c: #e9a23b;">
                   <div class="flex items-center gap-2">
                     <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #e9a23b;">Lisa</span>
                     <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:11</span>
                   </div>
                   <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble3">Ik plan het meteen in.</p>
+                </div>
+
+                <div class="diff-bubble" data-speaker="sanne" style="--diff-c: #fb923c;">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-[12px] uppercase tracking-[0.16em] font-medium" style="color: #fb923c;">Sanne</span>
+                    <span class="font-mono text-[12px]" style="color: var(--cnl-faint);">00:14</span>
+                  </div>
+                  <p class="mt-0.5 text-[13px] leading-snug" data-i18n="diffBubble4">Afgesproken.</p>
                 </div>
               </div>
             </div>

@@ -1184,6 +1184,70 @@ p {
   opacity: 0.95;
 }
 
+/* Problem & solution playback states */
+.diff-wall .diff-wall-line {
+  transition: opacity 0.45s ease, transform 0.5s var(--ease-out);
+}
+.diff-wall.is-armed .diff-wall-line {
+  opacity: 0;
+  transform: scaleX(0.55);
+  transform-origin: left;
+}
+.diff-wall.is-armed .diff-wall-line.is-in {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+#diffBubbles .diff-bubble {
+  transition: opacity 0.4s ease, transform 0.45s var(--ease-out), border-color 0.28s ease;
+}
+#diffBubbles.is-armed .diff-bubble {
+  opacity: 0;
+  transform: translateY(12px);
+}
+#diffBubbles.is-armed .diff-bubble.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+.diff-phone.is-live {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+  transform: translateY(-5px);
+}
+.diff-phone.is-live .diff-phone-screen {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 70%, transparent);
+}
+.diff-phone.is-live .diff-phone-glow {
+  opacity: 0.55;
+}
+.diff-phone.is-live .diff-phone-tag {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+}
+
+.diff-phone.is-linked,
+.diff-bubble.is-linked {
+  border-color: color-mix(in oklab, var(--diff-c, var(--cnl-accent)) 60%, transparent);
+}
+.diff-bubble.is-linked {
+  transform: translateX(4px);
+}
+
+@keyframes diff-jitter {
+  0% { transform: scaleY(0.55); }
+  100% { transform: scaleY(1.18); }
+}
+
+@keyframes diff-scramble {
+  0%, 100% { transform: scaleX(1) translateX(0); filter: blur(3px); }
+  30% { transform: scaleX(0.96) translateX(4px); filter: blur(5px); }
+  60% { transform: scaleX(1.03) translateX(-4px); filter: blur(6px); }
+  80% { transform: scaleX(0.98) translateX(2px); filter: blur(4px); }
+}
+
+.diff-wall-line.is-scramble {
+  animation: diff-scramble 0.9s ease-in-out 2;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .diff-wave span {
     animation: diff-breathe 3.2s ease-in-out infinite;
@@ -1198,6 +1262,17 @@ p {
   .diff-feed-dot {
     animation: diff-fall 2.6s linear infinite;
   }
+
+  .diff-feed-dot.is-live {
+    animation-duration: 0.9s;
+  }
+
+  .diff-wave.is-live span {
+    animation: diff-jitter 0.55s ease-in-out infinite alternate;
+  }
+  .diff-wave.is-live span:nth-child(3n) { animation-duration: 0.42s; }
+  .diff-wave.is-live span:nth-child(4n) { animation-duration: 0.7s; }
+  .diff-wave.is-overlap span { animation-duration: 0.3s; }
 
   .cnl-badge-dot::after {
     animation: cnl-ping 2.6s var(--ease-out) infinite;

@@ -129,6 +129,10 @@
           diffBubble1: "Let’s push the deadline back one week.",
           diffBubble2: "Works for me, if review lands by Thursday.",
           diffBubble3: "I’ll schedule it right now.",
+          diffBubble4: "Deal.",
+          diffPlay: "Play comparison",
+          diffPlaying: "Playing…",
+          diffReplay: "Replay",
           bento1Kicker: "02 · Privacy",
           feat2Title: "Privacy without audio storage",
           bento1Sub: "Nothing leaves the room.",
@@ -370,6 +374,10 @@
           diffBubble1: "Zullen we de deadline een week opschuiven?",
           diffBubble2: "Prima, als de review donderdag af is.",
           diffBubble3: "Ik plan het meteen in.",
+          diffBubble4: "Afgesproken.",
+          diffPlay: "Vergelijking afspelen",
+          diffPlaying: "Speelt af…",
+          diffReplay: "Opnieuw",
           bento1Kicker: "02 · Privacy",
           feat2Title: "Privacy zonder audio-opslag",
           bento1Sub: "Niets verlaat de kamer.",
@@ -1140,6 +1148,117 @@
               b.style.color = active ? "var(--cnl-accent-ink)" : "var(--cnl-mute)";
               b.style.background = active ? "color-mix(in oklab, var(--cnl-accent) 12%, transparent)" : "transparent";
             });
+          });
+        });
+      })();
+
+      // Synchronized problem-vs-solution playback on the split card
+      (function initDiffCompare() {
+        var btn = document.getElementById("diffPlayBtn");
+        var icon = document.getElementById("diffPlayIcon");
+        var text = document.getElementById("diffPlayText");
+        var wall = document.getElementById("diffWall");
+        var leftWave = document.getElementById("diffLeftWave");
+        var phonesWrap = document.getElementById("diffPhones");
+        var bubblesWrap = document.getElementById("diffBubbles");
+        var warnEl = /** @type {HTMLElement | null} */ (document.querySelector(".diff-warn"));
+        if (!btn || !icon || !text || !wall || !leftWave || !phonesWrap || !bubblesWrap) return;
+
+        var phones = phonesWrap.querySelectorAll(".diff-phone");
+        var bubbles = bubblesWrap.querySelectorAll(".diff-bubble");
+        var wallLines = wall.querySelectorAll(".diff-wall-line");
+        var feedDots = document.querySelectorAll("#diffFeed .diff-feed-dot");
+        var timers = [];
+        var playing = false;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var warnStyles = null;
+
+        function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
+
+        function setLivePhones(indices) {
+          phones.forEach(function (p, i) { p.classList.toggle("is-live", indices.indexOf(i) !== -1); });
+          feedDots.forEach(function (d, i) { d.classList.toggle("is-live", indices.indexOf(i) !== -1); });
+        }
+
+        function setBtn(iconTxt, label) {
+          icon.textContent = iconTxt;
+          text.textContent = label;
+        }
+
+        function finish() {
+          playing = false;
+          timers = [];
+          setLivePhones([]);
+          leftWave.classList.remove("is-live", "is-overlap");
+          if (warnEl && warnStyles) {
+            warnEl.style.borderColor = warnStyles[0];
+            warnEl.style.color = warnStyles[1];
+            warnStyles = null;
+          }
+          wall.classList.remove("is-armed");
+          bubblesWrap.classList.remove("is-armed");
+          wallLines.forEach(function (l) { l.classList.remove("is-in", "is-scramble"); });
+          bubbles.forEach(function (b) { b.classList.remove("is-in"); });
+          setBtn("↺", currentDict.diffReplay);
+        }
+
+        function play() {
+          if (playing) return;
+          playing = true;
+          wall.classList.add("is-armed");
+          bubblesWrap.classList.add("is-armed");
+          setBtn("❚❚", currentDict.diffPlaying);
+          if (reduced) { finish(); return; }
+
+          leftWave.classList.add("is-live");
+          setLivePhones([0]);
+          later(500, function () { if (wallLines[0]) wallLines[0].classList.add("is-in"); });
+          later(800, function () { if (bubbles[0]) bubbles[0].classList.add("is-in"); });
+          later(1900, function () {
+            setLivePhones([1]);
+            if (wallLines[1]) wallLines[1].classList.add("is-in");
+            if (wallLines[2]) wallLines[2].classList.add("is-in");
+          });
+          later(2200, function () { if (bubbles[1]) bubbles[1].classList.add("is-in"); });
+          later(3300, function () {
+            setLivePhones([2]);
+            if (wallLines[3]) wallLines[3].classList.add("is-in");
+          });
+          later(3600, function () { if (bubbles[2]) bubbles[2].classList.add("is-in"); });
+          later(4700, function () {
+            setLivePhones([0, 1]);
+            leftWave.classList.add("is-overlap");
+            if (wallLines[4]) wallLines[4].classList.add("is-in");
+            if (wallLines[5]) wallLines[5].classList.add("is-in", "is-scramble");
+            if (warnEl) {
+              warnStyles = [warnEl.style.borderColor, warnEl.style.color];
+              warnEl.style.borderColor = "#e05d38";
+              warnEl.style.color = "#f0a28e";
+            }
+          });
+          later(5400, function () { if (bubbles[3]) bubbles[3].classList.add("is-in"); });
+          later(6800, finish);
+        }
+
+        btn.addEventListener("click", play);
+      })();
+
+      // Hover pairing between speaker phones and their transcript bubbles
+      (function initDiffSpeakerLinks() {
+        var wrap = document.getElementById("diffPhones");
+        var list = document.getElementById("diffBubbles");
+        if (!wrap || !list) return;
+
+        function linkFor(name, on) {
+          wrap.querySelectorAll('[data-speaker="' + name + '"]').forEach(function (el) { el.classList.toggle("is-linked", on); });
+          list.querySelectorAll('[data-speaker="' + name + '"]').forEach(function (el) { el.classList.toggle("is-linked", on); });
+        }
+
+        [wrap, list].forEach(function (root) {
+          root.querySelectorAll("[data-speaker]").forEach(function (el) {
+            var name = el.getAttribute("data-speaker");
+            el.addEventListener("pointerenter", function () { linkFor(name, true); });
+            el.addEventListener("pointerleave", function () { linkFor(name, false); });
           });
         });
       })();
