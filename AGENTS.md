@@ -20,10 +20,11 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 
 ## Project Map
 
-- `src/server.js`: HTTP routes (`/`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
+- `src/server.js`: HTTP routes (`/`, `/about`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
 - `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers@4`.
 - `src/styles.css`: Tailwind v4 entrypoint (`@source "../public"`).
 - `public/home.html`: Landing page to start a new conversation (`/new`) or join with room + PIN.
+- `public/about.html`: Bilingual maker page (`/about`) explaining Martijn Bokma's personal hard-of-hearing motivation, with copy in `public/about.js` and portrait asset registration in `media/media.json`.
 - `public/index.html`: Host reading screen with server-injected placeholders (`__ROOM_ID__`, `__HOST_KEY__`, `__PIN__`, `__QR_SVG__`, `__SENDER_URL__`), `A-`/`A+` text sizing, room lock/end controls, and local saved meetings.
 - `public/join.html`: Room code + PIN entry page (`/join`) redirecting to `/sender`.
 - `public/sender.html`: Mobile speaker page with name/PIN entry, Standard (Web Speech API) or Local AI (Whisper) mode, and Talk/Stop control.
@@ -46,13 +47,14 @@ Load only the docs and files relevant to the current task. Do not read all docs 
 | Host reading screen (`/r/:roomId`) | `public/index.html`, `public/shared.js` (transcript + room sections), `src/server.js` (template injection) |
 | Sender / speaker page | `public/sender.html`, `public/shared.js` (speech + connectRoom sections), `public/whisper-worker.js` |
 | Landing page (`/`) | `public/home.html`, `BRIEF.md`, `DESIGN.md` |
-| Styling / design changes | `src/styles.css`, `DESIGN.md`, relevant HTML file(s) — then run `bun run build:css` |
+| Maker page (`/about`) | `public/about.html`, `public/about.js`, `media/media.json` |
+| Styling / design changes | `src/styles.css`, `DESIGN.md`, relevant HTML file(s), then run `bun run build:css` |
 | STT / Whisper / latency work | `SPEC.md` (relevant phase), `RESEARCH-STT.md`, `public/whisper-worker.js`, `public/sender.html`, `stt-service/` |
 | i18n / copy changes | `public/shared.js` (I18N section), all HTML files with UI copy |
 | New feature / architecture decision | `SPEC.md`, `PRODUCT.md`, then relevant source files |
 | Test changes | `tests/server.test.js` or `tests/shared.test.js`, plus the file under test |
 
-Large files — read selectively, do not load end-to-end unless editing them wholesale:
+Large files: read selectively, do not load end-to-end unless editing them wholesale:
 - `public/home.html` (3000+ lines): read the section you are editing
 - `public/shared.js` (1600+ lines): grep for the function name first
 - `src/styles.css` (1700+ lines): search for the class/token before reading

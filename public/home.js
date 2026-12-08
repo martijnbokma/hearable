@@ -212,6 +212,9 @@
           osCard1Body: "The source code is public. Anyone can verify that no audio is stored and even self-host the app.",
           osCard2Title: "Improved from real-world use",
           osCard2Body: "Testing Hearable in a pub, meeting, or around the table? Your feedback guides the next step.",
+          osMakerTitle: "Why Hearable exists",
+          osMakerBody: "Martijn is hard of hearing himself and builds from the barriers he experiences every day.",
+          osMakerLink: "Read his story",
           ctaKicker: "Start right away",
           ctaTitle: "Follow every conversation without strain",
           ctaBody: "Open a private reading room on your screen and let people at the table join in seconds via QR code.",
@@ -234,6 +237,7 @@
           footerColInfo: "Using Hearable",
           footerColCommunity: "Open source",
           footerLinkAi: "Standard & Local AI",
+          footerAbout: "About the maker",
           footerCraft: "built for direct, accessible table conversations",
           footerBackTop: "Back to top"
         },
@@ -449,6 +453,9 @@
           osCard1Body: "De broncode is openbaar. Iedereen kan controleren dat er geen audio wordt opgeslagen en de app zelf hosten.",
           osCard2Title: "Verbeterd vanuit de praktijk",
           osCard2Body: "Test je Hearable in de kroeg, tijdens een bijeenkomst of aan tafel? Jouw feedback stuurt de volgende stap.",
+          osMakerTitle: "Waarom Hearable er is",
+          osMakerBody: "Martijn is zelf slechthorend en bouwt vanuit de drempels die hij dagelijks ervaart.",
+          osMakerLink: "Lees zijn verhaal",
           ctaKicker: "Direct starten",
           ctaTitle: "Volg elk gesprek zonder inspanning",
           ctaBody: "Open een privékamer op jouw scherm en laat tafelgenoten binnen enkele seconden meedoen via QR-code.",
@@ -471,6 +478,7 @@
           footerColInfo: "Gebruik",
           footerColCommunity: "Open source",
           footerLinkAi: "Standaard & Lokale AI",
+          footerAbout: "Over de maker",
           footerCraft: "gemaakt voor directe, toegankelijke gesprekken",
           footerBackTop: "Terug naar boven"
         }

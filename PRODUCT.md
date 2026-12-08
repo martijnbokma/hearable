@@ -23,6 +23,10 @@ Hearable relays live spoken words from one or more speakers onto a shared, reada
 - Privacy-first relay: no server-side audio storage, with a per-speaker choice between Standard (browser speech recognition) and Local AI (in-browser Whisper worker).
 - Bilingual EN/NL out of the box: interface copy and speech recognition language switch between English and Dutch.
 
+## Maker Context
+
+Hearable is built by Martijn Bokma, who is hard of hearing himself. His daily experience with noisy rooms, fast turn-taking, and listening fatigue informs the product requirements. The bilingual `/about` page explains that personal motivation and invites practical feedback without inventing testimonials or usage metrics.
+
 ## Operating Context
 
 - Used face-to-face at a table or in small-group conversations on phones, tablets, or laptops.
@@ -32,7 +36,7 @@ Hearable relays live spoken words from one or more speakers onto a shared, reada
 
 ## Capabilities and Constraints
 
-- Lightweight stack: Bun/Node HTTP and WebSocket server (`src/server.js`) serving static HTML/JS pages (`public/home.html`, `public/index.html`, `public/join.html`, `public/sender.html`, `public/shared.js`, `public/whisper-worker.js`) with compiled Tailwind CSS v4 (`src/styles.css` -> `public/styles.css`).
+- Lightweight stack: Bun/Node HTTP and WebSocket server (`src/server.js`) serving static HTML/JS pages (`public/home.html`, `public/about.html`, `public/index.html`, `public/join.html`, `public/sender.html`, `public/shared.js`, `public/whisper-worker.js`) with compiled Tailwind CSS v4 (`src/styles.css` -> `public/styles.css`).
 - Room security: unguessable room ID, host key, 4-digit PIN gate, and room lock/end controls.
 - Keep it lightweight with no app install, working reliably on mobile browsers.
 - Preserve EN/NL bilingualism and local saved meetings.
@@ -44,7 +48,7 @@ Hearable relays live spoken words from one or more speakers onto a shared, reada
 
 ## Evidence on Hand
 
-- Working implementation in `src/server.js` and `public/` (`home.html`, `index.html`, `join.html`, `sender.html`, `shared.js`, `whisper-worker.js`).
+- Working implementation in `src/server.js` and `public/` (`home.html`, `about.html`, `index.html`, `join.html`, `sender.html`, `shared.js`, `whisper-worker.js`).
 - No external testimonials, analytics, or production metrics exist in the repository; do not fabricate claims.
 
 ## Product Principles

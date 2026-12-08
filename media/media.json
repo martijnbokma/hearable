@@ -107,6 +107,12 @@
         "motion": "soft-focus pedestrians on a busy city street",
         "file": "sit-onthego.mp4"
       }
+    },
+    {
+      "id": "martijn-portrait",
+      "source": "user-provided portrait",
+      "aspect": "1:1",
+      "file": "martijn-bokma.webp"
     }
   ]
 }
