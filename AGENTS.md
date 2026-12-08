@@ -20,7 +20,7 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 
 ## Project Map
 
-- `src/server.js`: HTTP routes (`/`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
+- `src/server.js`: HTTP routes (`/`, `/new`, `/join`, `/r/:roomId`, `/sender`, `/shared.js`, `/styles.css`, `/whisper-worker.js`, `/whisper-policy.js`) and `/ws` WebSocket relay with room PIN/hostKey auth, lock/end controls, 200-item in-memory history, and 30s heartbeat.
 - `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers@4`.
 - `src/styles.css`: Tailwind v4 entrypoint (`@source "../public"`).
 - `public/home.html`: Landing page to start a new conversation (`/new`) or join with room + PIN.
@@ -28,7 +28,7 @@ Live speech transcription relay for people who are hard of hearing. Hosts open a
 - `public/join.html`: Room code + PIN entry page (`/join`) redirecting to `/sender`.
 - `public/sender.html`: Mobile speaker page with name/PIN entry, Standard (Web Speech API) or Local AI (Whisper) mode, and Talk/Stop control.
 - `public/shared.js`: Shared `window.Hearable` utilities (`initI18n`, `detectLang`, `speechLocaleFor`, `formatSentence`, `createTranscript`, `connectRoom`, `keepScreenAwake`).
-- `public/whisper-worker.js`: ES module Web Worker loading `onnx-community/whisper-base` (WebGPU with WASM fallback).
+- `public/whisper-worker.js`: ES module Web Worker using `public/whisper-policy.js` to select Whisper models. Desktop WebGPU uses turbo or small models; mobile browsers stay on `onnx-community/whisper-tiny` q8 WASM.
 - `public/styles.css`: Compiled minified CSS output from `bun run build:css`.
 - `public/sw.js`: Service worker for offline shell caching (network-first for `shared.js` and `styles.css`).
 - `stt-service/`: Optional zero-storage streaming STT microservice (Python/FastAPI + Silero VAD + faster-whisper), see `stt-service/README.md`.

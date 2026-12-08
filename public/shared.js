@@ -940,6 +940,8 @@
     var whisperReady = false;
     var whisperBusy = false;
     var chunkQueue = [];
+    var inferenceWatchdog = null;
+    var INFERENCE_TIMEOUT_MS = deps.inferenceTimeoutMs || 45000;
     var sampleBuffer = [];
     var sampleCount = 0;
     var preRollBuffer = new Float32Array(0);
@@ -950,9 +952,73 @@
     var PRE_ROLL_SAMPLES = Math.floor(16000 * 0.32);
     var MAX_QUEUE_SAMPLES = 16000 * 12;
 
+    function normalizeWhisperDeviceOverride(value) {
+      var normalized = String(value || '').trim().toLowerCase();
+      return normalized === 'auto' || normalized === 'wasm' || normalized === 'webgpu' ? normalized : null;
+    }
+
+    function getWhisperDeviceOverride() {
+      var queryValue = null;
+      var storedValue = null;
+      try {
+        queryValue = new URLSearchParams(global.location ? global.location.search : '').get('whisperDevice');
+      } catch (e) {}
+      try {
+        storedValue = localStorage.getItem('hearable_whisper_device');
+      } catch (e) {}
+      return normalizeWhisperDeviceOverride(queryValue) || normalizeWhisperDeviceOverride(storedValue);
+    }
+
+    function whisperWorkerUrl() {
+      var override = getWhisperDeviceOverride();
+      return override ? '/whisper-worker.js?whisperDevice=' + encodeURIComponent(override) : '/whisper-worker.js';
+    }
+
+    function clearInferenceWatchdog() {
+      if (inferenceWatchdog) {
+        clearTimeout(inferenceWatchdog);
+        inferenceWatchdog = null;
+      }
+    }
+
+    function terminateWhisperWorker() {
+      clearInferenceWatchdog();
+      if (whisperWorker) {
+        try { whisperWorker.terminate(); } catch (e) {}
+      }
+      whisperWorker = null;
+      whisperReady = false;
+      whisperBusy = false;
+    }
+
+    function stopAfterFatalWorkerError() {
+      var t = deps.getDict();
+      var startupInFlight = !!deps.talkBtn.disabled;
+      chunkQueue = [];
+      if (!deps.isListening() && !capture.isActive() && !startupInFlight) return;
+      deps.talkBtn.disabled = false;
+      deps.setListening(false);
+      stop();
+      deps.statusEl.textContent = t.modelError || '';
+    }
+
+    function handleFatalWorkerError() {
+      terminateWhisperWorker();
+      stopAfterFatalWorkerError();
+    }
+
+    function armInferenceWatchdog() {
+      clearInferenceWatchdog();
+      inferenceWatchdog = setTimeout(function () {
+        if (whisperBusy) handleFatalWorkerError();
+      }, INFERENCE_TIMEOUT_MS);
+    }
+
     function ensureWorker() {
       if (whisperWorker) return whisperWorker;
-      whisperWorker = new Worker('/whisper-worker.js', { type: 'module' });
+      whisperWorker = new Worker(whisperWorkerUrl(), { type: 'module' });
+      whisperWorker.addEventListener('error', handleFatalWorkerError);
+      whisperWorker.addEventListener('messageerror', handleFatalWorkerError);
       whisperWorker.addEventListener('message', function (ev) {
         var msg = ev.data;
         var t = deps.getDict();
@@ -965,6 +1031,7 @@
           whisperReady = true;
         } else if (msg.type === 'result') {
           whisperBusy = false;
+          clearInferenceWatchdog();
           if (msg.text) {
             var deduped = dedupeOverlap(lastTranscriptTail, msg.text);
             if (deduped) {
@@ -983,6 +1050,7 @@
           }
         } else if (msg.type === 'error') {
           whisperBusy = false;
+          clearInferenceWatchdog();
           chunkQueue = [];
           if (!whisperReady) {
             deps.setListening(false);
@@ -998,17 +1066,28 @@
       var w = ensureWorker();
       if (whisperReady) return Promise.resolve();
       return /** @type {Promise<void>} */ (new Promise(function (resolve, reject) {
+        function cleanup() {
+          w.removeEventListener('message', onMsg);
+          w.removeEventListener('error', onWorkerFailure);
+          w.removeEventListener('messageerror', onWorkerFailure);
+        }
         function onMsg(ev) {
           if (!ev.data) return;
           if (ev.data.type === 'ready') {
-            w.removeEventListener('message', onMsg);
+            cleanup();
             resolve();
           } else if (ev.data.type === 'error') {
-            w.removeEventListener('message', onMsg);
+            cleanup();
             reject(new Error(ev.data.message || 'load failed'));
           }
         }
+        function onWorkerFailure() {
+          cleanup();
+          reject(new Error('worker failed'));
+        }
         w.addEventListener('message', onMsg);
+        w.addEventListener('error', onWorkerFailure);
+        w.addEventListener('messageerror', onWorkerFailure);
         w.postMessage({ type: 'load' });
       }));
     }
@@ -1030,16 +1109,21 @@
         return;
       }
       whisperBusy = true;
+      armInferenceWatchdog();
       var ctxNames = deps.getContextNames ? deps.getContextNames() : [];
-      whisperWorker.postMessage(
-        {
-          type: 'transcribe',
-          audio: pcm16k,
-          language: deps.getLang() === 'nl' ? 'dutch' : 'english',
-          prompt: ctxNames.length ? ctxNames.join(', ') : ''
-        },
-        [pcm16k.buffer]
-      );
+      try {
+        whisperWorker.postMessage(
+          {
+            type: 'transcribe',
+            audio: pcm16k,
+            language: deps.getLang() === 'nl' ? 'dutch' : 'english',
+            prompt: ctxNames.length ? ctxNames.join(', ') : ''
+          },
+          [pcm16k.buffer]
+        );
+      } catch (err) {
+        handleFatalWorkerError();
+      }
     }
 
     function flushSampleBuffer(keepOverlap) {
@@ -1940,4 +2024,8 @@
     connectRoom: connectRoom,
     keepScreenAwake: keepScreenAwake
   };
+
+  if (typeof window === 'undefined') {
+    /** @type {any} */ (global.Hearable).createLocalWhisperController = createLocalWhisperController;
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

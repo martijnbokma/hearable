@@ -89,7 +89,7 @@ afterAll(() => {
 
 describe('Hearable HTTP & PWA routes', () => {
   test('serves landing page and PWA assets', async () => {
-    for (const path of ['/', '/join', '/manifest.webmanifest', '/sw.js', '/icon.svg']) {
+    for (const path of ['/', '/join', '/manifest.webmanifest', '/sw.js', '/icon.svg', '/whisper-worker.js', '/whisper-policy.js']) {
       const res = await fetch(`${baseUrl}${path}`);
       expect(res.status).toBe(200);
     }

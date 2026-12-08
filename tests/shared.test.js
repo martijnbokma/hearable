@@ -183,3 +183,241 @@ describe('createTranscript multi-speaker tracking', () => {
     expect(transcript.getTurns()[1].text).toBe('Hoi!');
   });
 });
+
+describe('createLocalWhisperController worker failure handling', () => {
+  function flushAsync() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+  }
+
+  function installWhisperHarness() {
+    const workers = [];
+    const originalWorker = globalThis.Worker;
+    const originalAudioContext = globalThis.AudioContext;
+    const originalMediaDevices = globalThis.navigator && globalThis.navigator.mediaDevices;
+    const trackStops = [];
+    let scriptNode = null;
+
+    class MockWorker {
+      constructor(url, options) {
+        this.url = url;
+        this.options = options;
+        this.posts = [];
+        this.listeners = { message: [], error: [], messageerror: [] };
+        this.terminated = false;
+        workers.push(this);
+      }
+      addEventListener(type, fn) {
+        if (!this.listeners[type]) this.listeners[type] = [];
+        this.listeners[type].push(fn);
+      }
+      removeEventListener(type, fn) {
+        if (!this.listeners[type]) return;
+        this.listeners[type] = this.listeners[type].filter((listener) => listener !== fn);
+      }
+      postMessage(message) {
+        this.posts.push(message);
+      }
+      emit(type, event) {
+        (this.listeners[type] || []).slice().forEach((listener) => listener(event));
+      }
+      terminate() {
+        this.terminated = true;
+      }
+    }
+
+    class MockAudioContext {
+      constructor() {
+        this.sampleRate = 16000;
+        this.destination = {};
+      }
+      createMediaStreamSource() {
+        return { connect() {}, disconnect() {} };
+      }
+      createGain() {
+        return { gain: { value: 0 }, connect() {}, disconnect() {} };
+      }
+      createScriptProcessor() {
+        scriptNode = { onaudioprocess: null, connect() {}, disconnect() {} };
+        return scriptNode;
+      }
+      close() {
+        return Promise.resolve();
+      }
+    }
+
+    globalThis.Worker = MockWorker;
+    globalThis.AudioContext = MockAudioContext;
+    globalThis.navigator.mediaDevices = {
+      getUserMedia() {
+        return Promise.resolve({
+          getTracks() {
+            return [{ stop() { trackStops.push(true); } }];
+          },
+        });
+      },
+    };
+
+    return {
+      workers,
+      trackStops,
+      getScriptNode() { return scriptNode; },
+      restore() {
+        globalThis.Worker = originalWorker;
+        globalThis.AudioContext = originalAudioContext;
+        globalThis.navigator.mediaDevices = originalMediaDevices;
+      },
+    };
+  }
+
+  function createControllerDeps() {
+    let listening = false;
+    const dict = { loadingModel: 'Loading Local AI…', modelError: 'Could not load Local AI.' };
+    const deps = {
+      transcript: { appendFinal() {}, setSpeaking() {} },
+      talkBtn: { disabled: false },
+      statusEl: { textContent: '' },
+      getLang() { return 'nl'; },
+      getDict() { return dict; },
+      isListening() { return listening; },
+      setListening(on) { listening = !!on; },
+      speakerName() { return 'Sanne'; },
+      sendResult() {},
+      sendSpeaking() {},
+      isNoisy() { return false; },
+      getContextNames() { return []; },
+    };
+    return {
+      deps,
+      isListening() { return listening; },
+    };
+  }
+
+  test('a hard worker error terminates the worker, resets listening state, and shows modelError', async () => {
+    const H = globalThis.Hearable;
+    const harness = installWhisperHarness();
+    const state = createControllerDeps();
+
+    try {
+      expect(typeof H.createLocalWhisperController).toBe('function');
+      const controller = H.createLocalWhisperController(state.deps);
+      controller.start();
+
+      const worker = harness.workers[0];
+      expect(worker).toBeTruthy();
+      expect(worker.posts[0]).toEqual({ type: 'load' });
+
+      worker.emit('message', { data: { type: 'ready' } });
+      await flushAsync();
+      await flushAsync();
+      expect(state.isListening()).toBe(true);
+
+      worker.emit('error', { message: 'Worker died' });
+      await flushAsync();
+
+      expect(worker.terminated).toBe(true);
+      expect(state.isListening()).toBe(false);
+      expect(state.deps.statusEl.textContent).toBe('Could not load Local AI.');
+      expect(harness.trackStops.length).toBe(1);
+    } finally {
+      harness.restore();
+    }
+  });
+
+
+  test('a hard worker error during model load rejects startup and restores the talk button', async () => {
+    const H = globalThis.Hearable;
+    const harness = installWhisperHarness();
+    const state = createControllerDeps();
+
+    try {
+      const controller = H.createLocalWhisperController(state.deps);
+      controller.start();
+
+      const worker = harness.workers[0];
+      expect(state.deps.talkBtn.disabled).toBe(true);
+      worker.emit('error', { message: 'Worker failed during startup' });
+      await flushAsync();
+      await flushAsync();
+
+      expect(worker.terminated).toBe(true);
+      expect(state.deps.talkBtn.disabled).toBe(false);
+      expect(state.isListening()).toBe(false);
+      expect(state.deps.statusEl.textContent).toBe('Could not load Local AI.');
+      expect(harness.trackStops.length).toBe(1);
+    } finally {
+      harness.restore();
+    }
+  });
+
+
+  test('the field-testing device override is forwarded to the worker URL', () => {
+    const H = globalThis.Hearable;
+    const harness = installWhisperHarness();
+    const state = createControllerDeps();
+    const originalLocation = globalThis.location;
+    const originalLocalStorage = globalThis.localStorage;
+
+    try {
+      globalThis.location = { search: '?whisperDevice=wasm' };
+      globalThis.localStorage = { getItem() { return 'webgpu'; } };
+      const controller = H.createLocalWhisperController(state.deps);
+      controller.start();
+
+      expect(harness.workers[0].url).toBe('/whisper-worker.js?whisperDevice=wasm');
+    } finally {
+      if (originalLocation === undefined) delete globalThis.location;
+      else globalThis.location = originalLocation;
+      if (originalLocalStorage === undefined) delete globalThis.localStorage;
+      else globalThis.localStorage = originalLocalStorage;
+      harness.restore();
+    }
+  });
+
+  test('the inference watchdog stops cleanly when the worker never answers', async () => {
+    const H = globalThis.Hearable;
+    const harness = installWhisperHarness();
+    const state = createControllerDeps();
+    state.deps.inferenceTimeoutMs = 20;
+
+    function pushFrame(node, value, length) {
+      const samples = new Float32Array(length);
+      samples.fill(value);
+      node.onaudioprocess({
+        inputBuffer: {
+          getChannelData() { return samples; },
+        },
+      });
+    }
+
+    try {
+      const controller = H.createLocalWhisperController(state.deps);
+      controller.start();
+
+      const worker = harness.workers[0];
+      worker.emit('message', { data: { type: 'ready' } });
+      await flushAsync();
+      await flushAsync();
+      expect(state.isListening()).toBe(true);
+
+      const node = harness.getScriptNode();
+      expect(node).toBeTruthy();
+      pushFrame(node, 0.2, 4096);
+      pushFrame(node, 0.2, 4096);
+      pushFrame(node, 0.2, 4096);
+      pushFrame(node, 0, 4096);
+      pushFrame(node, 0, 4096);
+
+      expect(worker.posts.some((post) => post.type === 'transcribe')).toBe(true);
+
+      await new Promise((resolve) => setTimeout(resolve, 70));
+
+      expect(worker.terminated).toBe(true);
+      expect(state.isListening()).toBe(false);
+      expect(state.deps.statusEl.textContent).toBe('Could not load Local AI.');
+      expect(harness.trackStops.length).toBe(1);
+    } finally {
+      harness.restore();
+    }
+  });
+
+});

@@ -1,48 +1,47 @@
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+import {
+  isMobileClient,
+  resolveWhisperDeviceOverride,
+  selectWhisperModelCandidates
+} from './whisper-policy.js';
 
-const WEBGPU_TURBO_MODEL_ID = 'onnx-community/whisper-large-v3-turbo';
-const WEBGPU_MODEL_ID = 'onnx-community/whisper-small';
-const WASM_MODEL_ID = 'onnx-community/whisper-tiny';
 let transcriber = null;
 let loadingPromise = null;
+let transformersPromise = null;
+
+function loadTransformers() {
+  if (!transformersPromise) {
+    transformersPromise = import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2').catch((err) => {
+      transformersPromise = null;
+      throw err;
+    });
+  }
+  return transformersPromise;
+}
+
+function getClientEnvironment(webgpuAvailable) {
+  const nav = typeof navigator !== 'undefined' ? /** @type {any} */ (navigator) : null;
+  const search = typeof self !== 'undefined' && self.location ? self.location.search : '';
+  return {
+    userAgent: nav && nav.userAgent || '',
+    maxTouchPoints: nav && typeof nav.maxTouchPoints === 'number' ? nav.maxTouchPoints : 0,
+    hardwareConcurrency: nav && typeof nav.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : 0,
+    deviceMemory: nav && typeof nav.deviceMemory === 'number' ? nav.deviceMemory : 0,
+    webgpuAvailable: !!webgpuAvailable,
+    override: resolveWhisperDeviceOverride(search, null)
+  };
+}
 
 async function hasWebGpu() {
   if (typeof navigator === 'undefined' || !navigator.gpu) return false;
+  const env = getClientEnvironment(false);
+  if (env.override === 'wasm') return false;
+  if (env.override !== 'webgpu' && isMobileClient(env)) return false;
   try {
     const adapter = await navigator.gpu.requestAdapter();
     return !!adapter;
   } catch (e) {
     return false;
   }
-}
-
-function prefersTurbo() {
-  const ua = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-  if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return false;
-  const nav = /** @type {any} */ (navigator);
-  const cores = nav.hardwareConcurrency || 0;
-  const mem = nav.deviceMemory || 0;
-  return cores >= 8 || mem >= 8;
-}
-
-function modelCandidates(webgpu) {
-  const list = [];
-  if (webgpu) {
-    if (prefersTurbo()) {
-      list.push({
-        id: WEBGPU_TURBO_MODEL_ID,
-        device: 'webgpu',
-        dtype: { encoder_model: 'fp16', decoder_model_merged: 'q4' }
-      });
-    }
-    list.push({
-      id: WEBGPU_MODEL_ID,
-      device: 'webgpu',
-      dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }
-    });
-  }
-  list.push({ id: WASM_MODEL_ID, device: 'wasm', dtype: 'q8' });
-  return list;
 }
 
 async function loadModel() {
@@ -68,9 +67,11 @@ async function loadModel() {
       }
     };
 
+    const { pipeline } = await loadTransformers();
     const webgpu = await hasWebGpu();
+    const environment = getClientEnvironment(webgpu);
     let lastError = null;
-    for (const candidate of modelCandidates(webgpu)) {
+    for (const candidate of selectWhisperModelCandidates(environment)) {
       try {
         transcriber = await pipeline('automatic-speech-recognition', candidate.id, {
           device: candidate.device,
@@ -134,42 +135,44 @@ function isNoiseOrHallucination(text) {
   return hasRepetitionLoop(cleaned);
 }
 
-self.addEventListener('message', async (event) => {
-  const msg = event.data;
-  if (!msg) return;
+if (typeof self !== 'undefined' && typeof self.addEventListener === 'function') {
+  self.addEventListener('message', async (event) => {
+    const msg = event.data;
+    if (!msg) return;
 
-  if (msg.type === 'load') {
-    try {
-      await loadModel();
-      self.postMessage({ type: 'ready' });
-    } catch (err) {
-      self.postMessage({ type: 'error', message: err && err.message ? err.message : 'Model load failed' });
+    if (msg.type === 'load') {
+      try {
+        await loadModel();
+        self.postMessage({ type: 'ready' });
+      } catch (err) {
+        self.postMessage({ type: 'error', message: err && err.message ? err.message : 'Model load failed' });
+      }
+      return;
     }
-    return;
-  }
 
-  if (msg.type === 'transcribe') {
-    try {
-      const pipe = await loadModel();
-      const genOpts = /** @type {any} */ ({
-        language: msg.language || 'dutch',
-        task: 'transcribe',
-        no_repeat_ngram_size: 3
-      });
-      if (msg.prompt && typeof pipe.tokenizer === 'function') {
-        const enc = pipe.tokenizer(msg.prompt, { add_special_tokens: false });
-        const ids = enc && enc.input_ids ? Array.from(enc.input_ids.data, Number) : null;
-        if (ids && ids.length) genOpts.prompt_ids = ids;
+    if (msg.type === 'transcribe') {
+      try {
+        const pipe = await loadModel();
+        const genOpts = /** @type {any} */ ({
+          language: msg.language || 'dutch',
+          task: 'transcribe',
+          no_repeat_ngram_size: 3
+        });
+        if (msg.prompt && typeof pipe.tokenizer === 'function') {
+          const enc = pipe.tokenizer(msg.prompt, { add_special_tokens: false });
+          const ids = enc && enc.input_ids ? Array.from(enc.input_ids.data, Number) : null;
+          if (ids && ids.length) genOpts.prompt_ids = ids;
+        }
+        const output = await pipe(msg.audio, genOpts);
+        const text = output && typeof output.text === 'string' ? output.text.trim() : '';
+        if (!isNoiseOrHallucination(text)) {
+          self.postMessage({ type: 'result', text });
+        } else {
+          self.postMessage({ type: 'result', text: '' });
+        }
+      } catch (err) {
+        self.postMessage({ type: 'error', message: err && err.message ? err.message : 'Transcription failed' });
       }
-      const output = await pipe(msg.audio, genOpts);
-      const text = output && typeof output.text === 'string' ? output.text.trim() : '';
-      if (!isNoiseOrHallucination(text)) {
-        self.postMessage({ type: 'result', text });
-      } else {
-        self.postMessage({ type: 'result', text: '' });
-      }
-    } catch (err) {
-      self.postMessage({ type: 'error', message: err && err.message ? err.message : 'Transcription failed' });
     }
-  }
-});
+  });
+}
