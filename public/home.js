@@ -454,7 +454,7 @@
           osCard2Title: "Verbeterd vanuit de praktijk",
           osCard2Body: "Test je Hearable in de kroeg, tijdens een bijeenkomst of aan tafel? Jouw feedback stuurt de volgende stap.",
           osMakerTitle: "Waarom Hearable er is",
-          osMakerBody: "Martijn is zelf slechthorend en bouwt vanuit de drempels die hij dagelijks ervaart.",
+          osMakerBody: "Martijn is zelf slechthorend en bouwt Hearable vanuit de drempels die hij dagelijks in gesprekken tegenkomt.",
           osMakerLink: "Lees zijn verhaal",
           ctaKicker: "Direct starten",
           ctaTitle: "Volg elk gesprek zonder inspanning",
