@@ -20,10 +20,11 @@ Warm, calm, high-contrast, editorial — built for effortless real-time reading 
 Image grading: warm tungsten and natural evening light, rich espresso shadows (`#100d0b`), subtle amber/ember highlights (`#d9480f`), natural skin tones, soft depth of field without cold blue casts.
 
 ## Typography
-- Display: `Fraunces`, 400–700 (optical size 9–144), tracking `-0.024em`, `text-wrap: balance`
-- Body: `Atkinson Hyperlegible Next`, 400–700, scale: `12 / 13.5 / 14 / 15.5 / 16 / 18 / 20 / 36 / 44–78 px`
-- Mono: `Atkinson Hyperlegible Mono`, 400–700 (kickers, PINs, timestamps, toggles)
-- Line-height: body `1.5–1.75`, display `1.02–1.06`
+- Display: `Space Grotesk`, 500, tracking `-0.018em`, `text-wrap: balance`
+- Body: `Atkinson Hyperlegible Next`, 400–700, scale: `12 / 13.5 / 14 / 15.5 / 16 / 18 / 20 / 24 / 30 / 36 / 48–78 px` (`12` is the floor; `13.5` = `text-caption`, `15.5` = `text-detail`, other steps map to Tailwind `xs/sm/base/lg/xl/2xl/3xl/4xl/5xl`)
+- Eyebrows (`.cnl-kicker`/`.hr-kicker`): `Space Grotesk`, 500, uppercase, tracking `0.09em`
+- Mono: `Atkinson Hyperlegible Mono`, 400–700 (numbered step labels, PINs, timestamps, toggles)
+- Line-height: body `1.5–1.75`, display `leading-display` (`1.05`; hero may tighten to `0.95`)
 
 ## Spacing & layout
 - Base unit `4px`; section padding `80–128px` (`py-20`/`py-24` mobile, `sm:py-28`/`sm:py-32` desktop); the hero `#top` is a vista with its own rhythm (`pt-6 pb-6`)

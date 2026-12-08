@@ -923,16 +923,16 @@
             meta.className = "flex items-baseline gap-2";
 
             var sp = document.createElement("span");
-            sp.className = "text-[11px] font-bold tracking-[0.06em] uppercase";
+            sp.className = "text-xs font-bold tracking-[0.06em] uppercase";
             sp.style.color = ln.color;
             sp.textContent = ln.name;
 
             var tm = document.createElement("span");
-            tm.className = "cnl-mono text-[11px] text-[#231c17]/45 ml-auto";
+            tm.className = "cnl-mono text-xs text-[#231c17]/45 ml-auto";
             tm.textContent = ln.time;
 
             var p = document.createElement("p");
-            p.className = "hero-turn-text mt-0.5 text-[13.5px] leading-[1.5] text-[#231c17]/90";
+            p.className = "hero-turn-text mt-0.5 text-caption leading-normal text-[#231c17]/90";
             p.textContent = ln.text;
 
             meta.appendChild(sp);

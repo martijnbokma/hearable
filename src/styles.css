@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @source "../public";
 
+@theme {
+  --text-caption: 0.84375rem;
+  --text-detail: 0.96875rem;
+  --leading-display: 1.05;
+}
+
 @layer components {
 
 :root {
@@ -32,7 +38,7 @@
   --sp-3: #a78bfa;
   --sp-4: #f472b6;
   --sp-5: #38bdf8;
-  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -47,7 +53,7 @@
   --cnl-accent: var(--ember);
   --cnl-accent-ink: #fb923c;
   --cnl-agent: var(--accent-text);
-  --cnl-serif: var(--font-serif);
+  --cnl-serif: var(--font-display);
   --cnl-sans: var(--font-sans);
   --cnl-mono: var(--font-mono);
   --cnl-in: 24px;
@@ -313,9 +319,9 @@ p {
 /* Shared Hearable editorial & landing design system */
 .cnl-serif,
 .hr-serif {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.024em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.018em;
   text-wrap: balance;
 }
 
@@ -328,8 +334,12 @@ p {
 .hr-kicker {
   display: inline-flex;
   align-items: center;
-  font: 500 11px/1 var(--font-mono);
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  font-size: var(--text-caption);
+  line-height: 1;
+  font-family: var(--font-display);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: var(--text);
 }
 
@@ -416,8 +426,9 @@ p {
   height: 36px;
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   padding: 0 14px;
-  font-size: 13.5px;
+  font-size: var(--text-caption);
   color: var(--text-muted);
   border-radius: 999px;
   transition: color 0.2s;
@@ -486,7 +497,7 @@ p {
   border-radius: 999px;
   background: var(--text);
   color: var(--bg);
-  font-size: 13.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -497,7 +508,7 @@ p {
 .cnl-pill.is-lg {
   height: 46px;
   padding: 0 24px;
-  font-size: 14.5px;
+  font-size: var(--text-detail);
 }
 
 .cnl-pill.is-light {
@@ -654,7 +665,7 @@ p {
   min-height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: var(--text-caption);
   font-weight: 500;
   background: rgba(20, 18, 16, 0.56);
   color: #f8f5f0;
@@ -1040,7 +1051,7 @@ p {
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
   color: var(--diff-c, var(--cnl-ink));
   background: var(--cnl-card);
@@ -1493,7 +1504,7 @@ p {
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   border: 1px solid;
   flex: none;
@@ -1643,7 +1654,7 @@ p {
   border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-caption);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -1814,7 +1825,7 @@ p {
   border: 1px solid var(--border-strong);
   padding: 11px 16px;
   border-radius: 13px;
-  font-size: 13px;
+  font-size: var(--text-caption);
   font-weight: 500;
   box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.65);
   opacity: 0;

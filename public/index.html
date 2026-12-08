@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Atkinson+Hyperlegible+Next:ital,wght@0,400..700;1,400..700&family=Atkinson+Hyperlegible+Mono:wght@400..700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/styles.css?v=__ASSET_V__">
   <script src="/shared.js"></script>
@@ -44,7 +44,7 @@
               <rect x="6" y="11" width="12" height="3.5" rx="1.75" fill="currentColor" />
               <circle cx="12" cy="6.5" r="2.5" fill="#d9480f" />
             </svg>
-            <span class="hr-serif text-[22px] sm:text-[23px] leading-none">Hearable</span>
+            <span class="hr-serif text-[22px] leading-none">Hearable</span>
           </a>
           <span class="hidden 2xl:inline-block w-px h-5 th-border border-l mx-0.5" aria-hidden="true"></span>
           <span id="roomHeaderCode" class="hidden 2xl:inline text-xs hr-mono th-text-muted truncate max-w-[140px]">__ROOM_ID__</span>
@@ -52,14 +52,14 @@
 
         <nav aria-label="Room navigation" class="hidden lg:flex items-center gap-0.5 th-elevated border th-border rounded-xl p-1">
           <a href="/"
-            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium th-text-muted hover:th-text transition-colors hr-focus">
+            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-caption font-medium th-text-muted hover:th-text transition-colors hr-focus">
             <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
             </svg>
             <span data-i18n="navHome">Home</span>
           </a>
           <a href="/new"
-            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[13px] font-medium th-surface th-text shadow-sm transition-colors hr-focus">
+            class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-caption font-medium th-surface th-text shadow-sm transition-colors hr-focus">
             <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
@@ -112,7 +112,7 @@
               class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
               aria-label="Decrease text size" data-i18n-aria="smallerText">A−</button>
             <span id="sizeBadge" role="status"
-              class="hidden sm:inline-block min-w-[44px] text-center hr-mono text-[11.5px] tabular-nums th-text">30px</span>
+              class="hidden sm:inline-block min-w-[44px] text-center hr-mono text-xs tabular-nums th-text">30px</span>
             <button id="aPlus" type="button"
               class="cursor-pointer w-8 h-7 rounded-lg hover:th-surface text-xs font-semibold th-text-muted hover:th-text transition-colors hr-focus"
               aria-label="Increase text size" data-i18n-aria="largerText">A+</button>
@@ -208,8 +208,8 @@
       <section class="flex-1 flex flex-col min-h-0 relative">
         <div class="flex items-end justify-between gap-3 px-4 sm:px-7 pt-2.5 pb-2 sm:pt-4 sm:pb-3 flex-wrap">
           <div>
-            <h1 class="hr-serif text-[24px] sm:text-[30px] leading-[1.05] th-text" data-i18n="title">Live transcript</h1>
-            <p class="hidden sm:block mt-1 text-[13.5px] th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak</p>
+            <h1 class="hr-serif text-2xl sm:text-3xl leading-display th-text" data-i18n="title">Live transcript</h1>
+            <p class="hidden sm:block mt-1 text-caption th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak</p>
           </div>
 
           <div class="flex items-center gap-2 flex-wrap">
@@ -275,8 +275,8 @@
         <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth flex flex-col">
           <!-- EMPTY STATE -->
           <div id="empty" class="hr-room-empty">
-            <h2 class="hr-serif text-[26px] sm:text-[38px] leading-[1.05] mb-2 th-text" data-i18n="emptyTitle">You’re the first one here.</h2>
-            <p class="text-[14px] sm:text-[15px] th-text-muted leading-relaxed max-w-[56ch]" data-i18n="emptyHint">
+            <h2 class="hr-serif text-2xl sm:text-4xl leading-display mb-2 th-text" data-i18n="emptyTitle">You’re the first one here.</h2>
+            <p class="text-sm sm:text-detail th-text-muted leading-relaxed max-w-[56ch]" data-i18n="emptyHint">
               Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.
             </p>
 
@@ -284,7 +284,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.1fr_0.95fr_1.35fr] gap-2.5 mt-4 sm:mt-5 mb-4">
                 <div class="min-w-0 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="codeLabel">Room code</div>
+                    <div class="text-xs tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="codeLabel">Room code</div>
                     <div class="hr-mono text-base sm:text-lg font-semibold tracking-wider mt-0.5 th-text truncate">__ROOM_ID__</div>
                   </div>
                   <button type="button" data-copy-value="__ROOM_ID__" aria-label="Copy room code"
@@ -298,7 +298,7 @@
 
                 <div class="min-w-0 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="pinLabel">Guest PIN</div>
+                    <div class="text-xs tracking-[0.14em] uppercase th-text-muted font-semibold whitespace-nowrap" data-i18n="pinLabel">Guest PIN</div>
                     <div class="hr-mono text-base sm:text-lg font-semibold tracking-widest mt-0.5 th-text">__PIN__</div>
                   </div>
                   <button type="button" data-copy-value="__PIN__" aria-label="Copy PIN"
@@ -312,7 +312,7 @@
 
                 <div class="min-w-0 sm:col-span-2 lg:col-span-1 rounded-[14px] border th-border bg-black/15 dark:bg-black/25 px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                   <div class="min-w-0">
-                    <div class="text-[10.5px] tracking-[0.14em] uppercase th-text-muted font-semibold" data-i18n="inviteLinkLabel">Invite link</div>
+                    <div class="text-xs tracking-[0.14em] uppercase th-text-muted font-semibold" data-i18n="inviteLinkLabel">Invite link</div>
                     <div class="hr-mono text-xs sm:text-sm font-medium mt-1 th-text truncate">__SENDER_URL__</div>
                   </div>
                   <button type="button" data-copy-value="__SENDER_URL__" aria-label="Copy invite link"
@@ -353,7 +353,7 @@
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
                 </span>
                 <div class="text-xs leading-relaxed th-text-muted">
-                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip1Title">Speak naturally</strong>
+                  <strong class="block th-text text-caption font-semibold mb-0.5" data-i18n="tip1Title">Speak naturally</strong>
                   <span data-i18n="tip1Body">No need to slow down. Local AI smooths filler words and punctuation.</span>
                 </div>
               </div>
@@ -362,7 +362,7 @@
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
                 </span>
                 <div class="text-xs leading-relaxed th-text-muted">
-                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip2Title">Read at your size</strong>
+                  <strong class="block th-text text-caption font-semibold mb-0.5" data-i18n="tip2Title">Read at your size</strong>
                   <span data-i18n="tip2Body">Use A− / A+ in the header to scale captions up to 64px.</span>
                 </div>
               </div>
@@ -371,7 +371,7 @@
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
                 </span>
                 <div class="text-xs leading-relaxed th-text-muted">
-                  <strong class="block th-text text-[13px] font-semibold mb-0.5" data-i18n="tip3Title">Nothing is lost</strong>
+                  <strong class="block th-text text-caption font-semibold mb-0.5" data-i18n="tip3Title">Nothing is lost</strong>
                   <span data-i18n="tip3Body">Save any conversation to this browser to search or export later.</span>
                 </div>
               </div>

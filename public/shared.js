@@ -733,16 +733,16 @@
               '<path d="M5 10v1a7 7 0 0 0 14 0v-1"/>' +
               '<path d="M12 18v4"/>' +
             '</svg>' +
-            '<span class="text-white font-semibold text-[15px] leading-none" data-i18n="talk">Talk</span>' +
+            '<span class="text-white font-semibold text-detail leading-none" data-i18n="talk">Talk</span>' +
           '</button>' +
           '<form data-dock="quickForm" class="flex-1 min-w-full sm:min-w-[240px] flex items-center gap-2">' +
             '<div class="flex-1 min-w-0 flex items-center gap-2.5 h-12 sm:h-[52px] rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-4 transition-colors">' +
               '<svg class="w-4 h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
               '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
               '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
-                ' class="flex-1 min-w-0 bg-transparent text-base sm:text-[15px] th-text placeholder:th-text-muted outline-none"' +
+                ' class="flex-1 min-w-0 bg-transparent text-base sm:text-detail th-text placeholder:th-text-muted outline-none"' +
                 ' data-i18n-placeholder="quickPlaceholder">' +
-              '<span class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border th-border text-[10.5px] hr-mono th-text-muted" aria-hidden="true">↵</span>' +
+              '<span class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border th-border text-xs hr-mono th-text-muted" aria-hidden="true">↵</span>' +
             '</div>' +
             '<button data-dock="quickSend" type="submit" class="cursor-pointer h-12 sm:h-[52px] px-5 rounded-[14px] th-elevated border th-border-strong th-text hover:bg-[var(--accent)] hover:text-white hover:border-transparent text-sm font-semibold active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
           '</form>' +
