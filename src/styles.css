@@ -659,6 +659,23 @@ p {
 }
 
 /* Scenario Chips inside Vista */
+/* Beta label next to the wordmark: marks the product as still in development. */
+.cnl-beta {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--cnl-line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cnl-mute);
+}
+
 .cnl-chip {
   display: inline-flex;
   align-items: center;
