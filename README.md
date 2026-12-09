@@ -12,6 +12,10 @@ Hearable lets a host open a private reading room (`/r/<roomId>`) with a QR code 
 - **Accessible reading screen**: High-contrast dark/light themes, user-controlled text size (`A-` / `A+`), room lock/end controls, speak-back from the reading screen, and local transcript saving.
 - **Bilingual EN/NL**: UI copy and speech recognition locales switch between English and Dutch.
 
+## Maker Context
+
+Hearable is built by Martijn Bokma, who is hard of hearing himself. The bilingual `/about` page explains how his everyday experience shapes the project and why practical feedback from deaf and hard-of-hearing people matters.
+
 ## Quick Start
 
 Requires [Bun](https://bun.sh/) (or Node.js >= 20).
@@ -51,6 +55,7 @@ docker compose up -d --build
 - `src/styles.css`: Tailwind CSS v4 entrypoint compiled to `public/styles.css`.
 - `src/types.d.ts`: Ambient TypeScript declarations for `window.Hearable` and `@huggingface/transformers`.
 - `public/home.html`: Landing page (`/`).
+- `public/about.html`: Bilingual maker page (`/about`).
 - `public/index.html`: Host reading screen (`/r/:roomId`).
 - `public/join.html`: Room + PIN entry page (`/join`).
 - `public/sender.html`: Mobile speaker page (`/sender`).

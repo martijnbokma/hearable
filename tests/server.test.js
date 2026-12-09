@@ -98,6 +98,33 @@ describe('Hearable HTTP & PWA routes', () => {
     expect(caps.serverStt).toBe(false);
   });
 
+  test('serves the bilingual maker page and page script', async () => {
+    const res = await fetch(`${baseUrl}/about`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('text/html');
+
+    const html = await res.text();
+    expect(html).toContain('Ik bouw Hearable omdat ik zelf slechthorend ben');
+    expect(html).toContain('/media/martijn-bokma.webp');
+    expect(html).not.toContain('__ASSET_V__');
+    expect(html).not.toContain('__ABS_URL__');
+
+    const jsRes = await fetch(`${baseUrl}/about.js`);
+    expect(jsRes.status).toBe(200);
+    expect(jsRes.headers.get('content-type')).toContain('application/javascript');
+    const js = await jsRes.text();
+    expect(js).toContain('About the maker · Hearable');
+    expect(js).toContain('I build Hearable because I am hard of hearing myself');
+
+    const portraitRes = await fetch(`${baseUrl}/media/martijn-bokma.webp`);
+    expect(portraitRes.status).toBe(200);
+    expect(portraitRes.headers.get('content-type')).toContain('image/webp');
+
+    const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+    expect(homeHtml).toContain('href="/about"');
+    expect(homeHtml).toContain('data-i18n="footerAbout"');
+  });
+
   test('/new redirects to room with valid host key and renders PIN', async () => {
     const res = await fetch(`${baseUrl}/new`, { redirect: 'manual' });
     expect(res.status).toBe(302);
