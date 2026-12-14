@@ -1,6 +1,7 @@
 (function () {
   var I18N = Hearable.withBaseI18n({
     en: {
+      jumpLatest: "Jump to latest ↑",
       title: "Live transcript",
       stageSubtitle: "Large, high-contrast captions, updated as people speak",
       skipTranscript: "Skip to transcript",
@@ -11,7 +12,7 @@
       emptyHint: "Share the room code or link below. As soon as someone speaks, their words appear here as big, readable captions with colour-coded speakers so you always know who said what.",
       copy: "Copy", save: "Save", keep: "Keep", clear: "Clear",
       clearConfirm: "Tap again to clear",
-      talk: "Hold to talk", stop: "Stop",
+      talk: "Speak", stop: "Stop",
       listening: "Listening…",
       done: "",
       connStatus: "Live",
@@ -53,9 +54,13 @@
       tip3Title: "Nothing is lost",
       tip3Body: "Save any conversation to this browser to search or export later.",
       uncertain: "Unsure transcription, may be misheard",
+      fullscreen: "Fullscreen",
+      exitFullscreen: "Exit fullscreen",
+      stageActions: "Conversation actions",
       pageCaption: "Hearable. Live speech transcription designed for hard-of-hearing conversations."
     },
     nl: {
+      jumpLatest: "Naar nieuwste ↑",
       title: "Live transcript",
       stageSubtitle: "Grote, contrastrijke ondertiteling, direct bijgewerkt tijdens het spreken",
       scanHint: "Scan om mee te praten",
@@ -108,6 +113,9 @@
       tip3Title: "Niets gaat verloren",
       tip3Body: "Bewaar elk gesprek in deze browser om later te zoeken of exporteren.",
       uncertain: "Onzekere transcriptie, mogelijk verkeerd gehoord",
+      fullscreen: "Volledig scherm",
+      exitFullscreen: "Sluit volledig scherm",
+      stageActions: "Gespreksacties",
       pageCaption: "Hearable. Live spraaktranscriptie ontworpen voor gesprekken met slechthorenden."
     }
   });
@@ -171,10 +179,12 @@
   }
 
   function ensureActions(currentTurns) {
-    actionsEl.classList.toggle("hidden", !IS_HOST || currentTurns.length === 0);
+    var show = IS_HOST && currentTurns.length > 0;
+    actionsEl.classList.toggle("hidden", !show);
     if (transcriptCountEl) {
       var n = currentTurns.length;
       transcriptCountEl.textContent = n > 0 ? (n + " " + (n === 1 ? t.turnLabel : t.turnsLabel)) : "";
+      transcriptCountEl.classList.toggle("hidden", !show);
     }
   }
 
@@ -183,6 +193,8 @@
     document.getElementById("empty"),
     {
       showTime: true,
+      newestFirst: true,
+      scrollEl: document.querySelector(".hr-stage-scroll"),
       jumpBtnEl: document.getElementById("jumpLatestBtn"),
       wrapClass: "turn",
       dotClass: "w-2.5 h-2.5 rounded-full flex-shrink-0",
@@ -276,23 +288,30 @@
   });
   document.getElementById("saveBtn").addEventListener("click", function () {
     downloadText(plainText(), "hearable-transcript.txt");
+    setStageActionsMenu(false);
   });
 
   var clearBtn = document.getElementById("clearBtn");
+  var clearDefaultLabel = document.getElementById("clearDefaultLabel");
   var clearConfirmLabel = document.getElementById("clearConfirmLabel");
   Hearable.createTwoTapConfirm(clearBtn, {
     labelEl: clearConfirmLabel,
     getIdleText: function () {
       clearConfirmLabel.classList.add("hidden");
+      if (clearDefaultLabel) clearDefaultLabel.classList.remove("hidden");
       clearBtn.setAttribute("aria-label", t.clear);
       return "";
     },
     getConfirmText: function () {
       clearConfirmLabel.classList.remove("hidden");
+      if (clearDefaultLabel) clearDefaultLabel.classList.add("hidden");
       clearBtn.setAttribute("aria-label", t.clearConfirm);
       return t.clearConfirm;
     },
-    onConfirm: function () { transcript.clear(); }
+    onConfirm: function () {
+      transcript.clear();
+      setStageActionsMenu(false);
+    }
   });
 
   // Saved meetings, kept only in this browser’s IndexedDB
@@ -610,12 +629,110 @@
     } else if (moreMenu.classList.contains("is-open")) {
       setMoreMenu(false);
       moreMenuBtn.focus();
+    } else if (stageActionsMenu && !stageActionsMenu.classList.contains("hidden")) {
+      setStageActionsMenu(false);
+      if (stageActionsBtn) stageActionsBtn.focus();
+    } else if (inviteSection && !inviteSection.classList.contains("hidden")) {
+      setInviteSection(false);
+    } else if (appEl && appEl.classList.contains("is-fullscreen")) {
+      setFullscreen(false);
+    }
+  });
+
+  var topbarStageSlot = document.getElementById("topbarStageSlot");
+  var stageActionsHome = document.getElementById("stageActionsHome");
+  var stageActionsWrap = document.getElementById("stageActionsWrap");
+  var stageActionsBtn = document.getElementById("stageActionsBtn");
+  var stageActionsMenu = document.getElementById("stageActionsMenu");
+
+  function syncStageActionsSlot(mq) {
+    if (!stageActionsWrap || !topbarStageSlot || !stageActionsHome) return;
+    if (mq.matches) {
+      if (stageActionsWrap.parentNode !== topbarStageSlot) topbarStageSlot.appendChild(stageActionsWrap);
+    } else if (stageActionsWrap.parentNode !== stageActionsHome) {
+      stageActionsHome.appendChild(stageActionsWrap);
+    }
+  }
+  if (typeof window.matchMedia === "function") {
+    var stageMq = window.matchMedia("(max-width: 639.98px)");
+    syncStageActionsSlot(stageMq);
+    if (stageMq.addEventListener) {
+      stageMq.addEventListener("change", syncStageActionsSlot);
+    } else if (stageMq.addListener) {
+      stageMq.addListener(syncStageActionsSlot);
+    }
+  }
+
+  function setStageActionsMenu(open) {
+    if (!stageActionsMenu || !stageActionsBtn) return;
+    stageActionsMenu.classList.toggle("hidden", !open);
+    stageActionsBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  if (stageActionsBtn) {
+    stageActionsBtn.addEventListener("click", function () {
+      setStageActionsMenu(stageActionsMenu.classList.contains("hidden"));
+    });
+  }
+  document.addEventListener("click", function (ev) {
+    if (stageActionsMenu && !stageActionsMenu.classList.contains("hidden") &&
+        stageActionsWrap && !stageActionsWrap.contains(/** @type {Node} */ (ev.target))) {
+      setStageActionsMenu(false);
+    }
+  });
+
+  var appEl = document.getElementById("app");
+  var fullscreenBtn = document.getElementById("fullscreenBtn");
+  var exitFullscreenBtn = document.getElementById("exitFullscreenBtn");
+
+  function setFullscreen(on, skipNative) {
+    if (!appEl) return;
+    setStageActionsMenu(false);
+    appEl.classList.toggle("is-fullscreen", on);
+    if (fullscreenBtn) fullscreenBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (exitFullscreenBtn) exitFullscreenBtn.classList.toggle("hidden", !on);
+    if (skipNative) return;
+    if (on) {
+      setMoreMenu(false);
+      setInviteSection(false);
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        try {
+          var p = document.documentElement.requestFullscreen();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+      if (exitFullscreenBtn) exitFullscreenBtn.focus();
+    } else {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try {
+          var ep = document.exitFullscreen();
+          if (ep && ep.catch) ep.catch(function () {});
+        } catch (e) {}
+      }
+      if (fullscreenBtn) fullscreenBtn.focus();
+    }
+  }
+
+  if (fullscreenBtn) {
+    fullscreenBtn.addEventListener("click", function () {
+      setFullscreen(!appEl.classList.contains("is-fullscreen"));
+    });
+  }
+  if (exitFullscreenBtn) {
+    exitFullscreenBtn.addEventListener("click", function () {
+      setFullscreen(false);
+    });
+  }
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement && appEl && appEl.classList.contains("is-fullscreen")) {
+      setFullscreen(false, true);
     }
   });
 
   var inviteSection = document.getElementById("inviteSection");
   var inviteBtn = document.getElementById("inviteBtn");
   var inviteBtnMobile = document.getElementById("inviteBtnMobile");
+  var inviteCloseBtn = document.getElementById("inviteCloseBtn");
   var copyInviteBtn = document.getElementById("copyInviteBtn");
   var emptyCopyBtn = document.getElementById("emptyCopyBtn");
   var emptyQrBtn = document.getElementById("emptyQrBtn");
@@ -627,22 +744,26 @@
   var endBtnMobile = document.getElementById("endBtnMobile");
   var roomLocked = false;
 
+  function setInviteSection(show) {
+    if (show) setMoreMenu(false);
+    inviteSection.classList.toggle("hidden", !show);
+    inviteBtn.setAttribute("aria-expanded", show ? "true" : "false");
+    inviteBtnMobile.setAttribute("aria-expanded", show ? "true" : "false");
+  }
+
   function toggleInviteSection() {
-    var willShow = inviteSection.classList.contains("hidden");
-    if (willShow) setMoreMenu(false);
-    inviteSection.classList.toggle("hidden", !willShow);
-    inviteBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
-    inviteBtnMobile.setAttribute("aria-expanded", willShow ? "true" : "false");
+    setInviteSection(inviteSection.classList.contains("hidden"));
   }
 
   inviteBtn.addEventListener("click", toggleInviteSection);
   inviteBtnMobile.addEventListener("click", toggleInviteSection);
-  if (emptyQrBtn) {
-    emptyQrBtn.addEventListener("click", function () {
-      inviteSection.classList.remove("hidden");
-      inviteBtn.setAttribute("aria-expanded", "true");
-      inviteBtnMobile.setAttribute("aria-expanded", "true");
+  if (inviteCloseBtn) {
+    inviteCloseBtn.addEventListener("click", function () {
+      setInviteSection(false);
     });
+  }
+  if (emptyQrBtn) {
+    emptyQrBtn.addEventListener("click", toggleInviteSection);
   }
 
   if (copyInviteBtn) {

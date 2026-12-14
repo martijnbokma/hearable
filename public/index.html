@@ -131,7 +131,7 @@
               </button>
 
               <button id="themeToggle" type="button"
-                class="hr-room-btn w-9 !px-0 hr-focus"
+                class="hr-room-btn hr-room-btn-icon hr-focus"
                 aria-label="Toggle theme" data-i18n-aria="toggleTheme"></button>
 
               <div class="inline-flex th-elevated border th-border rounded-[11px] p-[3px] gap-0.5 h-9" role="group" aria-label="Interface language" data-i18n-aria="langGroup">
@@ -165,13 +165,16 @@
             </div>
           </div>
 
+          <div id="topbarStageSlot" class="sm:hidden flex items-center"></div>
+
           <button id="moreMenuBtn" type="button" aria-expanded="false" aria-controls="moreMenu"
-            class="lg:hidden hr-room-btn w-9 !px-0 hr-focus"
+            class="lg:hidden hr-room-btn hr-room-btn-icon hr-focus"
             aria-label="Menu" data-i18n-aria="menu">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <circle cx="12" cy="5" r="1.8" />
-              <circle cx="12" cy="12" r="1.8" />
-              <circle cx="12" cy="19" r="1.8" />
+            <svg class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <circle cx="9" cy="7" r="2.3" fill="var(--surface)" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="15" cy="17" r="2.3" fill="var(--surface)" />
             </svg>
           </button>
         </div>
@@ -179,7 +182,14 @@
 
       <!-- ================= INVITE QR DRAWER ================= -->
       <section id="inviteSection" class="hidden px-4 sm:px-7 py-4 border-b th-border th-surface">
-        <div class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div class="max-w-4xl mx-auto th-elevated border th-border rounded-2xl p-4 pr-12 relative flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <button id="inviteCloseBtn" type="button"
+            class="cursor-pointer absolute top-3 right-3 w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
+            aria-label="Close" title="Close" data-i18n-aria="close">
+            <svg class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
           <div class="bg-white rounded-xl p-2 w-24 h-24 flex-shrink-0 shadow-sm">
             <div class="qr-wrap w-full h-full" aria-hidden="true">__QR_SVG__</div>
           </div>
@@ -206,13 +216,13 @@
 
       <!-- ================= STAGE ================= -->
       <section class="flex-1 flex flex-col min-h-0 relative">
-        <div class="flex items-end justify-between gap-3 px-4 sm:px-7 pt-2.5 pb-2 sm:pt-4 sm:pb-3 flex-wrap">
-          <div>
-            <h1 class="hr-serif text-2xl sm:text-3xl leading-display th-text" data-i18n="title">Live transcript</h1>
+        <div class="hr-stage-header hidden sm:flex items-center justify-between gap-2 px-4 sm:px-7 pt-2 pb-1.5 sm:pt-3.5 sm:pb-2.5">
+          <div class="min-w-0">
+            <h1 class="hr-serif text-xl sm:text-3xl leading-display th-text truncate" data-i18n="title">Live transcript</h1>
             <p class="hidden sm:block mt-1 text-caption th-text-muted" data-i18n="stageSubtitle">Large, high-contrast captions, updated as people speak</p>
           </div>
 
-          <div class="flex items-center gap-2 flex-wrap">
+          <div id="stageActionsHome" class="flex items-center gap-2 flex-shrink-0">
             <span class="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-lg th-elevated border th-border text-xs th-text-muted font-medium">
               <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)]" aria-hidden="true"></span>
               <span data-i18n="codeLabel">Room code</span>
@@ -226,53 +236,95 @@
               <span id="elapsedChip">00:00</span>
             </span>
 
-            <!-- Transcript Actions (visible when turns exist) -->
-            <div id="transcriptActions" class="hidden flex items-center gap-1.5">
-              <span id="transcriptCount" class="hidden md:inline-flex items-center h-8 px-2.5 rounded-lg th-elevated border th-border text-xs hr-mono tabular-nums th-text-muted"></span>
-              <button id="copyBtn" type="button"
-                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
-                aria-label="Copy" title="Copy" data-i18n-aria="copy">
-                <svg data-icon="idle" class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            <div id="stageActionsWrap" class="relative">
+              <button id="stageActionsBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="stageActionsMenu"
+                class="hr-room-btn hr-room-btn-icon sm:!w-auto sm:!px-2.5 sm:!h-8 sm:!min-h-0 inline-flex items-center justify-center gap-1.5 text-xs font-medium hr-focus"
+                aria-label="Conversation actions" data-i18n-aria="stageActions">
+                <svg class="w-4 h-4 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                  <line x1="8" y1="8.5" x2="16" y2="8.5" />
+                  <line x1="8" y1="12" x2="13" y2="12" />
                 </svg>
-                <svg data-icon="done" class="hidden w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
+                <span class="hidden sm:inline"><span id="transcriptCount" class="hidden hr-mono tabular-nums th-text-muted"></span></span>
               </button>
-              <button id="saveBtn" type="button"
-                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
-                aria-label="Save" title="Save" data-i18n-aria="save">
-                <svg class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                  <polyline points="7 10 12 15 17 10" />
-                  <line x1="12" y1="15" x2="12" y2="3" />
-                </svg>
-              </button>
-              <button id="keepBtn" type="button"
-                class="cursor-pointer w-8 h-8 rounded-lg hr-btn-secondary flex items-center justify-center active:scale-95 hr-focus"
-                aria-label="Keep" title="Keep" data-i18n-aria="keep">
-                <svg data-icon="idle" class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-                </svg>
-                <svg data-icon="done" class="hidden w-3.5 h-3.5 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="20 6 9 17 4 12" />
-                </svg>
-              </button>
-              <button id="clearBtn" type="button"
-                class="cursor-pointer min-w-8 h-8 px-2.5 rounded-lg hr-btn-danger flex items-center justify-center gap-1.5 active:scale-95 hr-focus"
-                aria-label="Clear" title="Clear" data-i18n-aria="clear">
-                <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
-                <span id="clearConfirmLabel" class="hidden text-xs font-medium"></span>
-              </button>
+
+              <div id="stageActionsMenu" role="menu"
+                class="hidden absolute right-0 top-full mt-1.5 w-56 max-w-[calc(100vw-24px)] rounded-2xl th-elevated border th-border-strong shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] p-1.5 z-30 flex flex-col gap-0.5">
+                <button id="fullscreenBtn" type="button" role="menuitem" aria-pressed="false"
+                  class="cursor-pointer w-full text-left px-3 py-2 rounded-xl text-xs font-medium th-text hover:th-surface inline-flex items-center gap-2.5 transition-colors hr-focus">
+                  <svg class="w-4 h-4 th-text-secondary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 3 21 3 21 9" />
+                    <polyline points="9 21 3 21 3 15" />
+                    <line x1="21" y1="3" x2="14" y2="10" />
+                    <line x1="3" y1="21" x2="10" y2="14" />
+                  </svg>
+                  <span data-i18n="fullscreen">Fullscreen</span>
+                </button>
+
+                <!-- Transcript Actions (visible when host & turns exist) -->
+                <div id="transcriptActions" class="hidden flex flex-col gap-0.5 pt-1 mt-1 border-t th-border">
+                  <button id="copyBtn" type="button" role="menuitem"
+                    class="cursor-pointer w-full text-left px-3 py-2 rounded-xl text-xs font-medium th-text hover:th-surface inline-flex items-center gap-2.5 transition-colors hr-focus"
+                    aria-label="Copy" title="Copy" data-i18n-aria="copy">
+                    <svg data-icon="idle" class="w-4 h-4 th-text-secondary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    </svg>
+                    <svg data-icon="done" class="hidden w-4 h-4 text-emerald-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-i18n="copy">Copy</span>
+                  </button>
+                  <button id="saveBtn" type="button" role="menuitem"
+                    class="cursor-pointer w-full text-left px-3 py-2 rounded-xl text-xs font-medium th-text hover:th-surface inline-flex items-center gap-2.5 transition-colors hr-focus"
+                    aria-label="Save" title="Save" data-i18n-aria="save">
+                    <svg class="w-4 h-4 th-text-secondary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span data-i18n="save">Save</span>
+                  </button>
+                  <button id="keepBtn" type="button" role="menuitem"
+                    class="cursor-pointer w-full text-left px-3 py-2 rounded-xl text-xs font-medium th-text hover:th-surface inline-flex items-center gap-2.5 transition-colors hr-focus"
+                    aria-label="Keep" title="Keep" data-i18n-aria="keep">
+                    <svg data-icon="idle" class="w-4 h-4 th-text-secondary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <svg data-icon="done" class="hidden w-4 h-4 text-emerald-500 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                    <span data-i18n="keep">Keep</span>
+                  </button>
+                  <button id="clearBtn" type="button" role="menuitem"
+                    class="cursor-pointer w-full text-left px-3 py-2 rounded-xl text-xs font-medium th-danger-text hover:bg-[var(--danger-soft)] inline-flex items-center gap-2.5 transition-colors hr-focus"
+                    aria-label="Clear" title="Clear" data-i18n-aria="clear">
+                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6" />
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                    </svg>
+                    <span id="clearDefaultLabel" data-i18n="clear">Clear</span>
+                    <span id="clearConfirmLabel" class="hidden text-xs font-medium"></span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pb-5 sm:pb-7 scroll-smooth flex flex-col">
+        <button id="exitFullscreenBtn" type="button"
+          class="hr-exit-fullscreen hidden cursor-pointer fixed z-20 h-9 px-3 rounded-full th-elevated/90 backdrop-blur border th-border-strong shadow-lg items-center gap-1.5 text-xs font-medium th-text active:scale-95 hr-focus"
+          aria-label="Exit fullscreen" data-i18n-aria="exitFullscreen">
+          <svg class="w-3.5 h-3.5 th-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          <span data-i18n="exitFullscreen">Exit fullscreen</span>
+        </button>
+
+        <div class="hr-stage-scroll flex-1 min-h-0 overflow-y-auto px-4 sm:px-7 pt-3 sm:pt-0 pb-5 sm:pb-7 scroll-smooth flex flex-col">
           <!-- EMPTY STATE -->
           <div id="empty" class="hr-room-empty">
             <h2 class="hr-serif text-2xl sm:text-4xl leading-display mb-2 th-text" data-i18n="emptyTitle">You’re the first one here.</h2>
@@ -385,8 +437,8 @@
         </div>
 
         <button id="jumpLatestBtn" type="button"
-          class="cursor-pointer hidden absolute bottom-4 right-5 z-10 h-10 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus"
-          data-i18n="jumpLatest">Jump to latest ↓</button>
+          class="cursor-pointer hidden absolute top-14 right-5 z-10 h-10 px-4 hr-btn-primary border border-white/15 text-xs font-medium active:scale-[0.98] hr-focus"
+          data-i18n="jumpLatest">Jump to latest ↑</button>
       </section>
 
       <!-- ================= DOCK ================= -->
@@ -395,7 +447,7 @@
       </footer>
     </div>
 
-    <div class="hidden sm:flex items-center gap-2.5 text-xs th-text-muted relative z-[1]">
+    <div class="hr-room-footer-caption hidden sm:flex items-center gap-2.5 text-xs th-text-muted relative z-[1]">
       <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)] opacity-80" aria-hidden="true"></span>
       <span data-i18n="pageCaption">Hearable. Live speech transcription designed for hard-of-hearing conversations.</span>
       <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent-text)] opacity-80" aria-hidden="true"></span>

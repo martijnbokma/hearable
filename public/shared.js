@@ -116,6 +116,8 @@
     var turns = [];
     var activeInterims = {};
     var jumpBtnEl = options.jumpBtnEl || null;
+    var newestFirst = !!options.newestFirst;
+    var scrollEl = options.scrollEl || containerEl;
 
     function colorFor(name) {
       if (!(name in speakerColors)) {
@@ -130,27 +132,28 @@
       if (options.onTurnsChange) options.onTurnsChange(turns);
     }
 
-    function isNearBottom() {
-      return containerEl.scrollHeight - containerEl.scrollTop - containerEl.clientHeight < 120;
+    function isNearLatest() {
+      if (newestFirst) return scrollEl.scrollTop < 120;
+      return scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight < 120;
     }
 
     function updateJumpBtn() {
       if (!jumpBtnEl) return;
-      var show = turns.length > 0 && !isNearBottom();
+      var show = turns.length > 0 && !isNearLatest();
       jumpBtnEl.classList.toggle('hidden', !show);
     }
 
-    containerEl.addEventListener('scroll', updateJumpBtn, { passive: true });
+    scrollEl.addEventListener('scroll', updateJumpBtn, { passive: true });
     if (jumpBtnEl) {
       jumpBtnEl.addEventListener('click', function () {
-        containerEl.scrollTop = containerEl.scrollHeight;
+        scrollEl.scrollTop = newestFirst ? 0 : scrollEl.scrollHeight;
         updateJumpBtn();
       });
     }
 
     var scrollPending = false;
     function scrollDown() {
-      if (!isNearBottom()) {
+      if (!isNearLatest()) {
         updateJumpBtn();
         return;
       }
@@ -158,7 +161,7 @@
       scrollPending = true;
       requestAnimationFrame(function () {
         scrollPending = false;
-        containerEl.scrollTop = containerEl.scrollHeight;
+        scrollEl.scrollTop = newestFirst ? 0 : scrollEl.scrollHeight;
         updateJumpBtn();
       });
     }
@@ -211,10 +214,16 @@
       body.appendChild(head);
       body.appendChild(textEl);
       wrap.appendChild(body);
-      containerEl.appendChild(wrap);
+      if (newestFirst && containerEl.insertBefore && containerEl.firstChild) {
+        containerEl.insertBefore(wrap, containerEl.firstChild);
+      } else {
+        containerEl.appendChild(wrap);
+      }
 
-      while (containerEl.children.length > MAX_RENDERED_TURNS && containerEl.firstElementChild) {
-        containerEl.removeChild(containerEl.firstElementChild);
+      while (containerEl.children.length > MAX_RENDERED_TURNS) {
+        var edgeChild = newestFirst ? containerEl.lastElementChild : containerEl.firstElementChild;
+        if (!edgeChild) break;
+        containerEl.removeChild(edgeChild);
       }
 
       var turn = { name: name, text: '', interimText: '', lastFinal: '', dotEl: dot, textEl: textEl, time: time, marks: [] };
@@ -498,9 +507,11 @@
       disconnStatus: "Reconnecting…",
       engineLocal: "Local AI",
       engineLocalHint: "Runs privately on your device.",
+      engineSelect: "Speech recognition mode",
       engineServer: "Server AI",
       engineServerHint: "Streams in memory without storing audio.",
       engineWeb: "Standard",
+      engineWebHint: "Uses your browser’s built-in speech.",
       contextWordsLabel: "Extra context words",
       contextWordsPlaceholder: "Extra words: names, terms…",
       invalidLink: "This link isn’t valid. Ask for a new one.",
@@ -532,9 +543,11 @@
       disconnStatus: "Opnieuw verbinden…",
       engineLocal: "Lokale AI",
       engineLocalHint: "Draait privé op je eigen apparaat.",
+      engineSelect: "Spraakherkenning kiezen",
       engineServer: "Server AI",
       engineServerHint: "Streamt in het geheugen zonder audio-opslag.",
       engineWeb: "Standaard",
+      engineWebHint: "Gebruikt de ingebouwde spraakherkenning.",
       contextWordsLabel: "Extra contextwoorden",
       contextWordsPlaceholder: "Extra woorden: namen, termen…",
       invalidLink: "Deze link is niet geldig. Vraag een nieuwe aan.",
@@ -706,45 +719,61 @@
 
   function renderTalkDockDom(containerEl) {
     containerEl.innerHTML =
-      '<div data-dock="idle" class="flex flex-col gap-2.5 w-full">' +
+      '<div data-dock="idle" class="flex flex-col gap-1.5 sm:gap-2 w-full">' +
         '<form data-dock="pinBox" class="hidden w-full max-w-xs mx-auto flex gap-2">' +
           '<label for="dockPinInput" class="sr-only" data-i18n="pinPlaceholder">4-digit PIN</label>' +
           '<input id="dockPinInput" type="text" inputmode="numeric" maxlength="4"' +
-            ' class="flex-1 th-input rounded-xl px-4 py-2 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
+            ' class="flex-1 th-input rounded-xl px-3 py-1.5 text-center text-base hr-mono tracking-[0.35em] outline-none hr-focus"' +
             ' data-i18n-placeholder="pinPlaceholder">' +
-          '<button data-dock="pinBtn" type="submit" class="cursor-pointer min-h-[40px] min-w-[44px] px-4 py-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
+          '<button data-dock="pinBtn" type="submit" class="cursor-pointer min-h-[38px] min-w-[44px] px-4 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-medium active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="pinConnect">OK</button>' +
         '</form>' +
-        '<div class="flex flex-wrap items-center gap-2">' +
-          '<div class="flex items-center flex-1 sm:flex-none min-w-[116px] h-11 px-3 rounded-xl th-elevated border th-border focus-within:border-[var(--accent-text)] transition-colors">' +
-            '<svg class="w-4 h-4 mr-2 th-accent-text flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
+        '<div class="flex flex-wrap items-center gap-1.5 sm:gap-2">' +
+          '<div class="flex items-center flex-1 sm:flex-none min-w-[96px] h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl th-elevated border th-border focus-within:border-[var(--accent-text)] transition-colors">' +
+            '<svg class="w-4 h-4 mr-1.5 sm:mr-2 th-accent-text flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>' +
             '<label for="dockNameInput" class="sr-only" data-i18n="namePlaceholder">Your name</label>' +
             '<input id="dockNameInput" type="text" autocomplete="nickname" enterkeyhint="done" aria-describedby="dockNameError"' +
-              ' class="w-full sm:w-36 bg-transparent text-base sm:text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
+              ' class="w-full sm:w-32 bg-transparent text-base sm:text-sm font-medium th-text placeholder:th-text-muted outline-none"' +
               ' data-i18n-placeholder="namePlaceholder">' +
           '</div>' +
-          '<div class="inline-flex items-center flex-none h-11 rounded-xl th-elevated border th-border p-1 text-xs font-semibold gap-0.5">' +
-            '<button data-dock="engineWeb" type="button" aria-pressed="true" class="cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineWeb">Standard</button>' +
-            '<button data-dock="engineLocal" type="button" aria-pressed="false" class="cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineLocal">Local AI</button>' +
-            '<button data-dock="engineServer" type="button" aria-pressed="false" class="hidden cursor-pointer h-9 px-3 rounded-[9px] transition-colors hr-focus" data-i18n="engineServer">Server AI</button>' +
+          '<div data-dock="engineWrap" class="relative flex-none">' +
+            '<button data-dock="engineMenuBtn" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n-aria="engineSelect"' +
+              ' class="cursor-pointer h-10 sm:h-11 px-2.5 sm:px-3 rounded-xl th-elevated border th-border text-xs font-semibold th-text inline-flex items-center gap-1.5 whitespace-nowrap hover:border-[var(--border-strong)] transition-colors hr-focus">' +
+              '<span data-dock="engineLabel" data-i18n="engineWeb">Standard</span>' +
+              '<svg data-dock="engineChevron" class="w-3.5 h-3.5 th-text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>' +
+            '</button>' +
+            '<div data-dock="engineMenu" role="menu" class="hidden absolute bottom-full right-0 sm:left-0 sm:right-auto mb-2 w-60 max-w-[calc(100vw-24px)] rounded-2xl th-elevated border th-border-strong shadow-[0_18px_44px_-12px_rgba(0,0,0,0.65)] p-1.5 z-30 flex flex-col gap-1">' +
+              '<button data-dock="engineWeb" type="button" role="menuitemradio" aria-checked="true" class="cursor-pointer w-full text-left px-3 py-2 rounded-xl transition-colors hr-focus">' +
+                '<div class="flex items-center justify-between gap-2 text-xs font-semibold"><span data-i18n="engineWeb">Standard</span><span data-dock="engineCheck" class="text-[var(--accent-text)]">✓</span></div>' +
+                '<p class="text-[11px] th-text-muted mt-0.5 leading-snug" data-i18n="engineWebHint">Uses your browser’s built-in speech.</p>' +
+              '</button>' +
+              '<button data-dock="engineLocal" type="button" role="menuitemradio" aria-checked="false" class="cursor-pointer w-full text-left px-3 py-2 rounded-xl transition-colors hr-focus">' +
+                '<div class="flex items-center justify-between gap-2 text-xs font-semibold"><span data-i18n="engineLocal">Local AI</span><span data-dock="engineCheck" class="hidden text-[var(--accent-text)]">✓</span></div>' +
+                '<p class="text-[11px] th-text-muted mt-0.5 leading-snug" data-i18n="engineLocalHint">Runs privately on your device.</p>' +
+              '</button>' +
+              '<button data-dock="engineServer" type="button" role="menuitemradio" aria-checked="false" class="hidden cursor-pointer w-full text-left px-3 py-2 rounded-xl transition-colors hr-focus">' +
+                '<div class="flex items-center justify-between gap-2 text-xs font-semibold"><span data-i18n="engineServer">Server AI</span><span data-dock="engineCheck" class="hidden text-[var(--accent-text)]">✓</span></div>' +
+                '<p class="text-[11px] th-text-muted mt-0.5 leading-snug" data-i18n="engineServerHint">Streams in memory without storing audio.</p>' +
+              '</button>' +
+            '</div>' +
           '</div>' +
-          '<button data-dock="talkBtn" type="button" class="cursor-pointer h-12 sm:h-[52px] min-w-[168px] flex-1 sm:flex-none px-5 rounded-[15px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_14px_30px_-14px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2.5 flex-shrink-0">' +
-            '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-[18px] h-[18px] flex-shrink-0" aria-hidden="true">' +
+          '<button data-dock="talkBtn" type="button" class="cursor-pointer h-10 sm:h-11 min-w-[96px] sm:min-w-[132px] flex-none px-4 sm:px-5 rounded-xl sm:rounded-[14px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] border border-white/10 shadow-[0_10px_24px_-12px_rgba(15,124,110,0.85)] disabled:opacity-45 active:scale-[0.985] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 inline-flex items-center justify-center gap-2 whitespace-nowrap">' +
+            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 flex-shrink-0" aria-hidden="true">' +
               '<rect x="9" y="2" width="6" height="12" rx="3"/>' +
               '<path d="M5 10v1a7 7 0 0 0 14 0v-1"/>' +
               '<path d="M12 18v4"/>' +
             '</svg>' +
-            '<span class="text-white font-semibold text-detail leading-none" data-i18n="talk">Talk</span>' +
+            '<span class="text-white font-semibold text-sm sm:text-detail leading-none" data-i18n="talk">Speak</span>' +
           '</button>' +
-          '<form data-dock="quickForm" class="flex-1 min-w-full sm:min-w-[240px] flex items-center gap-2">' +
-            '<div class="flex-1 min-w-0 flex items-center gap-2.5 h-12 sm:h-[52px] rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-4 transition-colors">' +
-              '<svg class="w-4 h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
+          '<form data-dock="quickForm" class="flex-1 min-w-full sm:min-w-[220px] flex items-center gap-1.5 sm:gap-2">' +
+            '<div class="flex-1 min-w-0 flex items-center gap-2 h-9 sm:h-11 rounded-xl sm:rounded-[14px] th-elevated border th-border focus-within:border-[var(--accent-text)] px-3 sm:px-3.5 transition-colors">' +
+              '<svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 th-text-muted flex-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>' +
               '<label for="dockQuickInput" class="sr-only" data-i18n="quickPlaceholder">Or type a quick line…</label>' +
               '<input id="dockQuickInput" data-dock="quickInput" type="text" autocomplete="off" enterkeyhint="send"' +
                 ' class="flex-1 min-w-0 bg-transparent text-base sm:text-detail th-text placeholder:th-text-muted outline-none"' +
                 ' data-i18n-placeholder="quickPlaceholder">' +
               '<span class="hidden sm:inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 rounded-md border th-border text-xs hr-mono th-text-muted" aria-hidden="true">↵</span>' +
             '</div>' +
-            '<button data-dock="quickSend" type="submit" class="cursor-pointer h-12 sm:h-[52px] px-5 rounded-[14px] th-elevated border th-border-strong th-text hover:bg-[var(--accent)] hover:text-white hover:border-transparent text-sm font-semibold active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
+            '<button data-dock="quickSend" type="submit" class="cursor-pointer h-9 sm:h-11 px-3.5 sm:px-5 rounded-xl sm:rounded-[14px] th-elevated border th-border-strong th-text hover:bg-[var(--accent)] hover:text-white hover:border-transparent text-xs sm:text-sm font-semibold active:scale-95 transition-colors hr-focus motion-reduce:transition-none motion-reduce:active:scale-100 flex-shrink-0" data-i18n="quickSend">Send</button>' +
           '</form>' +
         '</div>' +
         '<div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-4 empty:hidden">' +
@@ -768,13 +797,13 @@
           '<p data-dock="learnedNames" class="hidden th-text-muted text-xs leading-relaxed"></p>' +
         '</div>' +
       '</div>' +
-      '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-2">' +
+      '<div data-dock="live" class="hidden flex items-center gap-3 w-full max-w-md mx-auto py-1 sm:py-1.5">' +
         '<span class="flex items-center gap-1 text-[var(--ember)] flex-shrink-0" aria-hidden="true">' +
           '<span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>' +
         '</span>' +
         '<span class="flex-1 text-sm font-medium th-text-secondary text-left truncate" data-i18n="listening">Listening…</span>' +
         '<span data-dock="timer" class="text-xs hr-mono tabular-nums th-text-muted">00:00</span>' +
-        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-11 bg-[var(--ember)] hover:opacity-90 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
+        '<button data-dock="stopBtn" type="button" class="cursor-pointer h-10 sm:h-11 bg-[var(--ember)] hover:opacity-90 text-white rounded-xl px-5 font-medium active:scale-[0.98] transition-[transform,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hr-focus motion-reduce:transition-none motion-reduce:active:scale-100" data-i18n="stop">Stop</button>' +
       '</div>';
 
     function q(name) {
@@ -791,6 +820,11 @@
       pinBox: q('pinBox'),
       pinInput: /** @type {HTMLInputElement} */ (containerEl.querySelector('#dockPinInput')),
       pinBtn: q('pinBtn'),
+      engineWrap: q('engineWrap'),
+      engineMenuBtn: q('engineMenuBtn'),
+      engineLabel: q('engineLabel'),
+      engineChevron: q('engineChevron'),
+      engineMenu: q('engineMenu'),
       engineWebBtn: q('engineWeb'),
       engineLocalBtn: q('engineLocal'),
       engineServerBtn: q('engineServer'),
@@ -1522,6 +1556,11 @@
     var pinBox = dom.pinBox;
     var pinInput = dom.pinInput;
     var pinBtn = dom.pinBtn;
+    var engineWrap = dom.engineWrap;
+    var engineMenuBtn = dom.engineMenuBtn;
+    var engineLabel = dom.engineLabel;
+    var engineChevron = dom.engineChevron;
+    var engineMenu = dom.engineMenu;
     var engineWebBtn = dom.engineWebBtn;
     var engineLocalBtn = dom.engineLocalBtn;
     var engineServerBtn = dom.engineServerBtn;
@@ -1628,6 +1667,24 @@
       if (tuneOpen && show) syncLearnedNames();
     }
 
+    var engineMenuOpen = false;
+    function setEngineMenu(open) {
+      engineMenuOpen = !!open;
+      if (engineMenu) engineMenu.classList.toggle('hidden', !engineMenuOpen);
+      if (engineMenuBtn) engineMenuBtn.setAttribute('aria-expanded', engineMenuOpen ? 'true' : 'false');
+      if (engineChevron) engineChevron.classList.toggle('rotate-180', engineMenuOpen);
+    }
+
+    function styleEngineItem(btn, active, visible) {
+      if (!btn) return;
+      btn.className = (visible ? '' : 'hidden ') +
+        'cursor-pointer w-full text-left px-3 py-2 rounded-xl border transition-colors hr-focus ' +
+        (active ? 'bg-[var(--accent-soft)] border-[var(--accent-text)]/30 th-text' : 'border-transparent th-text-secondary hover:th-surface');
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+      var check = btn.querySelector('[data-dock="engineCheck"]');
+      if (check) check.classList.toggle('hidden', !active);
+    }
+
     function applyEngineUi() {
       var t = getDict();
       if (engine === 'server' && !serverSttAvailable) {
@@ -1636,15 +1693,14 @@
       var isWeb = engine === 'web';
       var isLocal = engine === 'local';
       var isServer = engine === 'server';
-      engineWebBtn.className = 'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isWeb ? 'th-surface th-text shadow-sm' : 'th-text-muted');
-      engineLocalBtn.className = 'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isLocal ? 'th-surface th-text shadow-sm' : 'th-text-muted');
-      if (engineServerBtn) {
-        engineServerBtn.className = (serverSttAvailable ? '' : 'hidden ') +
-          'cursor-pointer h-9 px-3.5 rounded-[9px] transition-colors hr-focus ' + (isServer ? 'th-surface th-text shadow-sm' : 'th-text-muted');
-        engineServerBtn.setAttribute('aria-pressed', isServer ? 'true' : 'false');
+      if (engineLabel) {
+        engineLabel.textContent = isServer
+          ? (t.engineServer || 'Server AI')
+          : (isLocal ? (t.engineLocal || 'Local AI') : (t.engineWeb || 'Standard'));
       }
-      engineWebBtn.setAttribute('aria-pressed', isWeb ? 'true' : 'false');
-      engineLocalBtn.setAttribute('aria-pressed', isLocal ? 'true' : 'false');
+      styleEngineItem(engineWebBtn, isWeb, true);
+      styleEngineItem(engineLocalBtn, isLocal, true);
+      styleEngineItem(engineServerBtn, isServer, serverSttAvailable);
 
       if (isLocal || isServer) {
         engineHint.classList.remove('hidden');
@@ -1678,22 +1734,34 @@
       }).catch(function () {});
     }
 
-    engineWebBtn.addEventListener('click', function () {
-      engine = 'web';
-      try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
-      applyEngineUi();
-    });
-    engineLocalBtn.addEventListener('click', function () {
-      engine = 'local';
-      try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
-      applyEngineUi();
-    });
-    if (engineServerBtn) {
-      engineServerBtn.addEventListener('click', function () {
-        engine = 'server';
-        try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
-        applyEngineUi();
+    if (engineMenuBtn) {
+      engineMenuBtn.addEventListener('click', function () {
+        setEngineMenu(!engineMenuOpen);
       });
+    }
+    document.addEventListener('click', function (ev) {
+      if (engineMenuOpen && engineWrap && !engineWrap.contains(/** @type {Node} */ (ev.target))) {
+        setEngineMenu(false);
+      }
+    });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape' && engineMenuOpen) {
+        setEngineMenu(false);
+        if (engineMenuBtn) engineMenuBtn.focus();
+      }
+    });
+
+    function selectEngine(next) {
+      engine = next;
+      try { localStorage.setItem('hearable_engine', engine); } catch (e) {}
+      setEngineMenu(false);
+      applyEngineUi();
+    }
+
+    engineWebBtn.addEventListener('click', function () { selectEngine('web'); });
+    engineLocalBtn.addEventListener('click', function () { selectEngine('local'); });
+    if (engineServerBtn) {
+      engineServerBtn.addEventListener('click', function () { selectEngine('server'); });
     }
     if (noisyBtn) {
       noisyBtn.addEventListener('click', function () {
@@ -1923,7 +1991,7 @@
         var t = getDict();
         var conn = getConn();
         if (conn && connLabel) connLabel.textContent = conn.isOpen() ? (t.connStatus || '') : (t.disconnStatus || '');
-        if (engine === 'web' && !SpeechRecognition) statusEl.textContent = t.unsupportedBrowser || '';
+        applyEngineUi();
         syncLearnedNames();
         if (listening && engine === 'server' && serverStt) {
           serverStt.updateConfig();

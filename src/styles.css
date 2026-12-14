@@ -1678,6 +1678,11 @@ p {
   transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s var(--ease-out), color 0.18s ease;
 }
 
+.hr-room-btn-icon {
+  width: 36px;
+  padding: 0;
+}
+
 .hr-room-btn:hover {
   background: var(--surface-elevated);
 }
@@ -1784,7 +1789,44 @@ p {
   flex: 0 0 auto;
   border-top: 1px solid var(--border);
   background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg) 35%, transparent));
-  padding: 12px 18px max(14px, env(safe-area-inset-bottom));
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+}
+
+.hr-room-page.is-fullscreen {
+  padding: 0;
+  gap: 0;
+}
+
+.hr-room-page.is-fullscreen .hr-room-shell {
+  height: 100vh;
+  height: 100dvh;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.hr-room-page.is-fullscreen .hr-room-topbar,
+.hr-room-page.is-fullscreen #inviteSection,
+.hr-room-page.is-fullscreen .hr-stage-header,
+.hr-room-page.is-fullscreen .hr-room-dock,
+.hr-room-page.is-fullscreen .hr-room-footer-caption {
+  display: none;
+}
+
+.hr-room-page.is-fullscreen .hr-stage-scroll {
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.hr-exit-fullscreen {
+  display: none;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.hr-room-page.is-fullscreen .hr-exit-fullscreen {
+  display: inline-flex;
 }
 
 .hr-more {
@@ -1863,6 +1905,10 @@ p {
   .hr-room-btn {
     min-height: 44px;
   }
+  .hr-room-btn-icon {
+    width: 44px;
+    min-width: 44px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1892,7 +1938,7 @@ p {
     font-size: calc(var(--size, 30px) * 0.72);
   }
   .hr-room-dock {
-    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+    padding: 8px 10px max(8px, env(safe-area-inset-bottom));
   }
 }
 }
